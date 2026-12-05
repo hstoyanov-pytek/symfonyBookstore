@@ -730,6 +730,78 @@
                     }
                 }
             },
+            "babdev_pagerfanta": {
+                "$ref": "#/$defs/types/object_null",
+                "properties": {
+                    "default_view": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "default"
+                    },
+                    "default_sequential_view": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null,
+                        "description": "The view to render pagers which the default view cannot render (i.e. cursor pagers with a numbered view), defaults to the \"<default_view>_sequential\" view when one exists"
+                    },
+                    "default_twig_template": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "@BabDevPagerfanta/default.html.twig"
+                    },
+                    "exceptions_strategy": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "out_of_range_page": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            "to_http_not_found",
+                                            "custom"
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": "to_http_not_found"
+                            },
+                            "not_valid_current_page": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            "to_http_not_found",
+                                            "custom"
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": "to_http_not_found"
+                            },
+                            "invalid_cursor": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            "to_http_bad_request",
+                                            "custom"
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": "to_http_bad_request"
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "out_of_range_page": "to_http_not_found",
+                            "not_valid_current_page": "to_http_not_found",
+                            "invalid_cursor": "to_http_bad_request"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
             "cache": {
                 "$ref": "#/$defs/types/object_null",
                 "properties": {
@@ -3087,7 +3159,7 @@
                         "$ref": "#/$defs/types/variable"
                     },
                     "uid": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/uid"
                     },
                     "html_sanitizer": {
                         "$ref": "#/$defs/types/variable"
@@ -10041,6 +10113,237 @@
                 },
                 "additionalProperties": false
             },
+            "stof_doctrine_extensions": {
+                "$ref": "#/$defs/types/object_null",
+                "properties": {
+                    "orm": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "translatable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "timestampable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "blameable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "sluggable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "tree": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "loggable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "ip_traceable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "sortable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "softdeleteable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "uploadable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "reference_integrity": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "mongodb": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "translatable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "timestampable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "blameable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "sluggable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "tree": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "loggable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "ip_traceable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "sortable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "softdeleteable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "uploadable": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "reference_integrity": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "class": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "translatable": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\Translatable\\TranslatableListener"
+                            },
+                            "timestampable": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\Timestampable\\TimestampableListener"
+                            },
+                            "blameable": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\Blameable\\BlameableListener"
+                            },
+                            "sluggable": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\Sluggable\\SluggableListener"
+                            },
+                            "tree": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\Tree\\TreeListener"
+                            },
+                            "loggable": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\Loggable\\LoggableListener"
+                            },
+                            "sortable": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\Sortable\\SortableListener"
+                            },
+                            "softdeleteable": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\SoftDeleteable\\SoftDeleteableListener"
+                            },
+                            "uploadable": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\Uploadable\\UploadableListener"
+                            },
+                            "reference_integrity": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Gedmo\\ReferenceIntegrity\\ReferenceIntegrityListener"
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "translatable": "Gedmo\\Translatable\\TranslatableListener",
+                            "timestampable": "Gedmo\\Timestampable\\TimestampableListener",
+                            "blameable": "Gedmo\\Blameable\\BlameableListener",
+                            "sluggable": "Gedmo\\Sluggable\\SluggableListener",
+                            "tree": "Gedmo\\Tree\\TreeListener",
+                            "loggable": "Gedmo\\Loggable\\LoggableListener",
+                            "sortable": "Gedmo\\Sortable\\SortableListener",
+                            "softdeleteable": "Gedmo\\SoftDeleteable\\SoftDeleteableListener",
+                            "uploadable": "Gedmo\\Uploadable\\UploadableListener",
+                            "reference_integrity": "Gedmo\\ReferenceIntegrity\\ReferenceIntegrityListener"
+                        }
+                    },
+                    "softdeleteable": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "handle_post_flush_event": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "handle_post_flush_event": false
+                        }
+                    },
+                    "uploadable": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "default_file_path": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null
+                            },
+                            "mime_type_guesser_class": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Stof\\DoctrineExtensionsBundle\\Uploadable\\MimeTypeGuesserAdapter"
+                            },
+                            "default_file_info_class": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Stof\\DoctrineExtensionsBundle\\Uploadable\\UploadedFileInfo"
+                            },
+                            "validate_writable_directory": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "default_file_path": null,
+                            "mime_type_guesser_class": "Stof\\DoctrineExtensionsBundle\\Uploadable\\MimeTypeGuesserAdapter",
+                            "default_file_info_class": "Stof\\DoctrineExtensionsBundle\\Uploadable\\UploadedFileInfo",
+                            "validate_writable_directory": true
+                        }
+                    },
+                    "default_locale": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "en"
+                    },
+                    "translation_fallback": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false
+                    },
+                    "persist_default_translation": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false
+                    },
+                    "skip_translation_on_load": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false
+                    },
+                    "metadata_cache_pool": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null
+                    }
+                },
+                "additionalProperties": false
+            },
             "translation": {
                 "anyOf": [
                     {
@@ -10671,7 +10974,7 @@
                                 "properties": {
                                     "enabled": {
                                         "$ref": "#/$defs/types/boolean",
-                                        "default": false
+                                        "default": true
                                     }
                                 },
                                 "additionalProperties": false
@@ -10683,7 +10986,7 @@
                             }
                         ],
                         "default": {
-                            "enabled": false
+                            "enabled": true
                         }
                     },
                     "cssinliner": {
@@ -10893,6 +11196,88 @@
                 "default": {
                     "enabled": true,
                     "aliases": []
+                }
+            },
+            "uid": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "default_uuid_version": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            7,
+                                            6,
+                                            4,
+                                            1
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": 7
+                            },
+                            "name_based_uuid_version": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            5,
+                                            3
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": 5
+                            },
+                            "name_based_uuid_namespace": {
+                                "$ref": "#/$defs/types/scalar"
+                            },
+                            "time_based_uuid_version": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            7,
+                                            6,
+                                            1
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": 7
+                            },
+                            "time_based_uuid_node": {
+                                "$ref": "#/$defs/types/scalar"
+                            },
+                            "uuid47_secret": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "A high-entropy secret used by the \"uuid47_transformer\" service. Defaults to the \"kernel.secret\" parameter; the service is not registered when neither is defined."
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true,
+                    "default_uuid_version": 7,
+                    "name_based_uuid_version": 5,
+                    "time_based_uuid_version": 7,
+                    "uuid47_secret": null
                 }
             },
             "validation": {
@@ -11146,6 +11531,302 @@
                     }
                 },
                 "additionalProperties": false
+            },
+            "zenstruck_foundry": {
+                "$ref": "#/$defs/types/object_null",
+                "properties": {
+                    "auto_refresh_proxies": {
+                        "$ref": "#/$defs/types/boolean_null",
+                        "default": null,
+                        "description": "Deprecated since zenstruck/foundry 2.0: Since 2.0 auto_refresh_proxies defaults to true and this configuration has no effect.\n\nWhether to auto-refresh proxies by default (https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#auto-refresh)",
+                        "deprecated": true
+                    },
+                    "enable_auto_refresh_with_lazy_objects": {
+                        "$ref": "#/$defs/types/boolean_null",
+                        "default": null,
+                        "description": "Enable auto-refresh using PHP 8.4 lazy objects (cannot be enabled if PHP < 8.4)."
+                    },
+                    "faker": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "locale": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "The default locale to use for faker.",
+                                "examples": [
+                                    "fr_FR"
+                                ]
+                            },
+                            "seed": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "Deprecated since zenstruck/foundry 2.4: The \"faker.seed\" configuration is deprecated and will be removed in 3.0. Use environment variable \"FOUNDRY_FAKER_SEED\" instead.\n\nRandom number generator seed to produce the same fake values every run.",
+                                "examples": [
+                                    "1234"
+                                ],
+                                "deprecated": true
+                            },
+                            "manage_seed": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Automatically manage faker seed to ensure consistent data between test runs."
+                            },
+                            "service": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "Service id for custom faker instance.",
+                                "examples": [
+                                    "my_faker"
+                                ]
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "locale": null,
+                            "seed": null,
+                            "manage_seed": true,
+                            "service": null
+                        },
+                        "description": "Configure the faker used by your factories."
+                    },
+                    "instantiator": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "use_constructor": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Use the constructor to instantiate objects."
+                            },
+                            "allow_extra_attributes": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Whether or not to skip attributes that do not correspond to properties."
+                            },
+                            "always_force_properties": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Whether or not to skip setters and force set object properties (public/private/protected) directly."
+                            },
+                            "service": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "Service id of your custom instantiator.",
+                                "examples": [
+                                    "my_instantiator"
+                                ]
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "use_constructor": true,
+                            "allow_extra_attributes": false,
+                            "always_force_properties": false,
+                            "service": null
+                        },
+                        "description": "Configure the default instantiator used by your object factories."
+                    },
+                    "global_state": {
+                        "$ref": "#/$defs/types/array_null",
+                        "items": {
+                            "$ref": "#/$defs/types/scalar"
+                        },
+                        "description": "Stories or invokable services to be loaded before each test."
+                    },
+                    "persistence": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "flush_once": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "Flush only once per call of `PersistentObjectFactory::create()` in userland."
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "flush_once": false
+                        }
+                    },
+                    "orm": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "auto_persist": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Deprecated since zenstruck/foundry 2.4: Since 2.4 auto_persist defaults to true and this configuration has no effect.\n\nAutomatically persist entities when created.",
+                                "deprecated": true
+                            },
+                            "reset": {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "connections": {
+                                        "$ref": "#/$defs/types/array_null",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "default": [
+                                            "default"
+                                        ],
+                                        "description": "DBAL connections to reset with ResetDatabase trait"
+                                    },
+                                    "entity_managers": {
+                                        "$ref": "#/$defs/types/array_null",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "default": [
+                                            "default"
+                                        ],
+                                        "description": "Entity Managers to reset with ResetDatabase trait"
+                                    },
+                                    "mode": {
+                                        "anyOf": [
+                                            {
+                                                "enum": [
+                                                    null,
+                                                    "!php/enum Zenstruck\\Foundry\\ORM\\ResetDatabase\\ResetDatabaseMode::SCHEMA",
+                                                    "schema",
+                                                    "!php/enum Zenstruck\\Foundry\\ORM\\ResetDatabase\\ResetDatabaseMode::MIGRATE",
+                                                    "migrate",
+                                                    "!php/enum Zenstruck\\Foundry\\ORM\\ResetDatabase\\ResetDatabaseMode::AUTO",
+                                                    "auto",
+                                                    "schema",
+                                                    "migrate",
+                                                    "auto"
+                                                ]
+                                            },
+                                            {
+                                                "$ref": "#/$defs/types/param"
+                                            }
+                                        ],
+                                        "default": null,
+                                        "description": "Reset mode to use with ResetDatabase trait (\"auto\" migrates if the app has migrations, otherwise resets the schema)"
+                                    },
+                                    "migrations": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "configurations": {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "description": "Migration configurations"
+                                            }
+                                        },
+                                        "additionalProperties": false,
+                                        "default": {
+                                            "configurations": []
+                                        }
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "connections": [
+                                        "default"
+                                    ],
+                                    "entity_managers": [
+                                        "default"
+                                    ],
+                                    "mode": null,
+                                    "migrations": {
+                                        "configurations": []
+                                    }
+                                }
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "auto_persist": true,
+                            "reset": {
+                                "connections": [
+                                    "default"
+                                ],
+                                "entity_managers": [
+                                    "default"
+                                ],
+                                "mode": null,
+                                "migrations": {
+                                    "configurations": []
+                                }
+                            }
+                        }
+                    },
+                    "mongo": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "auto_persist": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Deprecated since zenstruck/foundry 2.4: Since 2.4 auto_persist defaults to true and this configuration has no effect.\n\nAutomatically persist documents when created.",
+                                "deprecated": true
+                            },
+                            "reset": {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "document_managers": {
+                                        "$ref": "#/$defs/types/array_null",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "default": [
+                                            "default"
+                                        ],
+                                        "description": "Document Managers to reset with ResetDatabase trait"
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "document_managers": [
+                                        "default"
+                                    ]
+                                }
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "auto_persist": true,
+                            "reset": {
+                                "document_managers": [
+                                    "default"
+                                ]
+                            }
+                        }
+                    },
+                    "make_factory": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "default_namespace": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Factory",
+                                "description": "Default namespace where factories will be created by maker."
+                            },
+                            "add_hints": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true,
+                                "description": "Add \"beginner\" hints in the created factory."
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "default_namespace": "Factory",
+                            "add_hints": true
+                        }
+                    },
+                    "make_story": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "default_namespace": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "Story",
+                                "description": "Default namespace where stories will be created by maker."
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "default_namespace": "Story"
+                        }
+                    }
+                },
+                "additionalProperties": false
             }
         }
     },
@@ -11156,6 +11837,9 @@
         },
         "asset_mapper": {
             "$ref": "#/$defs/nodes/asset_mapper"
+        },
+        "babdev_pagerfanta": {
+            "$ref": "#/$defs/nodes/babdev_pagerfanta"
         },
         "cache": {
             "$ref": "#/$defs/nodes/cache"
@@ -11202,6 +11886,9 @@
         "stimulus": {
             "$ref": "#/$defs/nodes/stimulus"
         },
+        "stof_doctrine_extensions": {
+            "$ref": "#/$defs/nodes/stof_doctrine_extensions"
+        },
         "translation": {
             "$ref": "#/$defs/nodes/translation"
         },
@@ -11217,6 +11904,9 @@
         "type_info": {
             "$ref": "#/$defs/nodes/type_info"
         },
+        "uid": {
+            "$ref": "#/$defs/nodes/uid"
+        },
         "validation": {
             "$ref": "#/$defs/nodes/validation"
         },
@@ -11231,6 +11921,9 @@
                 },
                 "asset_mapper": {
                     "$ref": "#/$defs/nodes/asset_mapper"
+                },
+                "babdev_pagerfanta": {
+                    "$ref": "#/$defs/nodes/babdev_pagerfanta"
                 },
                 "cache": {
                     "$ref": "#/$defs/nodes/cache"
@@ -11286,6 +11979,9 @@
                 "stimulus": {
                     "$ref": "#/$defs/nodes/stimulus"
                 },
+                "stof_doctrine_extensions": {
+                    "$ref": "#/$defs/nodes/stof_doctrine_extensions"
+                },
                 "translation": {
                     "$ref": "#/$defs/nodes/translation"
                 },
@@ -11301,6 +11997,9 @@
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
                 },
+                "uid": {
+                    "$ref": "#/$defs/nodes/uid"
+                },
                 "validation": {
                     "$ref": "#/$defs/nodes/validation"
                 },
@@ -11309,6 +12008,9 @@
                 },
                 "web_profiler": {
                     "$ref": "#/$defs/nodes/web_profiler"
+                },
+                "zenstruck_foundry": {
+                    "$ref": "#/$defs/nodes/zenstruck_foundry"
                 }
             },
             "additionalProperties": false
@@ -11321,6 +12023,9 @@
                 },
                 "asset_mapper": {
                     "$ref": "#/$defs/nodes/asset_mapper"
+                },
+                "babdev_pagerfanta": {
+                    "$ref": "#/$defs/nodes/babdev_pagerfanta"
                 },
                 "cache": {
                     "$ref": "#/$defs/nodes/cache"
@@ -11370,6 +12075,9 @@
                 "stimulus": {
                     "$ref": "#/$defs/nodes/stimulus"
                 },
+                "stof_doctrine_extensions": {
+                    "$ref": "#/$defs/nodes/stof_doctrine_extensions"
+                },
                 "translation": {
                     "$ref": "#/$defs/nodes/translation"
                 },
@@ -11385,6 +12093,9 @@
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
                 },
+                "uid": {
+                    "$ref": "#/$defs/nodes/uid"
+                },
                 "validation": {
                     "$ref": "#/$defs/nodes/validation"
                 },
@@ -11393,6 +12104,9 @@
                 },
                 "web_profiler": {
                     "$ref": "#/$defs/nodes/web_profiler"
+                },
+                "zenstruck_foundry": {
+                    "$ref": "#/$defs/nodes/zenstruck_foundry"
                 }
             },
             "additionalProperties": false
@@ -11407,6 +12121,9 @@
                 },
                 "asset_mapper": {
                     "$ref": "#/$defs/nodes/asset_mapper"
+                },
+                "babdev_pagerfanta": {
+                    "$ref": "#/$defs/nodes/babdev_pagerfanta"
                 },
                 "cache": {
                     "$ref": "#/$defs/nodes/cache"
@@ -11453,6 +12170,9 @@
                 "stimulus": {
                     "$ref": "#/$defs/nodes/stimulus"
                 },
+                "stof_doctrine_extensions": {
+                    "$ref": "#/$defs/nodes/stof_doctrine_extensions"
+                },
                 "translation": {
                     "$ref": "#/$defs/nodes/translation"
                 },
@@ -11467,6 +12187,9 @@
                 },
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
+                },
+                "uid": {
+                    "$ref": "#/$defs/nodes/uid"
                 },
                 "validation": {
                     "$ref": "#/$defs/nodes/validation"
