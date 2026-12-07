@@ -3,8 +3,10 @@
 namespace App\Entity;
 
 use App\Repository\BookRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use \App\Enum\Genres;
+use \App\Enum\Languages;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 class Book
@@ -34,6 +36,9 @@ class Book
 
     #[ORM\Column(enumType: Genres::class)]
     private ?Genres $genre = null;
+
+    #[ORM\Column(type: Types::JSON, enumType: Languages::class)]
+    private array $languages = [];
 
     public function getId(): ?int
     {
@@ -120,6 +125,21 @@ class Book
     public function setGenre(Genres $genre): static
     {
         $this->genre = $genre;
+
+        return $this;
+    }
+
+    /**
+     * @return Languages[]
+     */
+    public function getLanguages(): array
+    {
+        return $this->languages;
+    }
+
+    public function setLanguages(array $languages): static
+    {
+        $this->languages = $languages;
 
         return $this;
     }

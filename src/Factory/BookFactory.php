@@ -85,8 +85,10 @@ final class BookFactory extends PersistentObjectFactory
             'available' => self::faker()->boolean(),
             'datePublished' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
             'title' => self::faker()->randomElement($this->bookTitles),
-            'author' => AuthorFactory::randomOrCreate(),
-            'publisher' => PublisherFactory::randomOrCreate(),
+            'author' => AuthorFactory::new(),
+            'publisher' => PublisherFactory::new(),
+            'genre' => self::faker()->randomElement(\App\Enum\Genres::class),
+            'languages' => self::faker()->randomElements(\App\Enum\Languages::class),
         ];
     }
 

@@ -9,10 +9,13 @@
         <thead>
             <tr>
                 <th>Id</th>
+                <th>Author</th>
                 <th>Title</th>
                 <th>DatePublished</th>
+                <th>Publisher</th>
                 <th>Available</th>
                 <th>CoverPath</th>
+                <th>Languages</th>
                 <th>actions</th>
             </tr>
         </thead>
@@ -20,10 +23,19 @@
         {% for book in books %}
             <tr>
                 <td>{{ book.id }}</td>
+                <td>
+                    {{ book.author.name }}
+                </td>
                 <td>{{ book.title }}</td>
                 <td>{{ book.datePublished ? book.datePublished|date('Y-m-d H:i:s') : '' }}</td>
+                <td> {{ book.publisher.name }}</td>
                 <td>{{ book.available ? 'Yes' : 'No' }}</td>
                 <td>{{ book.coverPath }}</td>
+                <td>
+                    {% for language in book.languages %}
+                        {{ language.name }}
+                    {% endfor %}
+                </td>
                 <td>
                     <a href="{{ path('app_book_show', {'id': book.id}) }}">show</a>
                     <a href="{{ path('app_book_edit', {'id': book.id}) }}">edit</a>

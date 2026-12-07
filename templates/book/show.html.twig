@@ -27,6 +27,14 @@
                 <th>CoverPath</th>
                 <td>{{ book.coverPath }}</td>
             </tr>
+            <tr>
+                <th>Languages</th>
+                <td>
+                    {% for language in book.languages %}
+                        {{ language.name }}
+                    {% endfor %}
+                </td>
+            </tr>
         </tbody>
     </table>
 
