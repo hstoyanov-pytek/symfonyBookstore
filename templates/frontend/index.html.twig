@@ -1,20 +1,26 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello FrontendController!{% endblock %}
-
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="gallery-container">
+    {% for book in books %}
+    <div class="gallery-item">
+        <a href="{{ path('app_book_show', {'id' : book.id}) }}">
+{#            <img src="<?php echo e(PROJECT_ROOT);?>/uploads/<?php echo e($result->book_cover_name);?>">#}
+            <h3>{{ book.title }}</h3>
+            <p>By: {{ book.author.name }}</p>
+        </a>
+    </div>
+    {% endfor %}
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
-
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/home/hristo/Code/WorkGit/symfonyBookstore/src/Controller/FrontendController.php</code></li>
-        <li>Your template at <code>/home/hristo/Code/WorkGit/symfonyBookstore/templates/frontend/index.html.twig</code></li>
-    </ul>
+    <div>
+    {% if books.haveToPaginate %}
+        {% if books.hasPreviousPage %}
+            <a href="{{ path('app_homepage', {'page': books.getPreviousPage}) }}">Prev</a>
+        {% endif %}
+        {% if books.hasNextPage %}
+            <a href="{{ path('app_homepage', {'page': books.getNextPage}) }}">Next</a>
+        {% endif %}
+    {% endif %}
+    </div>
 </div>
 {% endblock %}

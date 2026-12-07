@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="gallery-container">
+    <ul>
+        {% for author in authors %}
+            <li>
+                <a href="{{ path('app_authors', {'author' : author.name}) }}"> {{ author.name }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block pagination %}
+    {{ pagerfanta(authors,'twig', {'template' : 'frontend/pagination.html.twig'}) }}
+{% endblock %}

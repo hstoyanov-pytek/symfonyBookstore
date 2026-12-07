@@ -329,6 +329,9 @@
             "ref": "0df5844274d871b37fc3816c57a768ffc60a43a5"
         }
     },
+    "symfony/ux-pagination": {
+        "version": "v3.8.0"
+    },
     "symfony/ux-turbo": {
         "version": "3.8",
         "recipe": {

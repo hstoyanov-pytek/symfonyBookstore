@@ -3,40 +3,15 @@
 {% block title %}Book{% endblock %}
 
 {% block body %}
-    <h1>Book</h1>
+    <h1>Book: {{ book.title }}</h1>
+{#    <img src="<?php echo e(PROJECT_ROOT);?>uploads/<?php echo e($result->book_cover_name);?>" alt="Book cover">#}
+    <p> Author: {{ book.author.name }}</p>
+    <p> Publisher: {{ book.publisher.name }}</p>
+    <p> Published: {{ book.datePublished|date('Y-m-d') }}</p>
+    <p> Genres: {{ book.genre.name }}</p>
+    <p> Language: {{ book.languages[0].name }}</p>
+    <p> Available: {{ book.available ? 'Yes' : 'No' }}</p>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ book.id }}</td>
-            </tr>
-            <tr>
-                <th>Title</th>
-                <td>{{ book.title }}</td>
-            </tr>
-            <tr>
-                <th>DatePublished</th>
-                <td>{{ book.datePublished ? book.datePublished|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>Available</th>
-                <td>{{ book.available ? 'Yes' : 'No' }}</td>
-            </tr>
-            <tr>
-                <th>CoverPath</th>
-                <td>{{ book.coverPath }}</td>
-            </tr>
-            <tr>
-                <th>Languages</th>
-                <td>
-                    {% for language in book.languages %}
-                        {{ language.name }}
-                    {% endfor %}
-                </td>
-            </tr>
-        </tbody>
-    </table>
 
     <a href="{{ path('app_book_index') }}">back to list</a>
     {% if is_granted('ROLE_EDITOR') %}

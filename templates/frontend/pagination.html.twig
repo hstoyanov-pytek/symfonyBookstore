@@ -1,0 +1,17 @@
+{% extends '@Pagerfanta/default.html.twig' %}
+{% block pager_widget %}
+{% if array.haveToPaginate %}
+    {% if authors.hasPreviousPage %}
+        <a href="{{ path(pagePath, {'page': array.getPreviousPage}) }}">Prev</a>
+    {% endif %}
+    <form method="GET" action="">
+        <label for="page">Page:</label>
+        <input type="number" name="page" id="page" value="{{ array.currentPage }}"/>
+        <input type="submit" value="Go"/>
+    </form>
+
+    {% if array.hasNextPage %}
+        <a href="{{ path(pagePath, {'page': array.getNextPage}) }}">Next</a>
+    {% endif %}
+{% endif %}
+{% endblock %}
