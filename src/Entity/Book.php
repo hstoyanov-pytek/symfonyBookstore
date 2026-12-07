@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\BookRepository;
 use Doctrine\ORM\Mapping as ORM;
+use \App\Enum\Genres;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 class Book
@@ -30,6 +31,9 @@ class Book
 
     #[ORM\ManyToOne(inversedBy: 'books')]
     private ?Publisher $publisher = null;
+
+    #[ORM\Column(enumType: Genres::class)]
+    private ?Genres $genre = null;
 
     public function getId(): ?int
     {
@@ -104,6 +108,18 @@ class Book
     public function setPublisher(?Publisher $publisher): static
     {
         $this->publisher = $publisher;
+
+        return $this;
+    }
+
+    public function getGenre(): ?Genres
+    {
+        return $this->genre;
+    }
+
+    public function setGenre(Genres $genre): static
+    {
+        $this->genre = $genre;
 
         return $this;
     }
