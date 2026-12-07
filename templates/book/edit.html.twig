@@ -5,9 +5,13 @@
 {% block body %}
     <h1>Edit Book</h1>
 
-    {{ include('book/_form.html.twig', {'button_label': 'Update'}) }}
+    {% if is_granted('ROLE_EDITOR') %}
+        {{ include('book/_form.html.twig', {'button_label': 'Update'}) }}
+    {% endif %}
 
     <a href="{{ path('app_book_index') }}">back to list</a>
 
-    {{ include('book/_delete_form.html.twig') }}
+    {% if is_granted('ROLE_ADMIN') %}
+        {{ include('book/_delete_form.html.twig') }}
+    {% endif %}
 {% endblock %}

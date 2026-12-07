@@ -13,7 +13,16 @@ class AppFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
-        UserFactory::randomOrCreate();
+        UserFactory::createOne([
+            'roles' => ['ROLE_EDITOR'],
+        ]);
+
+        UserFactory::createOne([
+            'roles' => ['ROLE_ADMIN'],
+        ]);
+
+        UserFactory::createOne();
+
         BookFactory::createMany(100);
         PublisherFactory::createMany(100);
         AuthorFactory::createMany(100);
