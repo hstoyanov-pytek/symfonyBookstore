@@ -38,7 +38,7 @@
                 </td>
                 <td>
                     <a href="{{ path('app_book_show', {'id': book.id}) }}">show</a>
-                    {% if is_granted('ROLE_EDITOR') %}
+                    {% if is_granted('edit') %}
                         <a href="{{ path('app_book_edit', {'id': book.id}) }}">edit</a>
                     {% endif %}
                 </td>
