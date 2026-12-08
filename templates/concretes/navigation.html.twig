@@ -1,0 +1,19 @@
+<nav>
+    <a href={{ path('app_homepage') }}>Home</a>
+    <a href="{{ path('app_authors') }}">Authors</a>
+    <a href="{{ path('app_genres') }}">Genres</a>
+    <a href="{{ path('app_languages') }}">Languages</a>
+    <a href="{{ path('app_publishers') }}">Publishers</a>
+
+    {% if is_granted('ROLE_USER') %}
+        <form method="POST" action="{{ logout_path() }}" class="inline">
+            <button type="submit" class="">
+                Logout
+            </button>
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+        </form>
+    {% else %}
+        <a href="{{ path('app_login') }}">Login</a>
+        <a href="{{ path('app_register') }}">Register</a>
+    {% endif %}
+</nav>
