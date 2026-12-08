@@ -1,0 +1,19 @@
+{% extends 'basePagination.html.twig' %}
+
+{% block body %}
+<div class="gallery-container">
+    <ul>
+        {% for language in languages %}
+            <li>
+                <a href="{{ path('app_languages', {'language' : language}) }}"> {{ language }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block pagination %}
+    {% set array = languages %}
+    {% set pagePath = 'app_languages' %}
+    {{ parent() }}
+{% endblock %}

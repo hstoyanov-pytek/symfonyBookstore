@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Author;
+use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
@@ -11,7 +12,7 @@ use Pagerfanta\Pagerfanta;
 /**
  * @extends ServiceEntityRepository<Author>
  */
-class AuthorRepository extends ServiceEntityRepository
+class AuthorRepository extends ServiceEntityRepository implements CommonRepository
 {
     public function __construct(ManagerRegistry $registry)
     {

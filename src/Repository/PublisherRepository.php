@@ -3,41 +3,28 @@
 namespace App\Repository;
 
 use App\Entity\Publisher;
+use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Pagerfanta\Doctrine\ORM\QueryAdapter;
+use Pagerfanta\Pagerfanta;
 
 /**
  * @extends ServiceEntityRepository<Publisher>
  */
-class PublisherRepository extends ServiceEntityRepository
+class PublisherRepository extends ServiceEntityRepository implements CommonRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Publisher::class);
     }
 
-//    /**
-//     * @return Publisher[] Returns an array of Publisher objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    public function fetchAll(): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('p')
+            ->orderBy('p.id', 'ASC')
+            ->getQuery();
 
-//    public function findOneBySomeField($value): ?Publisher
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return new Pagerfanta(new QueryAdapter($query));
+    }
 }

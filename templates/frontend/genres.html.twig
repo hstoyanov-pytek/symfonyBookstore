@@ -1,0 +1,19 @@
+{% extends 'basePagination.html.twig' %}
+
+{% block body %}
+<div class="gallery-container">
+    <ul>
+        {% for genre in genres %}
+            <li>
+                <a href="{{ path('app_genres', {'genre' : genre}) }}"> {{ genre }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block pagination %}
+    {% set array = genres %}
+    {% set pagePath = 'app_genres' %}
+    {{ parent() }}
+{% endblock %}

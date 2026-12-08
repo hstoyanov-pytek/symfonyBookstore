@@ -1,0 +1,19 @@
+{% extends 'basePagination.html.twig' %}
+
+{% block body %}
+<div class="gallery-container">
+    <ul>
+        {% for publisher in publishers %}
+            <li>
+                <a href="{{ path('app_publishers', {'publisher' : publisher.name}) }}"> {{ publisher.name }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block pagination %}
+    {% set array = publishers %}
+    {% set pagePath = 'app_publishers' %}
+    {{ parent() }}
+{% endblock %}
