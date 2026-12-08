@@ -1,7 +1,6 @@
-{% extends '@Pagerfanta/default.html.twig' %}
 {% block pager_widget %}
 {% if array.haveToPaginate %}
-    {% if authors.hasPreviousPage %}
+    {% if array.hasPreviousPage %}
         <a href="{{ path(pagePath, {'page': array.getPreviousPage}) }}">Prev</a>
     {% endif %}
     <form method="GET" action="">

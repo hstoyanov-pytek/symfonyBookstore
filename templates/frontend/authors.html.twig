@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends 'basePagination.html.twig' %}
 
 {% block body %}
 <div class="gallery-container">
@@ -13,5 +13,7 @@
 {% endblock %}
 
 {% block pagination %}
-    {{ pagerfanta(authors,'twig', {'template' : 'frontend/pagination.html.twig'}) }}
+    {% set array = authors %}
+    {% set pagePath = 'app_authors' %}
+    {{ parent() }}
 {% endblock %}

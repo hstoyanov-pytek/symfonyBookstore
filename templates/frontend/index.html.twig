@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends 'basePagination.html.twig' %}
 
 {% block body %}
 <div class="gallery-container">
@@ -11,16 +11,11 @@
         </a>
     </div>
     {% endfor %}
-
-    <div>
-    {% if books.haveToPaginate %}
-        {% if books.hasPreviousPage %}
-            <a href="{{ path('app_homepage', {'page': books.getPreviousPage}) }}">Prev</a>
-        {% endif %}
-        {% if books.hasNextPage %}
-            <a href="{{ path('app_homepage', {'page': books.getNextPage}) }}">Next</a>
-        {% endif %}
-    {% endif %}
-    </div>
 </div>
+{% endblock %}
+
+{% block pagination %}
+    {% set array = books %}
+    {% set pagePath = 'app_homepage'%}
+    {{ parent() }}
 {% endblock %}
