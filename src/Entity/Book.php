@@ -3,10 +3,11 @@
 namespace App\Entity;
 
 use App\Repository\BookRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use \App\Enum\Genres;
-use \App\Enum\Languages;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 class Book
@@ -37,8 +38,18 @@ class Book
     #[ORM\Column(enumType: Genres::class)]
     private ?Genres $genre = null;
 
-    #[ORM\Column(type: Types::JSON, enumType: Languages::class)]
-    private array $languages = [];
+    /**
+     * @var Collection<int, Languages>
+     */
+    #[ORM\ManyToMany(targetEntity: Languages::class, inversedBy: 'books')]
+    private Collection $languages;
+
+    public function __construct()
+    {
+        $this->languages = new ArrayCollection();
+    }
+
+
 
     public function getId(): ?int
     {
@@ -130,16 +141,25 @@ class Book
     }
 
     /**
-     * @return Languages[]
+     * @return Collection<int, Languages>
      */
-    public function getLanguages(): array
+    public function getLanguages(): Collection
     {
         return $this->languages;
     }
 
-    public function setLanguages(array $languages): static
+    public function addLanguage(Languages $language): static
     {
-        $this->languages = $languages;
+        if (!$this->languages->contains($language)) {
+            $this->languages->add($language);
+        }
+
+        return $this;
+    }
+
+    public function removeLanguage(Languages $language): static
+    {
+        $this->languages->removeElement($language);
 
         return $this;
     }

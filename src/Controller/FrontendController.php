@@ -6,6 +6,7 @@ use App\Enum\Genres;
 use App\Enum\Languages;
 use App\Repository\AuthorRepository;
 use App\Repository\BookRepository;
+use App\Repository\LanguagesRepository;
 use App\Repository\PublisherRepository;
 use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
@@ -16,18 +17,17 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class FrontendController extends AbstractController
 {
+    public function __construct(private readonly BookRepository $bookRepository)
+    {
+
+    }
+
     #[Route('/', name: 'app_homepage')]
     public function index(
-        BookRepository $bookRepository,
         Request $request,
     ): Response {
-        $books = $bookRepository->fetchAll();
-        $books->setMaxPerPage(6);
-        $books->setCurrentPage($request->query->get('page', 1));
-
-        return $this->render('frontend/index.html.twig', [
-            'books' => $books,
-        ]);
+        $books = $this->bookRepository->fetchAll();
+        return $this->showBooks($books, $request);
     }
 
     #[Route('/authors', name: 'app_authors')]
@@ -36,6 +36,13 @@ final class FrontendController extends AbstractController
         Request $request,
     ): Response
     {
+        $author = $request->query->get('author');
+        if(!empty($author))
+        {
+            $books = $this->bookRepository->fetchAllByAuthor($author);
+            return $this->showBooks($books, $request);
+        }
+
         $authors = $authorRepository->fetchAll();
         $authors->setMaxPerPage(6);
         $authors->setCurrentPage($request->query->get('page', 1));
@@ -49,6 +56,13 @@ final class FrontendController extends AbstractController
         Request $request,
     ): Response
     {
+        $genre = $request->query->get('genre');
+        if(!empty($genre))
+        {
+            $books = $this->bookRepository->fetchAllByGenre($genre);
+            return $this->showBooks($books, $request);
+        }
+
         $genresArray =  array_column(Genres::cases(), 'value');
         $genresPF = new Pagerfanta(new ArrayAdapter($genresArray));
         $genresPF->setMaxPerPage(6);
@@ -65,6 +79,12 @@ final class FrontendController extends AbstractController
         Request $request,
     ): Response
     {
+        $publisher = $request->query->get('publisher');
+        if(!empty($publisher))
+        {
+            $books = $this->bookRepository->fetchAllByPublisher($publisher);
+            return $this->showBooks($books, $request);
+        }
         $publishers = $publisherRepository->fetchAll();
         $publishers->setMaxPerPage(6);
         $publishers->setCurrentPage($request->query->get('page', 1));
@@ -75,16 +95,32 @@ final class FrontendController extends AbstractController
     }
     #[Route('/languages', name: 'app_languages')]
     public function navLanguages(
+        LanguagesRepository $languagesRepository,
         Request $request,
     ): Response
     {
-        $languagesArray = array_column(Languages::cases(), 'value');
-        $languagesPF = new Pagerfanta(new ArrayAdapter($languagesArray));
-        $languagesPF->setMaxPerPage(6);
-        $languagesPF->setCurrentPage($request->query->get('page', 1));
+        $language = $request->query->get('language');
+        if(!empty($language))
+        {
+            $books = $this->bookRepository->fetchAllByLanguage($language);
+            return $this->showBooks($books, $request);
+        }
+
+        $languages = $languagesRepository->fetchAll();
+        $languages->setMaxPerPage(6);
+        $languages->setCurrentPage($request->query->get('page', 1));
 
         return $this->render('frontend/languages.html.twig', [
-            'languages' => $languagesPF
+            'languages' => $languages
+        ]);
+    }
+
+    private function showBooks(Pagerfanta $pagerfanta, Request $request)
+    {
+        $pagerfanta->setMaxPerPage(6);
+        $pagerfanta->setCurrentPage($request->query->get('page', 1));
+        return $this->render('frontend/index.html.twig', [
+            'books' => $pagerfanta
         ]);
     }
 }

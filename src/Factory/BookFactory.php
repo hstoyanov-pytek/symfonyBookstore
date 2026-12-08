@@ -88,7 +88,7 @@ final class BookFactory extends PersistentObjectFactory
             'author' => AuthorFactory::new(),
             'publisher' => PublisherFactory::new(),
             'genre' => self::faker()->randomElement(\App\Enum\Genres::class),
-            'languages' => self::faker()->randomElements(\App\Enum\Languages::class),
+            'languages' => LanguagesFactory::randomRangeOrCreate(1, 10),
         ];
     }
 

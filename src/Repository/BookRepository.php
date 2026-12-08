@@ -28,28 +28,44 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    //    /**
-    //     * @return Book[] Returns an array of Book objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('b')
-    //            ->andWhere('b.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('b.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    public function fetchAllByAuthor(string $authorName): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b')
+            ->innerJoin('b.author', 'a')
+            ->where('a.name = :name')
+            ->setParameter('name', $authorName)
+            ->getQuery();
 
-    //    public function findOneBySomeField($value): ?Book
-    //    {
-    //        return $this->createQueryBuilder('b')
-    //            ->andWhere('b.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+
+    public function fetchAllByLanguage(string $language): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b')
+        ->innerJoin('b.languages', 'languages')
+        ->where('languages.name = :name')
+        ->setParameter('name', $language)
+        ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+    public function fetchAllByGenre(string $genre): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b')
+        ->where('b.genre = :name')
+        ->setParameter('name', $genre)
+        ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+    public function fetchAllByPublisher(string $publisher): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b')
+        ->innerJoin('b.publisher', 'publisher')
+        ->where('publisher.name = :name')
+        ->setParameter('name', $publisher)
+        ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
 }

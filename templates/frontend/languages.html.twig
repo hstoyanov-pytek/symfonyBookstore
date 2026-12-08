@@ -5,7 +5,7 @@
     <ul>
         {% for language in languages %}
             <li>
-                <a href="{{ path('app_languages', {'language' : language}) }}"> {{ language }}</a>
+                <a href="{{ path('app_languages', {'language' : language.name}) }}"> {{ language.name }}</a>
             </li>
         {% endfor %}
     </ul>

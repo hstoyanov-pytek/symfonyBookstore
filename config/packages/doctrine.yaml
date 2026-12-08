@@ -18,7 +18,6 @@ doctrine:
             App:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
-
 when@test:
     doctrine:
         dbal:
