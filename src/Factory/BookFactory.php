@@ -89,6 +89,7 @@ final class BookFactory extends PersistentObjectFactory
             'publisher' => PublisherFactory::new(),
             'genre' => self::faker()->randomElement(\App\Enum\Genres::class),
             'languages' => LanguagesFactory::randomRangeOrCreate(1, 10),
+            'coverPath' => 'default.webp',
         ];
     }
 

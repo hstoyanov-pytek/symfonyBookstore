@@ -10,6 +10,7 @@
     <table class="table">
         <thead>
             <tr>
+                <th>Cover</th>
                 <th>Id</th>
                 <th>Author</th>
                 <th>Title</th>
@@ -24,6 +25,9 @@
         <tbody>
         {% for book in books %}
             <tr>
+                <td>
+                    <img src="{{ asset('uploads/covers/' ~ book.coverPath) }}" alt="Cover">
+                </td>
                 <td>{{ book.id }}</td>
                 <td>
                     {{ book.author.name }}

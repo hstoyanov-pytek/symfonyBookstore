@@ -39,7 +39,11 @@ final class FrontendController extends AbstractController
         $author = $request->query->get('author');
         if(!empty($author))
         {
-            $books = $this->bookRepository->fetchAllByAuthor($author);
+            $books = $this->isGranted('ROLE_EDITOR') ?
+                $this->bookRepository->fetchAllByAuthor($author) :
+                $this->bookRepository->fetchAvailableByAuthor($author)
+            ;
+
             return $this->showBooks($books, $request);
         }
 
@@ -119,6 +123,7 @@ final class FrontendController extends AbstractController
     {
         $pagerfanta->setMaxPerPage(6);
         $pagerfanta->setCurrentPage($request->query->get('page', 1));
+
         return $this->render('frontend/index.html.twig', [
             'books' => $pagerfanta
         ]);

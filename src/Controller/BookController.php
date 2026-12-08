@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Book;
 use App\Form\BookType;
 use App\Repository\BookRepository;
+use App\Service\FileUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,13 +26,22 @@ final class BookController extends AbstractController
 
     #[Route('/new', name: 'app_book_new', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_EDITOR')]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
-    {
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        FileUploader $fileUploader,
+    ): Response {
         $book = new Book();
         $form = $this->createForm(BookType::class, $book);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $coverFile = $form->get('coverPath')->getData();
+            if (!empty($coverFile)) {
+                $coverFileName = $fileUploader->upload($coverFile);
+                $book->setCoverPath($coverFileName);
+            }
+
             $entityManager->persist($book);
             $entityManager->flush();
 
@@ -54,12 +64,22 @@ final class BookController extends AbstractController
 
     #[Route('/{id}/edit', name: 'app_book_edit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_EDITOR')]
-    public function edit(Request $request, Book $book, EntityManagerInterface $entityManager): Response
-    {
+    public function edit(
+        Request $request,
+        Book $book,
+        EntityManagerInterface $entityManager,
+        FileUploader $fileUploader,
+    ): Response {
         $form = $this->createForm(BookType::class, $book);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $coverFile = $form->get('coverPath')->getData();
+            if (!empty($coverFile)) {
+                $coverFileName = $fileUploader->upload($coverFile);
+                $book->setCoverPath($coverFileName);
+            }
+
             $entityManager->flush();
 
             return $this->redirectToRoute('app_book_index', [], Response::HTTP_SEE_OTHER);

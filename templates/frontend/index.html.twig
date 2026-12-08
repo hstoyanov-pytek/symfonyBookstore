@@ -5,7 +5,7 @@
     {% for book in books %}
     <div class="gallery-item">
         <a href="{{ path('app_book_show', {'id' : book.id}) }}">
-{#            <img src="<?php echo e(PROJECT_ROOT);?>/uploads/<?php echo e($result->book_cover_name);?>">#}
+            <img src="{{ asset('uploads/covers/' ~ book.coverPath) }}" alt="Cover">
             <h3>{{ book.title }}</h3>
             <p>By: {{ book.author.name }}</p>
         </a>
