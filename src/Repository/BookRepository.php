@@ -28,6 +28,16 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
+    public function fetchAvailable() : Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b')
+            ->orderBy('b.id', 'ASC')
+            ->where('b.available = true')
+            ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+
     public function fetchAllByAuthor(string $authorName): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
@@ -79,7 +89,38 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->andWhere('b.available = true')
             ->setParameter('name', $author)
             ->getQuery();
-//        dd($query);
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+    public function fetchAvailableByPublisher(string $publisher): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b')
+            ->innerJoin('b.publisher', 'p')
+            ->where('p.name = :name')
+            ->andWhere('b.available = true')
+            ->setParameter('name', $publisher)
+            ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+    public function fetchAvailableByLanguage(string $language): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b')
+            ->innerJoin('b.languages', 'languages')
+            ->where('languages.name = :name')
+            ->andWhere('b.available = true')
+            ->setParameter('name', $language)
+            ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+    public function fetchAvailableByGenre(string $genre): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b')
+            ->where('b.genre = :name')
+            ->andWhere('b.available = true')
+            ->setParameter('name', $genre)
+            ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }

@@ -26,7 +26,11 @@ final class FrontendController extends AbstractController
     public function index(
         Request $request,
     ): Response {
-        $books = $this->bookRepository->fetchAll();
+        $books = $this->isGranted('ROLE_EDITOR') ?
+            $this->bookRepository->fetchAll() :
+            $this->bookRepository->fetchAvailable()
+        ;
+
         return $this->showBooks($books, $request);
     }
 
@@ -63,7 +67,10 @@ final class FrontendController extends AbstractController
         $genre = $request->query->get('genre');
         if(!empty($genre))
         {
-            $books = $this->bookRepository->fetchAllByGenre($genre);
+            $books = $this->isGranted('ROLE_EDITOR') ?
+                $this->bookRepository->fetchAllByGenre($genre) :
+                $this->bookRepository->fetchAvailableByGenre($genre)
+            ;
             return $this->showBooks($books, $request);
         }
 
@@ -86,7 +93,10 @@ final class FrontendController extends AbstractController
         $publisher = $request->query->get('publisher');
         if(!empty($publisher))
         {
-            $books = $this->bookRepository->fetchAllByPublisher($publisher);
+            $books = $this->isGranted('ROLE_EDITOR') ?
+                $this->bookRepository->fetchAllByPublisher($publisher) :
+                $this->bookRepository->fetchAvailableByPublisher($publisher)
+            ;
             return $this->showBooks($books, $request);
         }
         $publishers = $publisherRepository->fetchAll();
@@ -106,7 +116,11 @@ final class FrontendController extends AbstractController
         $language = $request->query->get('language');
         if(!empty($language))
         {
-            $books = $this->bookRepository->fetchAllByLanguage($language);
+            $books = $this->isGranted('ROLE_EDITOR') ?
+                $this->bookRepository->fetchAllByLanguage($language) :
+                $this->bookRepository->fetchAvailableByLanguage($language)
+            ;
+
             return $this->showBooks($books, $request);
         }
 
