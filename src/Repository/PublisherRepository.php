@@ -27,4 +27,24 @@ class PublisherRepository extends ServiceEntityRepository implements CommonRepos
 
         return new Pagerfanta(new QueryAdapter($query));
     }
+
+    /**
+     * @return Publisher[] Returns an array of Publisher objects
+     */
+    public function fetchAvailable(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->orderBy('p.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function fetchAvailablePaginated(): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('p')
+            ->orderBy('p.id', 'ASC')
+            ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
 }

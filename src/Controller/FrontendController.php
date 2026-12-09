@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Enum\Genres;
 use App\Enum\Languages;
+use App\Form\FilterAuthorType;
+use App\Form\FiltersType;
 use App\Repository\AuthorRepository;
 use App\Repository\BookRepository;
 use App\Repository\LanguagesRepository;
@@ -11,6 +13,9 @@ use App\Repository\PublisherRepository;
 use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -28,7 +33,7 @@ final class FrontendController extends AbstractController
     ): Response {
         $books = $this->isGranted('ROLE_EDITOR') ?
             $this->bookRepository->fetchAll() :
-            $this->bookRepository->fetchAvailable()
+            $this->bookRepository->fetchAvailablePaginated()
         ;
 
         return $this->showBooks($books, $request);
@@ -133,13 +138,20 @@ final class FrontendController extends AbstractController
         ]);
     }
 
-    private function showBooks(Pagerfanta $pagerfanta, Request $request)
+
+    private function showBooks(
+        Pagerfanta $pagerfanta,
+        Request $request,
+    ) : Response
     {
         $pagerfanta->setMaxPerPage(6);
         $pagerfanta->setCurrentPage($request->query->get('page', 1));
 
+        $form = $this->createForm(FiltersType::class, []);
+
         return $this->render('frontend/index.html.twig', [
-            'books' => $pagerfanta
+            'books' => $pagerfanta,
+            'form' => $form
         ]);
     }
 }

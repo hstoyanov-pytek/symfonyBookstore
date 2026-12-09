@@ -21,8 +21,28 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
 
     public function fetchAll(): Pagerfanta
     {
-        $query = $this->createQueryBuilder('a')
-            ->orderBy('a.id', 'ASC')
+        $query = $this->createQueryBuilder('author')
+            ->orderBy('author.id', 'ASC')
+            ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+
+    /**
+     * @return Author[] Returns an array of Author objects
+     */
+    public function fetchAvailable(): array
+    {
+        return $this->createQueryBuilder('author')
+            ->orderBy('author.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function fetchAvailablePaginated(): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('author')
+            ->orderBy('author.id', 'ASC')
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));

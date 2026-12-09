@@ -6,3 +6,4 @@ symfony console doctrine:schema:drop --force
 symfony console make:migration
 symfony console doctrine:migrations:migrate
 symfony console doctrine:fixtures:load
+symfony serve -d

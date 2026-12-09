@@ -28,7 +28,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    public function fetchAvailable() : Pagerfanta
+    public function fetchAvailablePaginated(): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
             ->orderBy('b.id', 'ASC')
@@ -92,6 +92,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
 
         return new Pagerfanta(new QueryAdapter($query));
     }
+
     public function fetchAvailableByPublisher(string $publisher): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
@@ -103,6 +104,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
 
         return new Pagerfanta(new QueryAdapter($query));
     }
+
     public function fetchAvailableByLanguage(string $language): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
@@ -114,6 +116,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
 
         return new Pagerfanta(new QueryAdapter($query));
     }
+
     public function fetchAvailableByGenre(string $genre): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
@@ -123,5 +126,16 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
+    }
+
+    /**
+     * @return Book[] Returns an array of Book objects
+     */
+    public function fetchAvailable(): array
+    {
+        return $this->createQueryBuilder('b')
+            ->orderBy('b.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

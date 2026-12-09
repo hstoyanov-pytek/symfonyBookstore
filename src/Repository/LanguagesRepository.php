@@ -21,9 +21,28 @@ class LanguagesRepository extends ServiceEntityRepository implements CommonRepos
 
     public function fetchAll(): Pagerfanta
     {
-        $query = $this->createQueryBuilder('l')
-        ->orderBy('l.id', 'ASC')
+        $query = $this->createQueryBuilder('languages')
+        ->orderBy('languages.id', 'ASC')
         ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+    /**
+     * @return Languages[] Returns an array of Languages objects
+     */
+    public function fetchAvailable(): array
+    {
+        return $this->createQueryBuilder('languages')
+            ->orderBy('languages.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function fetchAvailablePaginated(): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('languages')
+            ->orderBy('languages.id', 'ASC')
+            ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }
