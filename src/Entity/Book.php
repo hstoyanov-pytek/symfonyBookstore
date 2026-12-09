@@ -2,12 +2,11 @@
 
 namespace App\Entity;
 
+use App\Enum\Genres;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use \App\Enum\Genres;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 class Book
@@ -48,8 +47,6 @@ class Book
     {
         $this->languages = new ArrayCollection();
     }
-
-
 
     public function getId(): ?int
     {
@@ -140,13 +137,13 @@ class Book
         return $this;
     }
 
-    /**
-     * @return Collection<int, Languages>
-     */
-    public function getLanguages(): Collection
-    {
-        return $this->languages;
-    }
+//    /**
+//     * @return Collection<int, Languages>
+//     */
+//    public function getLanguages(): Collection
+//    {
+//        return $this->languages;
+//    }
 
     public function addLanguage(Languages $language): static
     {
