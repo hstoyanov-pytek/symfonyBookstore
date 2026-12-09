@@ -28,7 +28,7 @@ class Book
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $coverPath = null;
 
-    #[ORM\ManyToOne(inversedBy: 'books')]
+    #[ORM\ManyToOne]
     private ?Author $author = null;
 
     #[ORM\ManyToOne(inversedBy: 'books')]
@@ -137,13 +137,13 @@ class Book
         return $this;
     }
 
-//    /**
-//     * @return Collection<int, Languages>
-//     */
-//    public function getLanguages(): Collection
-//    {
-//        return $this->languages;
-//    }
+    /**
+     * @return Collection<int, Languages>
+     */
+    public function getLanguages(): Collection
+    {
+        return $this->languages;
+    }
 
     public function addLanguage(Languages $language): static
     {

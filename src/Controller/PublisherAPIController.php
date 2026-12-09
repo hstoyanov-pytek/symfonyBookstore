@@ -98,7 +98,7 @@ class PublisherAPIController extends AbstractController
         $affectedBooks = $bookRepository->fetchAllByPublisher($publisher->getName());
 
         foreach ($affectedBooks as $book) {
-            $book->setPublisher(null);
+            $book->setPublisher('DELETED');
             $this->dbService->update($book);
         }
 

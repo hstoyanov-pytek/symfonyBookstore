@@ -99,7 +99,7 @@ class AuthorAPIController extends AbstractController
         $affectedBooks = $bookRepository->fetchAllByAuthor($author->getName());
 
         foreach ($affectedBooks as $book) {
-            $book->setAuthor(null);
+            $book->setAuthor('DELETED');
             $this->dbService->update($book);
         }
 

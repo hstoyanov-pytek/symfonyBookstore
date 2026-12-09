@@ -59,9 +59,10 @@ final class FrontendController extends AbstractController
         $authors = $authorRepository->fetchAll();
         $authors->setMaxPerPage(6);
         $authors->setCurrentPage($request->query->get('page', 1));
-
+        $form = $this->createForm(FiltersType::class, []);
         return $this->render('frontend/authors.html.twig', [
-            'authors' => $authors
+            'authors' => $authors,
+            'form' => $form
         ]);
     }
     #[Route('/genres', name: 'app_genres')]
@@ -83,9 +84,10 @@ final class FrontendController extends AbstractController
         $genresPF = new Pagerfanta(new ArrayAdapter($genresArray));
         $genresPF->setMaxPerPage(6);
         $genresPF->setCurrentPage($request->query->get('page', 1));
-
+        $form = $this->createForm(FiltersType::class, []);
         return $this->render('frontend/genres.html.twig', [
-            'genres' => $genresPF
+            'genres' => $genresPF,
+            'form' => $form
         ]);
     }
 
@@ -107,9 +109,10 @@ final class FrontendController extends AbstractController
         $publishers = $publisherRepository->fetchAll();
         $publishers->setMaxPerPage(6);
         $publishers->setCurrentPage($request->query->get('page', 1));
-
+        $form = $this->createForm(FiltersType::class, []);
         return $this->render('frontend/publishers.html.twig', [
-            'publishers' => $publishers
+            'publishers' => $publishers,
+            'form' => $form
         ]);
     }
     #[Route('/languages', name: 'app_languages')]
@@ -132,9 +135,11 @@ final class FrontendController extends AbstractController
         $languages = $languagesRepository->fetchAll();
         $languages->setMaxPerPage(6);
         $languages->setCurrentPage($request->query->get('page', 1));
+        $form = $this->createForm(FiltersType::class, []);
 
         return $this->render('frontend/languages.html.twig', [
-            'languages' => $languages
+            'languages' => $languages,
+            'form' => $form
         ]);
     }
 

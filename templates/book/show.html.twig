@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Book{% endblock %}
-
+{% block filters %} {% endblock %}
 {% block body %}
     <h1>Book: {{ book.title }}</h1>
     <img src="{{ asset('uploads/covers/' ~ book.coverPath) }}" alt="Book cover">
