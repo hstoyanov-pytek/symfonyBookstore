@@ -66,31 +66,8 @@ class LanguagesAPIController extends AbstractController
         return JsonResponse::fromJsonString($jsonContent);
     }
 
-    #[Route('/update/{id}', methods: ['PUT'])]
+    #[Route('/update/{id}', methods: ['PUT', 'PATCH'])]
     public function update(
-        Languages $language,
-        Request $request,
-        SerializerInterface $serializer,
-    ): JsonResponse {
-        $content = $request->getContent();
-        $response = null;
-
-        if (!$this->dbService->validateString($content)) {
-            $response = new Response('Error no content was sent', Response::HTTP_BAD_REQUEST, ['content-type' => 'text/html']);
-        } else {
-            $validatedContent = json_decode($content, true);
-            $language->setName($validatedContent['name']);
-
-            $response = $this->dbService->update($language);
-        }
-
-        $jsonContent = $serializer->serialize($response->getContent(), 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
-    }
-
-    #[Route('/edit/{id}', methods: ['PATCH'])]
-    public function modify(
         Languages $language,
         Request $request,
         SerializerInterface $serializer,
