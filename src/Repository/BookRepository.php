@@ -63,7 +63,8 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
     public function fetchAllByGenre(string $genre): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
-        ->where('b.genre = :name')
+        ->innerJoin('b.genre', 'genre')
+        ->where('genre.name = :name')
         ->setParameter('name', $genre)
         ->getQuery();
 
@@ -120,7 +121,8 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
     public function fetchAvailableByGenre(string $genre): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
-            ->where('b.genre = :name')
+            ->innerJoin('b.genre', 'genre')
+            ->where('genre.name = :name')
             ->andWhere('b.available = true')
             ->setParameter('name', $genre)
             ->getQuery();

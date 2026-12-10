@@ -8,6 +8,7 @@ use App\Form\FilterAuthorType;
 use App\Form\FiltersType;
 use App\Repository\AuthorRepository;
 use App\Repository\BookRepository;
+use App\Repository\GenresRepository;
 use App\Repository\LanguagesRepository;
 use App\Repository\PublisherRepository;
 use Pagerfanta\Adapter\ArrayAdapter;
@@ -67,6 +68,7 @@ final class FrontendController extends AbstractController
     }
     #[Route('/genres', name: 'app_genres')]
     public function navGenres(
+        GenresRepository $genresRepository,
         Request $request,
     ): Response
     {
@@ -80,13 +82,12 @@ final class FrontendController extends AbstractController
             return $this->showBooks($books, $request);
         }
 
-        $genresArray =  array_column(Genres::cases(), 'value');
-        $genresPF = new Pagerfanta(new ArrayAdapter($genresArray));
-        $genresPF->setMaxPerPage(6);
-        $genresPF->setCurrentPage($request->query->get('page', 1));
+        $genres = $genresRepository->fetchAll();
+        $genres->setMaxPerPage(6);
+        $genres->setCurrentPage($request->query->get('page', 1));
         $form = $this->createForm(FiltersType::class, []);
         return $this->render('frontend/genres.html.twig', [
-            'genres' => $genresPF,
+            'genres' => $genres,
             'form' => $form
         ]);
     }

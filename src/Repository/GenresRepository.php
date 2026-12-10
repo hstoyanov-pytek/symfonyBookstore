@@ -3,41 +3,47 @@
 namespace App\Repository;
 
 use App\Entity\Genres;
+use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Pagerfanta\Doctrine\ORM\QueryAdapter;
+use Pagerfanta\Pagerfanta;
 
 /**
  * @extends ServiceEntityRepository<Genres>
  */
-class GenresRepository extends ServiceEntityRepository
+class GenresRepository extends ServiceEntityRepository implements CommonRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Genres::class);
     }
 
-//    /**
-//     * @return Genres[] Returns an array of Genres objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('g')
-//            ->andWhere('g.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('g.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    public function fetchAll(): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('genres')
+            ->orderBy('genres.id', 'ASC')
+            ->getQuery();
 
-//    public function findOneBySomeField($value): ?Genres
-//    {
-//        return $this->createQueryBuilder('g')
-//            ->andWhere('g.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+    /**
+     * @return Genres[] Returns an array of Languages objects
+     */
+    public function fetchAvailable(): array
+    {
+        return $this->createQueryBuilder('genres')
+            ->orderBy('genres.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function fetchAvailablePaginated(): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('genres')
+            ->orderBy('genres.id', 'ASC')
+            ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
 }

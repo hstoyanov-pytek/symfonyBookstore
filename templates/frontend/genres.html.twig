@@ -5,7 +5,7 @@
     <ul>
         {% for genre in genres %}
             <li>
-                <a href="{{ path('app_genres', {'genre' : genre}) }}"> {{ genre }}</a>
+                <a href="{{ path('app_genres', {'genre' : genre.name}) }}"> {{ genre.name }}</a>
             </li>
         {% endfor %}
     </ul>
