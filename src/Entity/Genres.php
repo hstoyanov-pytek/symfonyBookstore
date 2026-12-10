@@ -16,19 +16,36 @@ class Genres
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
+    #[ORM\Column]
+    private bool $deleted = false;
+
+    private string $placeholder = 'None';
     public function getId(): ?int
     {
         return $this->id;
     }
 
+
     public function getName(): ?string
     {
-        return $this->name;
+        return $this->deleted ? $this->placeholder : $this->name;
     }
 
     public function setName(string $name): static
     {
         $this->name = $name;
+
+        return $this;
+    }
+
+    public function isDeleted(): ?bool
+    {
+        return $this->deleted;
+    }
+
+    public function setDeleted(bool $deleted): static
+    {
+        $this->deleted = $deleted;
 
         return $this;
     }

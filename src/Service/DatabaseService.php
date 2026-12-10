@@ -5,6 +5,7 @@ namespace App\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class DatabaseService
@@ -58,6 +59,18 @@ class DatabaseService
         ]);
 
         return 0 === count($errors);
+    }
+
+    public function softDelete(object $obj): Response
+    {
+        if ($this->validate($obj)) {
+            $obj->setDeleted(true);
+            $this->entityManager->flush();
+        } else {
+            return new Response('Invalid object', Response::HTTP_BAD_REQUEST);
+        }
+
+        return new Response('Success', Response::HTTP_OK);
     }
 
     public function delete(object $obj): Response

@@ -50,7 +50,7 @@ final class FrontendController extends AbstractController
         if(!empty($author))
         {
             $books = $this->isGranted('ROLE_EDITOR') ?
-                $this->bookRepository->fetchAllByAuthor($author) :
+                $this->bookRepository->fetchAllByAuthorPaginated($author) :
                 $this->bookRepository->fetchAvailableByAuthor($author)
             ;
 
@@ -76,7 +76,7 @@ final class FrontendController extends AbstractController
         if(!empty($genre))
         {
             $books = $this->isGranted('ROLE_EDITOR') ?
-                $this->bookRepository->fetchAllByGenre($genre) :
+                $this->bookRepository->fetchAllByGenrePaginated($genre) :
                 $this->bookRepository->fetchAvailableByGenre($genre)
             ;
             return $this->showBooks($books, $request);
@@ -102,7 +102,7 @@ final class FrontendController extends AbstractController
         if(!empty($publisher))
         {
             $books = $this->isGranted('ROLE_EDITOR') ?
-                $this->bookRepository->fetchAllByPublisher($publisher) :
+                $this->bookRepository->fetchAllByPublisherPaginated($publisher) :
                 $this->bookRepository->fetchAvailableByPublisher($publisher)
             ;
             return $this->showBooks($books, $request);

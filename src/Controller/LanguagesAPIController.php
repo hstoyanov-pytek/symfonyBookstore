@@ -23,7 +23,7 @@ class LanguagesAPIController extends AbstractController
     ) {
     }
 
-    #[Route('/create/', methods: ['POST'])]
+    #[Route('/create', methods: ['POST'])]
     public function create(
         Request $request,
         SerializerInterface $serializer,
@@ -93,16 +93,12 @@ class LanguagesAPIController extends AbstractController
     public function delete(
         Languages $language,
         SerializerInterface $serializer,
-        Request $request,
         BookRepository $bookRepository,
     ): JsonResponse {
         $affectedBooks = $bookRepository->fetchAllByLanguage($language->getName());
 
         foreach ($affectedBooks as $book) {
             $book->removeLanguage($language);
-            $language->removeBook($book);
-            $this->dbService->update($book);
-            $this->dbService->update($language);
         }
 
         $response = $this->dbService->delete($language);

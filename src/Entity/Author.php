@@ -20,6 +20,11 @@ class Author
     #[Assert\NotBlank]
     private ?string $name = null;
 
+    #[ORM\Column]
+    private bool $deleted = false;
+
+    private string $placeholder = 'None';
+
     public function __construct()
     {
     }
@@ -31,12 +36,24 @@ class Author
 
     public function getName(): ?string
     {
-        return $this->name;
+        return $this->deleted ? $this->placeholder : $this->name;
     }
 
     public function setName(string $name): static
     {
         $this->name = $name;
+
+        return $this;
+    }
+
+    public function isDeleted(): bool
+    {
+        return $this->deleted;
+    }
+
+    public function setDeleted(bool $deleted): static
+    {
+        $this->deleted = $deleted;
 
         return $this;
     }

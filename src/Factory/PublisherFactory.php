@@ -83,6 +83,7 @@ final class PublisherFactory extends PersistentObjectFactory
     {
         return [
             'name' => self::faker()->randomElement($this->publishers),
+            'deleted' => false,
         ];
     }
 

@@ -23,7 +23,7 @@ class AuthorAPIController extends AbstractController
     ) {
     }
 
-    #[Route('/create/', methods: ['POST'])]
+    #[Route('/create', methods: ['POST'])]
     public function create(
         Request $request,
         SerializerInterface $serializer,
@@ -93,17 +93,10 @@ class AuthorAPIController extends AbstractController
     public function delete(
         Author $author,
         SerializerInterface $serializer,
-        Request $request,
-        BookRepository $bookRepository,
+
     ): JsonResponse {
-        $affectedBooks = $bookRepository->fetchAllByAuthor($author->getName());
-
-        foreach ($affectedBooks as $book) {
-            $book->setAuthor('DELETED');
-            $this->dbService->update($book);
-        }
-
-        $response = $this->dbService->delete($author);
+        // flushes all the properties
+        $response = $this->dbService->softDelete($author);
 
         $jsonContent = $serializer->serialize($response->getContent(), 'json');
 

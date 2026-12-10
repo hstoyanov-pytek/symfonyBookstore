@@ -83,6 +83,7 @@ final class AuthorFactory extends PersistentObjectFactory
     {
         return [
             'name' => self::faker()->randomElement($this->authors),
+            'deleted' => false,
         ];
     }
 

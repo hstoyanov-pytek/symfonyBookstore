@@ -5,11 +5,15 @@
 {% block body %}
     <h1>Book: {{ book.title }}</h1>
     <img src="{{ asset('uploads/covers/' ~ book.coverPath) }}" alt="Book cover">
-    <p> Author: {{ book.author.name }}</p>
+    <p> Author: {{ book.author.name}}</p>
     <p> Publisher: {{ book.publisher.name }}</p>
     <p> Published: {{ book.datePublished|date('Y-m-d') }}</p>
     <p> Genres: {{ book.genre.name }}</p>
-    <p> Language: {{ book.languages[0].name }}</p>
+    <p> Supported languages:
+        {% for language in book.languages %}
+            {{ language.name }}
+        {% endfor %}
+    </p>
     <p> Available: {{ book.available ? 'Yes' : 'No' }}</p>
 
 

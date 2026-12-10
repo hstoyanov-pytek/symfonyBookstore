@@ -27,20 +27,23 @@ class Book
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $coverPath = null;
 
-    #[ORM\ManyToOne]
-    private ?Author $author = null;
-
-    #[ORM\ManyToOne(inversedBy: 'books')]
-    private ?Publisher $publisher = null;
-
     /**
      * @var Collection<int, Languages>
      */
-    #[ORM\ManyToMany(targetEntity: Languages::class, inversedBy: 'books')]
+    #[ORM\ManyToMany(targetEntity: Languages::class, inversedBy: 'books', cascade: ['persist'])]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private Collection $languages;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Author $author = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Publisher $publisher = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?Genres $genre = null;
 
     public function __construct()
@@ -101,31 +104,6 @@ class Book
         return $this;
     }
 
-    public function getAuthor(): ?Author
-    {
-        return $this->author;
-    }
-
-    public function setAuthor(?Author $author): static
-    {
-        $this->author = $author;
-
-        return $this;
-    }
-
-    public function getPublisher(): ?Publisher
-    {
-        return $this->publisher;
-    }
-
-    public function setPublisher(?Publisher $publisher): static
-    {
-        $this->publisher = $publisher;
-
-        return $this;
-    }
-
-
     /**
      * @return Collection<int, Languages>
      */
@@ -146,6 +124,30 @@ class Book
     public function removeLanguage(Languages $language): static
     {
         $this->languages->removeElement($language);
+
+        return $this;
+    }
+
+    public function getAuthor(): ?Author
+    {
+        return $this->author;
+    }
+
+    public function setAuthor(?Author $author): static
+    {
+        $this->author = $author;
+
+        return $this;
+    }
+
+    public function getPublisher(): ?Publisher
+    {
+        return $this->publisher;
+    }
+
+    public function setPublisher(?Publisher $publisher): static
+    {
+        $this->publisher = $publisher;
 
         return $this;
     }

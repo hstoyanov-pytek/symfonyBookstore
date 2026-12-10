@@ -18,11 +18,15 @@ class Publisher
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
+    private string $placeholder = 'None';
     /**
      * @var Collection<int, Book>
      */
     #[ORM\OneToMany(targetEntity: Book::class, mappedBy: 'publisher')]
     private Collection $books;
+
+    #[ORM\Column]
+    private bool $deleted = false;
 
     public function __construct()
     {
@@ -34,9 +38,10 @@ class Publisher
         return $this->id;
     }
 
+
     public function getName(): ?string
     {
-        return $this->name;
+        return $this->deleted ? $this->placeholder : $this->name;
     }
 
     public function setName(string $name): static
@@ -45,14 +50,6 @@ class Publisher
 
         return $this;
     }
-
-//    /**
-//     * @return Collection<int, Book>
-//     */
-//    public function getBooks(): Collection
-//    {
-//        return $this->books;
-//    }
 
     public function addBook(Book $book): static
     {
@@ -72,6 +69,18 @@ class Publisher
                 $book->setPublisher(null);
             }
         }
+
+        return $this;
+    }
+
+    public function isDeleted(): ?bool
+    {
+        return $this->deleted;
+    }
+
+    public function setDeleted(bool $deleted): static
+    {
+        $this->deleted = $deleted;
 
         return $this;
     }

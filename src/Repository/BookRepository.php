@@ -38,7 +38,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    public function fetchAllByAuthor(string $authorName): Pagerfanta
+    public function fetchAllByAuthorPaginated(string $authorName): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.author', 'a')
@@ -47,6 +47,35 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
+    }
+
+    public function fetchAllByAuthor(string $author): array
+    {
+        return $this->createQueryBuilder('b')
+            ->innerJoin('b.author', 'author')
+            ->where('author.name = :name')
+            ->setParameter('name', $author)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function fetchAllByGenre(string $genre): array
+    {
+        return $this->createQueryBuilder('b')
+            ->innerJoin('b.genre', 'genre')
+            ->where('genre.name = :name')
+            ->setParameter('name', $genre)
+            ->getQuery()
+            ->getResult();
+    }
+    public function fetchAllByPublisher(string $publisher): array
+    {
+        return $this->createQueryBuilder('b')
+            ->innerJoin('b.publisher', 'publisher')
+            ->where('publisher.name = :name')
+            ->setParameter('name', $publisher)
+            ->getQuery()
+            ->getResult();
     }
 
     public function fetchAllByLanguage(string $language): Pagerfanta
@@ -60,7 +89,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    public function fetchAllByGenre(string $genre): Pagerfanta
+    public function fetchAllByGenrePaginated(string $genre): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
         ->innerJoin('b.genre', 'genre')
@@ -71,7 +100,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    public function fetchAllByPublisher(string $publisher): Pagerfanta
+    public function fetchAllByPublisherPaginated(string $publisher): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
         ->innerJoin('b.publisher', 'publisher')

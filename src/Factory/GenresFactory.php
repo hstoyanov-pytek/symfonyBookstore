@@ -38,6 +38,7 @@ final class GenresFactory extends PersistentObjectFactory
     {
         return [
             'name' => self::faker()->randomElement($this->genres),
+            'deleted' => false,
         ];
     }
 
