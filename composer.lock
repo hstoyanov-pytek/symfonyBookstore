@@ -5584,16 +5584,16 @@
         },
         {
             "name": "symfony/object-mapper",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/object-mapper.git",
-                "reference": "d439ffaf375fe4759e27c339dc989f06c985a5c7"
+                "reference": "9087201e3b8479de81b62c1ee745e0a703803e73"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/object-mapper/zipball/d439ffaf375fe4759e27c339dc989f06c985a5c7",
-                "reference": "d439ffaf375fe4759e27c339dc989f06c985a5c7",
+                "url": "https://api.github.com/repos/symfony/object-mapper/zipball/9087201e3b8479de81b62c1ee745e0a703803e73",
+                "reference": "9087201e3b8479de81b62c1ee745e0a703803e73",
                 "shasum": ""
             },
             "require": {
@@ -5639,7 +5639,7 @@
             "description": "Provides a way to map an object to another object",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/object-mapper/tree/v8.2.0"
+                "source": "https://github.com/symfony/object-mapper/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -5659,7 +5659,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T15:03:02+00:00"
+            "time": "2026-12-10T08:10:15+00:00"
         },
         {
             "name": "symfony/options-resolver",

@@ -23,7 +23,13 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class FrontendController extends AbstractController
 {
-    public function __construct(private readonly BookRepository $bookRepository)
+    public function __construct(
+        private readonly BookRepository $bookRepository,
+        private readonly AuthorRepository $authorRepository,
+        private readonly GenresRepository $genresRepository,
+        private readonly PublisherRepository $publisherRepository,
+        private readonly LanguagesRepository $languagesRepository,
+    )
     {
 
     }
@@ -136,14 +142,12 @@ final class FrontendController extends AbstractController
         $languages = $languagesRepository->fetchAll();
         $languages->setMaxPerPage(6);
         $languages->setCurrentPage($request->query->get('page', 1));
-        $form = $this->createForm(FiltersType::class, []);
 
         return $this->render('frontend/languages.html.twig', [
             'languages' => $languages,
             'form' => $form
         ]);
     }
-
 
     private function showBooks(
         Pagerfanta $pagerfanta,
@@ -153,11 +157,42 @@ final class FrontendController extends AbstractController
         $pagerfanta->setMaxPerPage(6);
         $pagerfanta->setCurrentPage($request->query->get('page', 1));
 
-        $form = $this->createForm(FiltersType::class, []);
-
         return $this->render('frontend/index.html.twig', [
             'books' => $pagerfanta,
-            'form' => $form
+            'form' => $this->getForm($request)
+        ]);
+    }
+
+    private function showFilteredBooks() : Response
+    {
+//
+//        $filtered = $this->bookRepository->fetchAllByFilter();
+//
+//        return $this->render('frontend/index.html.twig', [
+//            'books' => $filtered,
+//            'form' => $form
+//        ]);
+    }
+
+    private function getForm(Request $request) : FormInterface
+    {
+        $availableAuthors = $this->authorRepository->fetchAvailable();
+        $availableGenres = $this->genresRepository->fetchAvailable();
+        $availableLanguages = $this->languagesRepository->fetchAvailable();
+        $availablePublishers = $this->publisherRepository->fetchAvailable();
+
+//        dd($request->query);
+        dump($request->query);
+//        dump($request->query->get());
+        dump($availableAuthors);
+//        dump(in_array($request->query->get('authors'),$availableAuthors));
+        return $this->createForm(FiltersType::class, null, [
+            'data' => [
+                'authors' => $availableAuthors,
+                'publishers' => $availablePublishers,
+                'languages' => $availableLanguages,
+                'genres' => $availableGenres,
+            ]
         ]);
     }
 }

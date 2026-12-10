@@ -24,6 +24,8 @@ class Languages
     #[ORM\ManyToMany(targetEntity: Book::class, mappedBy: 'languages')]
     private Collection $books;
 
+    private string $placeholder = 'None';
+
     public function __construct()
     {
         $this->books = new ArrayCollection();
@@ -36,7 +38,7 @@ class Languages
 
     public function getName(): ?string
     {
-        return $this->name;
+        return $this->name ?? $this->placeholder;
     }
 
     public function setName(string $name): static

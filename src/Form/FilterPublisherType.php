@@ -29,7 +29,7 @@ class FilterPublisherType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => Publisher::class,
+//            'data_class' => Publisher::class,
         ]);
     }
 }
