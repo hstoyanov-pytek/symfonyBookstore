@@ -87,7 +87,7 @@ final class BookFactory extends PersistentObjectFactory
             'title' => self::faker()->randomElement($this->bookTitles),
             'author' => AuthorFactory::new(),
             'publisher' => PublisherFactory::new(),
-            'genre' => self::faker()->randomElement(\App\Enum\Genres::class),
+            'genre' => GenresFactory::new(),
             'languages' => LanguagesFactory::randomRangeOrCreate(1, 10),
             'coverPath' => 'default.webp',
         ];

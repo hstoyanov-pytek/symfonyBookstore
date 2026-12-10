@@ -2,7 +2,6 @@
 
 namespace App\Entity;
 
-use App\Enum\Genres;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -34,14 +33,15 @@ class Book
     #[ORM\ManyToOne(inversedBy: 'books')]
     private ?Publisher $publisher = null;
 
-    #[ORM\Column(enumType: Genres::class)]
-    private ?Genres $genre = null;
-
     /**
      * @var Collection<int, Languages>
      */
     #[ORM\ManyToMany(targetEntity: Languages::class, inversedBy: 'books')]
     private Collection $languages;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Genres $genre = null;
 
     public function __construct()
     {
@@ -125,17 +125,6 @@ class Book
         return $this;
     }
 
-    public function getGenre(): ?Genres
-    {
-        return $this->genre;
-    }
-
-    public function setGenre(Genres $genre): static
-    {
-        $this->genre = $genre;
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Languages>
@@ -157,6 +146,18 @@ class Book
     public function removeLanguage(Languages $language): static
     {
         $this->languages->removeElement($language);
+
+        return $this;
+    }
+
+    public function getGenre(): ?Genres
+    {
+        return $this->genre;
+    }
+
+    public function setGenre(?Genres $genre): static
+    {
+        $this->genre = $genre;
 
         return $this;
     }
