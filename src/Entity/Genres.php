@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\GenresRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: GenresRepository::class)]
 class Genres
@@ -11,9 +12,12 @@ class Genres
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Assert\Valid]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Assert\Type(type: \App\Enum\Genres::class)]
     private ?string $name = null;
 
     #[ORM\Column]

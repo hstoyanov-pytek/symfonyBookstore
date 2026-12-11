@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\AuthorAPIDto;
 use App\Entity\Author;
 use App\Repository\AuthorRepository;
-use App\Repository\BookRepository;
 use App\Service\DatabaseService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -31,18 +31,23 @@ class AuthorAPIController extends AbstractController
         $content = json_decode($request->getContent(), true);
         $response = null;
 
-        if (empty($content)) {
-            $response = new Response('Error no content was sent', Response::HTTP_BAD_REQUEST, ['content-type' => 'text/html']);
-        } else {
-            $author = new Author();
-            $author->setName($content['name']);
+        $dto = new AuthorAPIDto();
+        $dto->name = $content['name'] ?? '';
 
-            $response = $this->dbService->insert($author);
-        }
+        return JsonResponse::fromJsonString($serializer->serialize($this->dbService->validate($dto), 'json'));
+        //
+        //        if (empty($content)) {
+        //            $response = new Response('Error no content was sent', Response::HTTP_BAD_REQUEST, ['content-type' => 'text/html']);
+        //        } else {
+        //            $author = new Author();
+        //            $author->setName($content['name']);
+        //
+        //            $response = $this->dbService->insert($author);
+        //        }
+        //
+        //        $jsonContent = $serializer->serialize($response->getContent(), 'json');
 
-        $jsonContent = $serializer->serialize($response->getContent(), 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        //        return JsonResponse::fromJsonString($jsonContent);
     }
 
     #[Route('/get', methods: ['GET'])]
@@ -93,7 +98,6 @@ class AuthorAPIController extends AbstractController
     public function delete(
         Author $author,
         SerializerInterface $serializer,
-
     ): JsonResponse {
         // flushes all the properties
         $response = $this->dbService->softDelete($author);

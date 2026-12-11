@@ -5,7 +5,6 @@ namespace App\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class DatabaseService
@@ -18,36 +17,29 @@ class DatabaseService
 
     public function insert(object $obj): Response
     {
-        if ($this->validate($obj)) {
-            $this->entityManager->persist($obj);
-            $this->entityManager->flush();
-        } else {
-            return new Response('Invalid object', Response::HTTP_BAD_REQUEST);
-        }
+        $response = $this->validate($obj);
+        $this->entityManager->persist($obj);
+        $this->entityManager->flush();
 
-        return new Response('Success', Response::HTTP_CREATED);
+        return $response;
     }
 
     public function update(object $obj): Response
     {
-        if ($this->validate($obj)) {
-            $this->entityManager->flush();
-        } else {
-            return new Response('Invalid object', Response::HTTP_BAD_REQUEST);
-        }
+        $response = $this->validate($obj);
+        $this->entityManager->flush();
 
-        return new Response('Success', Response::HTTP_OK);
+        return $response;
     }
 
-    private function validate(object $obj): bool
+    public function validate(object $obj): string
     {
         $errors = $this->validator->validate($obj);
-
         if (count($errors) > 0) {
-            throw new ValidationFailedException($obj, $errors);
+            return (string) $errors;
         }
 
-        return true;
+        return 'success';
     }
 
     public function validateString(string $text): bool
@@ -63,25 +55,19 @@ class DatabaseService
 
     public function softDelete(object $obj): Response
     {
-        if ($this->validate($obj)) {
-            $obj->setDeleted(true);
-            $this->entityManager->flush();
-        } else {
-            return new Response('Invalid object', Response::HTTP_BAD_REQUEST);
-        }
+        $response = $this->validate($obj);
+        $obj->setDeleted(true);
+        $this->entityManager->flush();
 
-        return new Response('Success', Response::HTTP_OK);
+        return $response;
     }
 
     public function delete(object $obj): Response
     {
-        if ($this->validate($obj)) {
-            $this->entityManager->remove($obj);
-            $this->entityManager->flush();
-        } else {
-            return new Response('Invalid object', Response::HTTP_BAD_REQUEST);
-        }
+        $response = $this->validate($obj);
+        $this->entityManager->remove($obj);
+        $this->entityManager->flush();
 
-        return new Response('Success', Response::HTTP_OK);
+        return $response;
     }
 }
