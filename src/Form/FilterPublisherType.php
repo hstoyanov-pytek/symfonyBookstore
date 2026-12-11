@@ -18,10 +18,16 @@ class FilterPublisherType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $publishers = $this->publisherRepository->fetchAvailable();
+        $filteredPublishers = $options['data'];
+
         foreach ($publishers as $index => $publisher) {
-            $builder->add('name_'.$index, CheckboxType::class, [
+            $builder->add($publisher->getId(), CheckboxType::class, [
                 'label' => $publisher->getName(),
                 'required' => false,
+                'value' => $publisher->getName(),
+                'data' => !empty(array_find($filteredPublishers, function (Publisher $value) use ($publisher) {
+                    return $value->getId() === $publisher->getId();
+                })),
             ]);
         }
     }

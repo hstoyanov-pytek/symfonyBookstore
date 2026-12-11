@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\FiltersDTO;
 use App\Entity\Publisher;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -46,5 +47,20 @@ class PublisherRepository extends ServiceEntityRepository implements CommonRepos
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
+    }
+
+    public function fetchAllFiltered(FiltersDTO $dto): array
+    {
+        if (empty($dto->publishers)) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('p')
+            ->where('p.deleted != true')
+            ->andWhere('p.name IN(:filter)')
+            ->setParameter('filter', $dto->publishers)
+            ->orderBy('p.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

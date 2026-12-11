@@ -18,10 +18,16 @@ class FilterLanguageType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $languages = $this->languagesRepository->fetchAvailable();
+        $filteredLanguages = $options['data'];
+
         foreach ($languages as $index => $language) {
-            $builder->add('name_'.$index, CheckboxType::class, [
+            $builder->add($language->getId(), CheckboxType::class, [
                 'label' => $language->getName(),
                 'required' => false,
+                'value' => $language->getName(),
+                'data' => !empty(array_find($filteredLanguages, function (Languages $value) use ($language) {
+                    return $value->getId() === $language->getId();
+                })),
             ]);
         }
     }

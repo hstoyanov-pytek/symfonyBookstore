@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Dto\FiltersDTO;
 use App\Enum\Genres;
 use App\Enum\Languages;
 use App\Form\FilterAuthorType;
@@ -38,10 +39,23 @@ final class FrontendController extends AbstractController
     public function index(
         Request $request,
     ): Response {
-        $books = $this->isGranted('ROLE_EDITOR') ?
-            $this->bookRepository->fetchAll() :
-            $this->bookRepository->fetchAvailablePaginated()
-        ;
+
+        $books = null;
+        if(!empty($request->query->all()))
+        {
+            $filters = $request->query->all()['filters'];
+            $filtersDTO = new FiltersDTO()->fromArray($filters);
+
+            $books = $this->isGranted('ROLE_EDITOR') ?
+                $this->bookRepository->fetchAvailableByFilters($filtersDTO) :
+                $this->bookRepository->fetchAllByFilters($filtersDTO);
+        }
+        else
+        {
+            $books = $this->isGranted('ROLE_EDITOR') ?
+                $this->bookRepository->fetchAll() :
+                $this->bookRepository->fetchAvailablePaginated();
+        }
 
         return $this->showBooks($books, $request);
     }
@@ -163,35 +177,27 @@ final class FrontendController extends AbstractController
         ]);
     }
 
-    private function showFilteredBooks() : Response
-    {
-//
-//        $filtered = $this->bookRepository->fetchAllByFilter();
-//
-//        return $this->render('frontend/index.html.twig', [
-//            'books' => $filtered,
-//            'form' => $form
-//        ]);
-    }
-
     private function getForm(Request $request) : FormInterface
     {
-        $availableAuthors = $this->authorRepository->fetchAvailable();
-        $availableGenres = $this->genresRepository->fetchAvailable();
-        $availableLanguages = $this->languagesRepository->fetchAvailable();
-        $availablePublishers = $this->publisherRepository->fetchAvailable();
+        $queryArray = $request->query->all();
+        $dto = new FiltersDTO();
 
-//        dd($request->query);
-        dump($request->query);
-//        dump($request->query->get());
-        dump($availableAuthors);
-//        dump(in_array($request->query->get('authors'),$availableAuthors));
+        if(!empty($queryArray))
+        {
+            $dto = $dto->fromArray($queryArray['filters']);
+        }
+
+        $filteredAuthors = $this->authorRepository->fetchAllFiltered($dto);
+        $filteredGenres = $this->genresRepository->fetchAllFiltered($dto);
+        $filteredLanguages = $this->languagesRepository->fetchAllFiltered($dto);
+        $filteredPublishers = $this->publisherRepository->fetchAllFiltered($dto);
+
         return $this->createForm(FiltersType::class, null, [
             'data' => [
-                'authors' => $availableAuthors,
-                'publishers' => $availablePublishers,
-                'languages' => $availableLanguages,
-                'genres' => $availableGenres,
+                'filteredAuthors' => $filteredAuthors,
+                'filteredPublishers' => $filteredPublishers,
+                'filteredLanguages' => $filteredLanguages,
+                'filteredGenres' => $filteredGenres,
             ]
         ]);
     }

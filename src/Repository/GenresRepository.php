@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\FiltersDTO;
 use App\Entity\Genres;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -45,5 +46,20 @@ class GenresRepository extends ServiceEntityRepository implements CommonReposito
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
+    }
+
+    public function fetchAllFiltered(FiltersDTO $dto): array
+    {
+        if (empty($dto->genres)) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('g')
+            ->where('g.deleted != true')
+            ->andWhere('g.name IN(:filter)')
+            ->setParameter('filter', $dto->genres)
+            ->orderBy('g.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

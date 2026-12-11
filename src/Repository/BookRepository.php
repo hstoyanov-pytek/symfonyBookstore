@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\FiltersDTO;
 use App\Entity\Book;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -68,6 +69,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->getQuery()
             ->getResult();
     }
+
     public function fetchAllByPublisher(string $publisher): array
     {
         return $this->createQueryBuilder('b')
@@ -159,6 +161,85 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
+    public function fetchAvailableByFilters(FiltersDTO $dto): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b');
+
+        if (!empty($dto->authors)) {
+            $query
+                ->innerJoin('b.author', 'a')
+                ->andWhere('a.name IN(:authorFilter)')
+                ->setParameter('authorFilter', $dto->authors);
+        }
+
+        if (!empty($dto->genres)) {
+            $query
+                ->innerJoin('b.genre', 'g')
+                ->andWhere('g.name IN(:genreFilter)')
+                ->setParameter('genreFilter', $dto->genres);
+        }
+
+        if (!empty($dto->languages)) {
+            $query
+                ->innerJoin('b.languages', 'l')
+                ->andWhere('l.name IN(:languageFilter)')
+                ->setParameter('languageFilter', $dto->languages);
+        }
+
+        if (!empty($dto->publishers)) {
+            $query
+                ->innerJoin('b.publisher', 'p')
+                ->andWhere('p.name IN(:publisherFilter)')
+                ->setParameter('publisherFilter', $dto->publishers);
+        }
+
+        $query
+            ->andWhere('b.available = true')
+            ->orderBy('b.id', 'ASC')
+            ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+
+    public function fetchAllByFilters(FiltersDTO $dto): Pagerfanta
+    {
+        $query = $this->createQueryBuilder('b');
+
+        if (!empty($dto->authors)) {
+            $query
+                ->innerJoin('b.author', 'a')
+                ->andWhere('a.name IN(:authorFilter)')
+                ->setParameter('authorFilter', $dto->authors);
+        }
+
+        if (!empty($dto->genres)) {
+            $query
+                ->innerJoin('b.genre', 'g')
+                ->andWhere('g.name IN(:genreFilter)')
+                ->setParameter('genreFilter', $dto->genres);
+        }
+
+        if (!empty($dto->languages)) {
+            $query
+                ->innerJoin('b.languages', 'l')
+                ->andWhere('l.name IN(:languageFilter)')
+                ->setParameter('languageFilter', $dto->languages);
+        }
+
+        if (!empty($dto->publishers)) {
+            $query
+                ->innerJoin('b.publisher', 'p')
+                ->andWhere('p.name IN(:publisherFilter)')
+                ->setParameter('publisherFilter', $dto->publishers);
+        }
+
+        $query
+            ->orderBy('b.id', 'ASC')
+            ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
+
     /**
      * @return Book[] Returns an array of Book objects
      */
@@ -168,5 +249,10 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->orderBy('b.id', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function fetchAllFiltered(FiltersDTO $dto): array
+    {
+        return [];
     }
 }

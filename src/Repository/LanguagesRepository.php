@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\FiltersDTO;
 use App\Entity\Languages;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -45,5 +46,19 @@ class LanguagesRepository extends ServiceEntityRepository implements CommonRepos
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
+    }
+
+    public function fetchAllFiltered(FiltersDTO $dto): array
+    {
+        if (empty($dto->languages)) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('l')
+            ->andWhere('l.name IN(:filter)')
+            ->setParameter('filter', $dto->languages)
+            ->orderBy('l.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

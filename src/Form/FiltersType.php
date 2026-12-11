@@ -11,11 +11,10 @@ class FiltersType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-//            ->add('authors', FilterAuthorType::class, ['data' => $options['data']['authors'], 'selectedFilters' => $options['data']['filters']])
-            ->add('authors', FilterAuthorType::class, ['data' => $options['data']['authors']])
-            ->add('languages', FilterLanguageType::class)
-            ->add('genres', FilterGenreType::class)
-            ->add('publishers', FilterPublisherType::class)
+            ->add('authors', FilterAuthorType::class, ['data' => $options['data']['filteredAuthors']])
+            ->add('languages', FilterLanguageType::class, ['data' => $options['data']['filteredLanguages']])
+            ->add('genres', FilterGenreType::class, ['data' => $options['data']['filteredGenres']])
+            ->add('publishers', FilterPublisherType::class, ['data' => $options['data']['filteredPublishers']])
         ;
     }
 

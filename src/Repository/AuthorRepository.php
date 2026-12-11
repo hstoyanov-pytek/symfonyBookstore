@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\FiltersDTO;
 use App\Entity\Author;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -48,20 +49,20 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    //    /**
-    //     * @return Author[] Returns an array of Author objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('a')
-    //            ->andWhere('a.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('a.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    public function fetchAllFiltered(FiltersDTO $dto): array
+    {
+        if (empty($dto->authors)) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('a')
+                ->where('a.deleted != true')
+                ->andWhere('a.name IN(:filter)')
+                ->setParameter('filter', $dto->authors)
+                ->orderBy('a.id', 'ASC')
+                ->getQuery()
+                ->getResult();
+    }
 
     public function findOneById(int $id): ?Author
     {
