@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Validator\Constraints as Assert;

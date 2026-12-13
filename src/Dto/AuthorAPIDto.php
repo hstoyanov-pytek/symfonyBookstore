@@ -1,10 +1,13 @@
 <?php
 
 namespace App\Dto;
+use Symfony\Bridge\Doctrine\Validator\Constraints\EntityExists;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Entity\Author;
 class AuthorAPIDto
 {
-    #[Assert\Valid]
+    #[Assert\PositiveOrZero]
+    #[EntityExists(entityClass: Author::class)]
     public int $id;
 
     #[Assert\NotBlank]

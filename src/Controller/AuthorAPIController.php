@@ -35,19 +35,6 @@ class AuthorAPIController extends AbstractController
         $dto->name = $content['name'] ?? '';
 
         return JsonResponse::fromJsonString($serializer->serialize($this->dbService->validate($dto), 'json'));
-        //
-        //        if (empty($content)) {
-        //            $response = new Response('Error no content was sent', Response::HTTP_BAD_REQUEST, ['content-type' => 'text/html']);
-        //        } else {
-        //            $author = new Author();
-        //            $author->setName($content['name']);
-        //
-        //            $response = $this->dbService->insert($author);
-        //        }
-        //
-        //        $jsonContent = $serializer->serialize($response->getContent(), 'json');
-
-        //        return JsonResponse::fromJsonString($jsonContent);
     }
 
     #[Route('/get', methods: ['GET'])]
@@ -63,10 +50,23 @@ class AuthorAPIController extends AbstractController
 
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
-        Author $author,
         SerializerInterface $serializer,
+        AuthorRepository $authorRepository,
+        int $id
     ): JsonResponse {
-        $jsonContent = $serializer->serialize($author, 'json');
+
+        $dto = new AuthorAPIDto();
+        $dto->id = $id;
+
+        $this->dbService->validate($dto);
+        // $author = $authorRepository->findBy([
+        //     'id' => $id
+        // ]);
+
+        // dd($author);
+
+        // $jsonContent = $serializer->serialize($author, 'json');
+        $jsonContent = $serializer->serialize("", 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
