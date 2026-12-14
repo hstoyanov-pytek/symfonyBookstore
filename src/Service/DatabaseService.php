@@ -2,7 +2,6 @@
 
 namespace App\Service;
 
-use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -18,29 +17,28 @@ class DatabaseService
 
     public function insert(object $obj): Response
     {
-        $response = $this->validate($obj);
         $this->entityManager->persist($obj);
         $this->entityManager->flush();
 
-        return $response;
+        return new Response(status: Response::HTTP_CREATED);
     }
 
     public function update(object $obj): Response
     {
-        $response = $this->validate($obj);
         $this->entityManager->flush();
 
-        return $response;
+        return new Response(status: Response::HTTP_ACCEPTED);
     }
-
-    public function validate(object $obj): string
+    /**
+     * @param ConstraintViolationListInterface[] $errors
+     * @param string[] $groups
+     */
+    public function validate(object $obj, array& $errors, array $groups = []): void
     {
-        $errors = $this->validator->validate($obj);
-        if (count($errors) > 0) {
-            return (string) $errors;
+        $error = $this->validator->validate($obj, null, $groups);
+        if (count($error) > 0) {
+            $errors[] = $error;
         }
-
-        return 'success';
     }
 
     public function validateString(string $text): bool
@@ -56,11 +54,10 @@ class DatabaseService
 
     public function softDelete(object $obj): Response
     {
-        $response = $this->validate($obj);
         $obj->setDeleted(true);
         $this->entityManager->flush();
 
-        return $response;
+        return new Response(status: Response::HTTP_OK);
     }
 
     public function delete(object $obj): Response
