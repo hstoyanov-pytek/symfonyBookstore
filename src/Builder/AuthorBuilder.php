@@ -4,7 +4,6 @@ namespace App\Builder;
 
 use App\Dto\AuthorAPIDto;
 use App\Entity\Author;
-use App\Exception\EntityNotFound;
 
 class AuthorBuilder
 {

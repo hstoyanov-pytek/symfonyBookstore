@@ -62,4 +62,24 @@ class GenresRepository extends ServiceEntityRepository implements CommonReposito
             ->getQuery()
             ->getResult();
     }
+
+    public function findOneById(int $id): ?Genres
+    {
+        return $this->createQueryBuilder('g')
+            ->andWhere('g.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
+
+    public function existsById(int $id): bool
+    {
+        return 0 < $this->createQueryBuilder('g')
+            ->select('COUNT(g.id)')
+            ->andWhere('g.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

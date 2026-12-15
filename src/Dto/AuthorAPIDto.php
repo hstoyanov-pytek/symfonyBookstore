@@ -1,9 +1,15 @@
 <?php
 
 namespace App\Dto;
+
+use App\Entity\Author;
+use Symfony\Bridge\Doctrine\Validator\Constraints\EntityExists;
 use Symfony\Component\Validator\Constraints as Assert;
+
 class AuthorAPIDto
 {
+    #[Assert\NotBlank(groups: ['delete'])]
+    #[EntityExists(entityClass: Author::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
     private int $id;
 
     #[Assert\NotBlank(groups:['create', 'update'])]
@@ -12,7 +18,6 @@ class AuthorAPIDto
     private string $name;
 
     #[Assert\IsFalse(groups: ['delete'])]
-    #[Assert\NotNull(groups: ['delete'])]
     #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
     private bool $deleted;
 
