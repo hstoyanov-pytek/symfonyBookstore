@@ -63,4 +63,23 @@ class PublisherRepository extends ServiceEntityRepository implements CommonRepos
             ->getQuery()
             ->getResult();
     }
+
+    public function findOneById(int $id): ?Publisher
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
+    public function existsById(int $id): bool
+    {
+        return 0 < $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->andWhere('p.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Builder\LanguageBuilder;
 use App\Dto\LanguageAPIDto;
 use App\Entity\Languages;
-use App\Repository\BookRepository;
 use App\Repository\LanguagesRepository;
 use App\Service\DatabaseService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 
@@ -53,7 +52,7 @@ class LanguagesAPIController extends AbstractController
                     'errors' => $errors
                 ];
             } else {
-                $language = new GenreBuilder($dto)->build();
+                $language = new LanguageBuilder($dto)->build();
 
                 $this->dbService->insert($language);
                 $languages[] = $language;

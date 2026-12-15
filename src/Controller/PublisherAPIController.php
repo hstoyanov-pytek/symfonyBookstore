@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Builder\PublisherBuilder;
+use App\Dto\PublisherAPIDto;
 use App\Entity\Publisher;
-use App\Repository\BookRepository;
 use App\Repository\PublisherRepository;
 use App\Service\DatabaseService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 
@@ -28,19 +29,42 @@ class PublisherAPIController extends AbstractController
         Request $request,
         SerializerInterface $serializer,
     ): JsonResponse {
-        $content = json_decode($request->getContent(), true);
-        $response = null;
+        if ('json' !== $request->getContentTypeFormat()) {
+            throw new BadRequestException('Unsupported content format');
+        }
+        $requestEntries = json_decode($request->getContent(), true);
 
-        if (empty($content)) {
-            $response = new Response('Error no content was sent', Response::HTTP_BAD_REQUEST, ['content-type' => 'text/html']);
+        $errors = [];
+        $bulk = count($requestEntries) > 1;
+
+        $content = $bulk ? $serializer->deserialize($request->getContent(), PublisherAPIDto::class . '[]', 'json')
+                        : $serializer->deserialize($request->getContent(), PublisherAPIDto::class, 'json');
+
+        $publishers = [];
+        if ($bulk) {
+            $publishers = $this->handleBulkCreate($content, $errors);
         } else {
-            $publisher = new Publisher();
-            $publisher->setName($content['name']);
+            $dto = $content;
+            $this->dbService->validate($dto, $errors, ['create']);
+            if (count($errors) > 0) {
+                $message = [
+                    'Updated' => 'Failed to update ' . $dto->getName(),
+                    'errors' => $errors
+                ];
+            } else {
+                $publisher = new PublisherBuilder($dto)->build();
 
-            $response = $this->dbService->insert($publisher);
+                $this->dbService->insert($publisher);
+                $publishers[] = $publisher;
+            }
         }
 
-        $jsonContent = $serializer->serialize($response->getContent(), 'json');
+        $serializedMessage = [
+            'publishers' => $publishers,
+            'errors' => $errors
+        ];
+
+        $jsonContent = $serializer->serialize($serializedMessage, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
@@ -48,9 +72,9 @@ class PublisherAPIController extends AbstractController
     #[Route('/get', methods: ['GET'])]
     public function getAll(
         SerializerInterface $serializer,
-        PublisherRepository $publisherRepository,
+        PublisherRepository $repository,
     ): JsonResponse {
-        $publishers = $publisherRepository->findAll();
+        $publishers = $repository->findAll();
         $jsonContent = $serializer->serialize($publishers, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
@@ -58,10 +82,10 @@ class PublisherAPIController extends AbstractController
 
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
-        Publisher $publisher,
         SerializerInterface $serializer,
+        Publisher $publisher,
     ): JsonResponse {
-        $jsonContent = $serializer->serialize($publisher, 'json');
+        $jsonContent = $serializer->serialize($publisher, "json");
 
         return JsonResponse::fromJsonString($jsonContent);
     }
@@ -72,19 +96,30 @@ class PublisherAPIController extends AbstractController
         Request $request,
         SerializerInterface $serializer,
     ): JsonResponse {
-        $content = $request->getContent();
-        $response = null;
+        if ('json' !== $request->getContentTypeFormat()) {
+            throw new BadRequestException('Unsupported content format');
+        }
+        $dto = $serializer->deserialize($request->getContent(), PublisherAPIDto::class, 'json');
+        $errors = [];
+        $publisherName = $publisher->getName();
 
-        if (!$this->dbService->validateString($content)) {
-            $response = new Response('Error no content was sent', Response::HTTP_BAD_REQUEST, ['content-type' => 'text/html']);
+        $this->dbService->validate($dto, $errors, ['update']);
+        if (count($errors) > 0) {
+            $message = [
+                'Updated' => 'Failed to update ' . $dto->getName(),
+                'errors' => $errors
+            ];
         } else {
-            $validatedContent = json_decode($content, true);
-            $publisher->setName($validatedContent['name']);
+            $publisher->setName($dto->getName());
+            $this->dbService->flush();
 
-            $response = $this->dbService->update($publisher);
+            $message = [
+                'Updated' => 'From ' . $publisherName . ' To ' . $dto->getName(),
+                'errors' => $errors
+            ];
         }
 
-        $jsonContent = $serializer->serialize($response->getContent(), 'json');
+        $jsonContent = $serializer->serialize($message, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
@@ -93,11 +128,136 @@ class PublisherAPIController extends AbstractController
     public function delete(
         Publisher $publisher,
         SerializerInterface $serializer,
+        Request $request,
     ): JsonResponse {
+        $dto = new PublisherBuilder()->buildDTO($publisher);
 
-        $response = $this->dbService->softDelete($publisher);
+        $errors = [];
+        $message = [];
+        $this->dbService->validate($dto, $errors, ['delete']);
 
-        $jsonContent = $serializer->serialize($response->getContent(), 'json');
+        if (count($errors) > 0) {
+            $message = [
+                'message' => $dto->getName() . " with id " . $dto->getId() .  " was not deleted. Error occurred",
+                'errors' => $errors
+            ];
+        } else {
+            $message = [
+                'message' => $dto->getName() . " was successfully deleted",
+                'errors' => $errors
+            ];
+
+            $this->dbService->softDelete($publisher);
+            $this->dbService->flush();
+        }
+
+
+        $jsonContent = $serializer->serialize($message, 'json');
+
+        return JsonResponse::fromJsonString($jsonContent);
+    }
+
+    private function handleBulkCreate(array $contents, array &$errors): array
+    {
+        $publishers = [];
+        foreach ($contents as $index => $dto) {
+            $validationErrors = [];
+            $this->dbService->validate($dto, $validationErrors, ['create']);
+            if (count($validationErrors) > 0) {
+                $errors[] = [
+                    'name' => $dto->getName(),
+                    'error' => $validationErrors,
+                    'id' => $index,
+                ];
+
+                continue;
+            }
+            $publisher = new PublisherBuilder($dto)->build();
+            $this->dbService->insert($publisher);
+            $publishers[] = $publisher;
+        }
+
+        return $publishers;
+    }
+
+    #[Route('/delete', methods: ['DELETE'])]
+    public function deleteBulk(
+        SerializerInterface $serializer,
+        Request $request,
+        PublisherRepository $repository,
+    ): JsonResponse {
+        $content = $serializer->deserialize($request->getContent(), PublisherAPIDto::class . '[]', 'json');
+        $errors = [];
+        $publishers = [];
+
+        foreach ($content as $index => $dto) {
+            $validationErrors = [];
+
+            $this->dbService->validate($dto, $validationErrors, ['delete']);
+            if (count($validationErrors) > 0) {
+                $errors[] = [
+                    'id' => $dto->getId(),
+                    'error' => $validationErrors,
+                ];
+                continue;
+            }
+            $publisher = $repository->findOneById($dto->getId());
+            $publishers[] = $publisher->getName();
+
+            $this->dbService->softDelete($publisher);
+        }
+
+        $this->dbService->flush();
+
+
+        $arrayToSerialize = [
+            'publisherDeleted' => $publishers,
+            'errors' => $errors
+        ];
+
+        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
+
+        return JsonResponse::fromJsonString($jsonContent);
+    }
+
+
+    #[Route('/update', methods: ['PUT', 'PATCH'])]
+    public function updateBulk(
+        Request $request,
+        SerializerInterface $serializer,
+        PublisherRepository $repository,
+    ): JsonResponse {
+        if ('json' !== $request->getContentTypeFormat()) {
+            throw new BadRequestException('Unsupported content format');
+        }
+        $content = $serializer->deserialize($request->getContent(), PublisherAPIDto::class . '[]', 'json');
+        $errors = [];
+        $publishers = [];
+
+        foreach ($content as $index => $dto) {
+            $validationErrors = [];
+            $this->dbService->validate($dto, $validationErrors, ['update']);
+            if (count($validationErrors) > 0) {
+                $errors[] = [
+                    'name' => $dto->getName(),
+                    'errors' => $validationErrors,
+                    'id' => $index
+                ];
+                continue;
+            }
+            $publisher = $repository->findOneById($dto->getId());
+            $publisher->setName($dto->getName());
+            $publishers[] = $publisher;
+        }
+
+        $this->dbService->flush();
+
+        $arrayToSerialize = [
+            'publishers updated' => $publishers,
+            'errors' => $errors
+        ];
+
+        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
