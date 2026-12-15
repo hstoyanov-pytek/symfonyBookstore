@@ -3,8 +3,6 @@
 namespace App\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class DatabaseService
@@ -15,57 +13,44 @@ class DatabaseService
     ) {
     }
 
-    public function insert(object $obj): Response
+    public function insert(object $obj): void
     {
         $this->entityManager->persist($obj);
-        $this->entityManager->flush();
-
-        return new Response(status: Response::HTTP_CREATED);
+        $this->flush();
     }
 
-    public function update(object $obj): Response
-    {
-        $this->entityManager->flush();
-
-        return new Response(status: Response::HTTP_ACCEPTED);
-    }
     /**
      * @param ConstraintViolationListInterface[] $errors
      * @param string[] $groups
      */
-    public function validate(object $obj, array& $errors, array $groups = []): void
+    public function validate(?object $obj, array &$errors, array $groups = []): void
     {
-        $error = $this->validator->validate($obj, null, $groups);
+        if ($obj === null) {
+            $errors[] = [
+                'error' => 'Object passed to validate is null'
+            ];
+            return;
+        }
+
+        $error = $this->validator->validate(value: $obj, constraints: null, groups: $groups);
         if (count($error) > 0) {
-            $errors[] = $error;
+            $errors[] = (string) $error;
         }
     }
 
-    public function validateString(string $text): bool
-    {
-        $errors = $this->validator->validate($text, [
-            new Assert\NotBlank(message: 'Invalid text field'),
-            new Assert\Json(message: 'Invalid format'),
-            new Assert\NoSuspiciousCharacters(restrictionLevel: Assert\NoSuspiciousCharacters::RESTRICTION_LEVEL_MINIMAL),
-        ]);
-
-        return 0 === count($errors);
-    }
-
-    public function softDelete(object $obj): Response
+    public function softDelete(object $obj): void
     {
         $obj->setDeleted(true);
-        $this->entityManager->flush();
-
-        return new Response(status: Response::HTTP_OK);
     }
 
-    public function delete(object $obj): Response
+    public function flush(): void
     {
-        $response = $this->validate($obj);
-        $this->entityManager->remove($obj);
         $this->entityManager->flush();
+    }
 
-        return $response;
+    public function delete(object $obj): void
+    {
+        $this->entityManager->remove($obj);
+        $this->flush();
     }
 }

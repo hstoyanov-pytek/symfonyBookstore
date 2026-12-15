@@ -3,6 +3,7 @@
 namespace App\EventListener;
 
 use App\Exception\EntityNotFound;
+use Exception;
 use ReflectionAttribute;
 use ReflectionClass;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -19,11 +20,11 @@ class ExceptionListener implements EventSubscriberInterface
     public function handleException(ExceptionEvent $event): void
     {
         $exception = $event->getThrowable();
-        if($this->supportedException($exception))
-        {
+        if ($this->supportedException($exception)) {
             $attribute = $this->getAttribute($exception);
 
-            $response = new JsonResponse([
+            $response = new JsonResponse(
+                [
                     'error' => $exception->getMessage(),
                     'code' => $attribute->getStatusCode()
                 ],
@@ -33,15 +34,13 @@ class ExceptionListener implements EventSubscriberInterface
             $response->headers->set('Content-Type', 'text/plain; charset=utf-8');
 
             $event->setResponse($response);
-        }
-        else if($exception instanceof HttpExceptionInterface)
-        {
-            $matchClass = [];
+        } elseif ($exception instanceof HttpExceptionInterface) {
+            $matchClass = ['NotFound'];
             preg_match('/\b(?:Author|Publisher|Genre|Language)\b/', $exception->getMessage(), $matchClass);
-            $class = 'App\Entity\\' . $matchClass[0];
-            match($exception->getStatusCode())
-            {
+            $class = 'App\Entity\\' . count($matchClass) > 1 ? [1] : [0]; // 0 = NotFound, 1 = Any found class from the regex
+            match ($exception->getStatusCode()) {
                 404 => throw new EntityNotFound($class),
+                default => throw $exception
             };
         }
     }
@@ -51,15 +50,12 @@ class ExceptionListener implements EventSubscriberInterface
         $reflectionClass = new ReflectionClass($exception);
         $attr = $reflectionClass->getAttributes();
         $instances = array_map(fn(ReflectionAttribute $attribute) => $attribute->newInstance(), $attr);
-        $supported = array_filter($instances, function(object $attribute)
-        {
+        $supported = array_filter($instances, function (object $attribute) {
             $interfaces = class_implements($attribute);
             return in_array('App\Interface\StatusCodeProvider', $interfaces);
         });
 
-        // dd($supported);
-        if(count($supported) === 0)
-        {
+        if (count($supported) === 0) {
             return null;
         }
 

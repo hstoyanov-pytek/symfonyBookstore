@@ -14,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 use App\Builder\AuthorBuilder;
@@ -34,14 +35,24 @@ class AuthorAPIController extends AbstractController
         if ('json' !== $request->getContentTypeFormat()) {
             throw new BadRequestException('Unsupported content format');
         }
+        $requestEntries = json_decode($request->getContent(), true);
 
-        $content = json_decode($request->getContent(), true);
-        $bulk = is_array($content[array_key_first($content)]);
+        $errors = [];
+        $bulk = count($requestEntries) > 1;
 
-        $authors = $bulk ? $this->handleBulkCreate($content)
+        $content = $bulk ? $serializer->deserialize($request->getContent(), AuthorAPIDto::class . '[]', 'json')
+                        : $serializer->deserialize($request->getContent(), AuthorAPIDto::class, 'json');
+
+        $authors = $bulk ? $this->handleBulkCreate($content, $errors)
                         : $this->handleSingleCreate($content);
 
-        $jsonContent = $serializer->serialize($authors, 'json');
+
+        $serializedMessage = [
+            'authors' => $authors,
+            'errors' => $errors
+        ];
+
+        $jsonContent = $serializer->serialize($serializedMessage, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
@@ -67,36 +78,6 @@ class AuthorAPIController extends AbstractController
         return JsonResponse::fromJsonString($jsonContent);
     }
 
-    #[Route('/update', methods: ['PUT', 'PATCH'])]
-    public function updateBulk(
-        Request $request,
-        SerializerInterface $serializer,
-    ): JsonResponse{
-        if ('json' !== $request->getContentTypeFormat()) {
-            throw new BadRequestException('Unsupported content format');
-        }
-        $content = $serializer->deserialize($request->getContent(), AuthorAPIDto::class.'[]', 'json');
-
-        $errors = [];
-
-        foreach($content as $index=>$dto)
-        {
-            $validationErrors = [];
-            $this->dbService->validate($dto, $errors, ['update']);
-            if(count($validationErrors) > 0)
-            {
-                $errors[] = [
-                    'errors' => $validationErrors,
-                    'id' => $index
-                ];
-                continue;
-            }
-
-            $author = new AuthorBuilder($dto)->build();
-            $this->dbService->update($author);
-        }
-    }
-
     #[Route('/update/{id}', methods: ['PUT', 'PATCH'])]
     public function update(
         Author $author,
@@ -109,16 +90,21 @@ class AuthorAPIController extends AbstractController
         $content = $request->getContent();
         $dto = $serializer->deserialize($content, AuthorAPIDto::class, 'json');
         $errors = [];
+        $authorName = $author->getName();
 
         $this->dbService->validate($dto, $errors, ['update']);
-        if(count($errors) > 0)
-        {
+        if (count($errors) > 0) {
             throw new EntityNameInvalid($dto->getName());
         }
+        $author->setName($dto->getName());
+        $this->dbService->flush();
 
-        $author = new AuthorBuilder($dto)->build();
-        $this->dbService->update($author);
-        $jsonContent = $serializer->serialize($author, 'json');
+        $arrayToSerialize = [
+            'Updated' => 'From ' . $authorName . ' To ' . $dto->getName(),
+            'errors' => $errors
+        ];
+
+        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
@@ -135,8 +121,7 @@ class AuthorAPIController extends AbstractController
         $errors = [];
         $this->dbService->validate($dto, $errors, ['delete']);
 
-        if(count($errors) > 0)
-        {
+        if (count($errors) > 0) {
             throw new EntityNotFound(Author::class);
         }
 
@@ -145,25 +130,21 @@ class AuthorAPIController extends AbstractController
         ];
 
         $this->dbService->softDelete($author);
-
-        $jsonContent = $serializer->serialize($message , 'json');
+        $this->dbService->flush();
+        $jsonContent = $serializer->serialize($message, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
 
-    private function handleBulkCreate(array $contents, array& $errors): array
+    private function handleBulkCreate(array $contents, array &$errors): array
     {
         $authors = [];
-        foreach($contents as $index => $content)
-        {
-            $dto = new AuthorAPIDto();
-            $dto->setName($content ?? '');
-
+        foreach ($contents as $index => $dto) {
             $validationErrors = [];
-            $this->dbService->validate($dto, $errors, ['create']);
-            if(count($validationErrors) > 0)
-            {
+            $this->dbService->validate($dto, $validationErrors, ['create']);
+            if (count($validationErrors) > 0) {
                 $errors[] = [
+                    'name' => $dto->getName(),
                     'error' => $validationErrors,
                     'id' => $index,
                 ];
@@ -178,16 +159,101 @@ class AuthorAPIController extends AbstractController
         return $authors;
     }
 
-    private function handleSingleCreate(array $content): array
-    {
-        $dto = new AuthorAPIDto();
-        $dto->setName($content['name'] ?? '');
+    #[Route('/delete', methods: ['DELETE'])]
+    public function deleteBulk(
+        SerializerInterface $serializer,
+        Request $request,
+        AuthorRepository $repository,
+    ): JsonResponse {
+        $content = $serializer->deserialize($request->getContent(), AuthorAPIDto::class . '[]', 'json');
+        $errors = [];
+        $authors = [];
+
+        foreach ($content as $index => $dto) {
+            $validationErrors = [];
+            $author = $repository->findOneById($dto->getId());
+            // dd($author);
+            $this->dbService->validate($author, $validationErrors);
+
+            $dto = new AuthorBuilder()->buildDTO($author);
+
+            $this->dbService->validate($dto, $validationErrors, ['delete']);
+            if (count($validationErrors) > 0) {
+                $errors[] = [
+                    'id' => $dto->getId(),
+                    'error' => $validationErrors,
+                ];
+                continue;
+            }
+            $authors[] = $author->getName();
+
+            $this->dbService->softDelete($author);
+        }
+
+        $this->dbService->flush();
+
+
+        $arrayToSerialize = [
+            'authorsDeleted' => $authors,
+            'errors' => $errors
+        ];
+
+        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
+
+        return JsonResponse::fromJsonString($jsonContent);
+    }
+
+
+    #[Route('/update', methods: ['PUT', 'PATCH'])]
+    public function updateBulk(
+        Request $request,
+        SerializerInterface $serializer,
+        AuthorRepository $repository,
+    ): JsonResponse {
+        if ('json' !== $request->getContentTypeFormat()) {
+            throw new BadRequestException('Unsupported content format');
+        }
+        $content = $serializer->deserialize($request->getContent(), AuthorAPIDto::class . '[]', 'json');
 
         $errors = [];
+        $ids = [];
+        $authors = [];
+
+        foreach ($content as $index => $dto) {
+            $validationErrors = [];
+            $this->dbService->validate($dto, $validationErrors, ['update']);
+
+            if (count($validationErrors) > 0) {
+                $errors[] = [
+                    'name' => $dto->getName(),
+                    'errors' => $validationErrors,
+                    'id' => $index
+                ];
+                continue;
+            }
+            $author = $repository->findOneById($dto->getId());
+            $author->setName($dto->getName());
+            $authors[] = $author;
+        }
+
+        $this->dbService->flush();
+
+        $arrayToSerialize = [
+            'authorsUpdated' => $authors,
+            'errors' => $errors
+        ];
+
+        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
+
+        return JsonResponse::fromJsonString($jsonContent);
+    }
+
+    private function handleSingleCreate(AuthorAPIDto $dto): array
+    {
+        $errors = [];
         $this->dbService->validate($dto, $errors, ['create']);
-        if(count($errors) > 0)
-        {
-            throw new EntityNameInvalid($content['name']);
+        if (count($errors) > 0) {
+            throw new EntityNameInvalid($dto->getName());
         }
         $author = new AuthorBuilder($dto)->build();
 

@@ -73,4 +73,17 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
             ->getOneOrNullResult()
         ;
     }
+
+    public function fetchByIds(array $ids): array
+    {
+        if (empty($ids)) {
+             return [];
+        }
+
+        return $this->createQueryBuilder('a')
+                ->andWhere('a.id = IN(:id)')
+                ->setParameter("id", $ids)
+                ->getQuery()
+                ->getResult();
+    }
 }
