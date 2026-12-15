@@ -2,10 +2,14 @@
 
 namespace App\Dto;
 
+use App\Entity\Languages;
+use Symfony\Bridge\Doctrine\Validator\Constraints\EntityExists;
 use Symfony\Component\Validator\Constraints as Assert;
 
-class LanguagesAPIDto
+class LanguageAPIDto
 {
+    #[Assert\NotBlank(groups: ['delete'])]
+    #[EntityExists(entityClass: Languages::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
     private int $id;
 
     #[Assert\NotBlank(groups:['create', 'update'])]
@@ -14,7 +18,6 @@ class LanguagesAPIDto
     private string $name;
 
     #[Assert\IsFalse(groups: ['delete'])]
-    #[Assert\NotNull(groups: ['delete'])]
     #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
     private bool $deleted;
 

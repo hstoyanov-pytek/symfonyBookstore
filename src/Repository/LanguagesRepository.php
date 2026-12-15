@@ -61,4 +61,22 @@ class LanguagesRepository extends ServiceEntityRepository implements CommonRepos
             ->getQuery()
             ->getResult();
     }
+    public function findOneById(int $id): ?Languages
+    {
+        return $this->createQueryBuilder('l')
+            ->andWhere('l.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
+    public function existsById(int $id): bool
+    {
+        return 0 < $this->createQueryBuilder('l')
+            ->select('COUNT(l.id)')
+            ->andWhere('l.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

@@ -38,6 +38,7 @@ final class LanguagesFactory extends PersistentObjectFactory
     {
         return [
             'name' => self::faker()->randomElement($this->languages),
+            'deleted' => false,
         ];
     }
 
