@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fb80b26dac878a1ff35236178269bf71",
+    "content-hash": "24686f92b0e4f9558c7fd23d82f5a2ff",
     "packages": [
         {
             "name": "babdev/pagerfanta-bundle",
@@ -3622,16 +3622,16 @@
         },
         {
             "name": "symfony/doctrine-messenger",
-            "version": "v8.2.0",
+            "version": "v8.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/doctrine-messenger.git",
-                "reference": "12a91336d45a355375f79637998cfe64592fd279"
+                "reference": "c4079178f6fee82990e4c2ef848b8e15809bd235"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/doctrine-messenger/zipball/12a91336d45a355375f79637998cfe64592fd279",
-                "reference": "12a91336d45a355375f79637998cfe64592fd279",
+                "url": "https://api.github.com/repos/symfony/doctrine-messenger/zipball/c4079178f6fee82990e4c2ef848b8e15809bd235",
+                "reference": "c4079178f6fee82990e4c2ef848b8e15809bd235",
                 "shasum": ""
             },
             "require": {
@@ -3640,7 +3640,7 @@
                 "php": ">=8.4.1",
                 "symfony/deprecation-contracts": "^2.5|^3",
                 "symfony/event-dispatcher": "^7.4|^8.0",
-                "symfony/messenger": "^8.2",
+                "symfony/messenger": "^8.2.2",
                 "symfony/service-contracts": "^2.5|^3"
             },
             "require-dev": {
@@ -3673,7 +3673,7 @@
             "description": "Symfony Doctrine Messenger Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/doctrine-messenger/tree/v8.2.0"
+                "source": "https://github.com/symfony/doctrine-messenger/tree/v8.2.2"
             },
             "funding": [
                 {
@@ -3693,7 +3693,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-10T01:09:09+00:00"
+            "time": "2026-12-14T11:32:11+00:00"
         },
         {
             "name": "symfony/dotenv",
@@ -5139,16 +5139,16 @@
         },
         {
             "name": "symfony/messenger",
-            "version": "v8.2.0",
+            "version": "v8.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/messenger.git",
-                "reference": "720594254031c34331aa66f8575d1396249eeff9"
+                "reference": "992005f5d5151a54027bc852dccf2870d1353229"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/messenger/zipball/720594254031c34331aa66f8575d1396249eeff9",
-                "reference": "720594254031c34331aa66f8575d1396249eeff9",
+                "url": "https://api.github.com/repos/symfony/messenger/zipball/992005f5d5151a54027bc852dccf2870d1353229",
+                "reference": "992005f5d5151a54027bc852dccf2870d1353229",
                 "shasum": ""
             },
             "require": {
@@ -5216,7 +5216,7 @@
             "description": "Helps applications send and receive messages to/from other applications or via message queues",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/messenger/tree/v8.2.0"
+                "source": "https://github.com/symfony/messenger/tree/v8.2.2"
             },
             "funding": [
                 {
@@ -5236,7 +5236,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:02:36+00:00"
+            "time": "2026-12-14T21:58:48+00:00"
         },
         {
             "name": "symfony/mime",

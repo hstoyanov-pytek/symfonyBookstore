@@ -7,12 +7,14 @@ namespace App\Controller;
 use App\Builder\LanguageBuilder;
 use App\Dto\LanguageAPIDto;
 use App\Entity\Languages;
+use App\Message\BulkCreateEntity;
 use App\Repository\LanguagesRepository;
 use App\Service\DatabaseService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 
@@ -29,42 +31,34 @@ class LanguagesAPIController extends AbstractController
         Request $request,
         SerializerInterface $serializer,
     ): JsonResponse {
-        if ('json' !== $request->getContentTypeFormat()) {
-            throw new BadRequestException('Unsupported content format');
-        }
-        $requestEntries = json_decode($request->getContent(), true);
+        $this->dbService->validateRequest($request);
 
         $errors = [];
-        $bulk = count($requestEntries) > 1;
 
-        $content = $bulk ? $serializer->deserialize($request->getContent(), LanguageAPIDto::class . '[]', 'json')
-                        : $serializer->deserialize($request->getContent(), LanguageAPIDto::class, 'json');
+        $content = $serializer->deserialize($request->getContent(), LanguageAPIDto::class, 'json');
 
         $languages = [];
-        if ($bulk) {
-            $languages = $this->handleBulkCreate($content, $errors);
-        } else {
-            $dto = $content;
-            $this->dbService->validate($dto, $errors, ['create']);
-            if (count($errors) > 0) {
-                $message = [
-                    'Updated' => 'Failed to update ' . $dto->getName(),
-                    'errors' => $errors
-                ];
-            } else {
-                $language = new LanguageBuilder($dto)->build();
 
-                $this->dbService->insert($language);
-                $languages[] = $language;
-            }
+        $dto = $content;
+        $this->dbService->validate($dto, $errors, ['create']);
+        if (count($errors) > 0) {
+            $message = [
+                'Created' => 'Failed to create ' . $dto->getName(),
+                'errors' => $errors
+            ];
+        } else {
+            $language = new LanguageBuilder($dto)->build();
+
+            $this->dbService->insert($language);
+            $languages[] = $language;
+
+            $message = [
+                'languages' => $languages,
+                'errors' => $errors
+            ];
         }
 
-        $serializedMessage = [
-            'languages' => $languages,
-            'errors' => $errors
-        ];
-
-        $jsonContent = $serializer->serialize($serializedMessage, 'json');
+        $jsonContent = $serializer->serialize($message, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
@@ -260,5 +254,43 @@ class LanguagesAPIController extends AbstractController
         $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
+    }
+
+    #[Route('/create_bulk', methods: ['POST'])]
+    public function createBulk(
+        Request $request,
+        MessageBusInterface $bus,
+        SerializerInterface $serializer
+    ): JsonResponse {
+        $this->dbService->validateRequest($request);
+
+        $contents = $serializer->deserialize($request->getContent(), LanguageAPIDto::class . '[]', 'json');
+        $languages = [];
+        $errors = [];
+        foreach ($contents as $index => $dto) {
+            $validationErrors = [];
+            $this->dbService->validate($dto, $validationErrors, ['create']);
+            if (count($validationErrors) > 0) {
+                $errors[] = [
+                    'name' => $dto->getName(),
+                    'error' => $validationErrors,
+                    'id' => $index,
+                ];
+
+                continue;
+            }
+            $languages[] = new LanguageBuilder($dto)->build();
+        }
+
+        //pass on only the valid authors
+        $envelope = $bus->dispatch(new BulkCreateEntity($languages));
+        $message = [
+            'envelope' => $envelope,
+            'errors' => $errors
+        ];
+
+        $data = $serializer->serialize($message, 'json');
+
+        return JsonResponse::fromJsonString($data);
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class DatabaseService
@@ -16,6 +18,17 @@ class DatabaseService
     public function insert(object $obj): void
     {
         $this->entityManager->persist($obj);
+        $this->flush();
+    }
+    /**
+     * @param array[] $objects
+     */
+    public function insertMultiple(array $objects): void
+    {
+        foreach ($objects as $obj) {
+            $this->entityManager->persist($obj);
+        }
+
         $this->flush();
     }
 
@@ -52,5 +65,13 @@ class DatabaseService
     {
         $this->entityManager->remove($obj);
         $this->flush();
+    }
+
+    public function validateRequest(Request $request): array
+    {
+        if ('json' !== $request->getContentTypeFormat()) {
+            throw new BadRequestException('Unsupported content format');
+        }
+        return json_decode($request->getContent(), true);
     }
 }

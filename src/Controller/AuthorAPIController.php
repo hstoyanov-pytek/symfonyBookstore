@@ -6,12 +6,14 @@ namespace App\Controller;
 
 use App\Dto\AuthorAPIDto;
 use App\Entity\Author;
+use App\Message\BulkCreateEntity;
 use App\Repository\AuthorRepository;
 use App\Service\DatabaseService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 use App\Builder\AuthorBuilder;
@@ -29,40 +31,32 @@ class AuthorAPIController extends AbstractController
         Request $request,
         SerializerInterface $serializer,
     ): JsonResponse {
-        if ('json' !== $request->getContentTypeFormat()) {
-            throw new BadRequestException('Unsupported content format');
-        }
-        $requestEntries = json_decode($request->getContent(), true);
+        $this->dbService->validateRequest($request);
 
         $errors = [];
-        $bulk = count($requestEntries) > 1;
 
-        $content = $bulk ? $serializer->deserialize($request->getContent(), AuthorAPIDto::class . '[]', 'json')
-                        : $serializer->deserialize($request->getContent(), AuthorAPIDto::class, 'json');
+        $content = $serializer->deserialize($request->getContent(), AuthorAPIDto::class, 'json');
 
         $authors = [];
-        if ($bulk) {
-            $authors = $this->handleBulkCreate($content, $errors);
+
+        $dto = $content;
+        $this->dbService->validate($dto, $errors, ['create']);
+        if (count($errors) > 0) {
+            $message = [
+                'Created' => 'Failed to create ' . $dto->getName(),
+                'errors' => $errors
+            ];
         } else {
-            $dto = $content;
-            $this->dbService->validate($dto, $errors, ['create']);
-            if (count($errors) > 0) {
-                $message = [
-                    'Updated' => 'Failed to update ' . $dto->getName(),
-                    'errors' => $errors
-                ];
-            } else {
-                $author = new AuthorBuilder($dto)->build();
+            $author = new AuthorBuilder($dto)->build();
 
-                $this->dbService->insert($author);
-                $authors[] = $author;
-            }
+            $this->dbService->insert($author);
+            $authors[] = $author;
+
+            $message = [
+                'authors' => $authors,
+                'errors' => $errors
+            ];
         }
-
-        $message = [
-            'authors' => $authors,
-            'errors' => $errors
-        ];
 
         $jsonContent = $serializer->serialize($message, 'json');
 
@@ -156,7 +150,11 @@ class AuthorAPIController extends AbstractController
 
         return JsonResponse::fromJsonString($jsonContent);
     }
-
+    /**
+     * @return Author[]
+     * @param array<int,mixed> $contents
+     * @param array<int,mixed> $errors
+     */
     private function handleBulkCreate(array $contents, array &$errors): array
     {
         $authors = [];
@@ -173,7 +171,6 @@ class AuthorAPIController extends AbstractController
                 continue;
             }
             $author = new AuthorBuilder($dto)->build();
-            $this->dbService->insert($author);
             $authors[] = $author;
         }
 
@@ -225,11 +222,11 @@ class AuthorAPIController extends AbstractController
     public function updateBulk(
         Request $request,
         SerializerInterface $serializer,
+        MessageBusInterface $bus,
         AuthorRepository $repository,
     ): JsonResponse {
-        if ('json' !== $request->getContentTypeFormat()) {
-            throw new BadRequestException('Unsupported content format');
-        }
+        $this->dbService->validateRequest($request);
+
         $content = $serializer->deserialize($request->getContent(), AuthorAPIDto::class . '[]', 'json');
         $errors = [];
         $authors = [];
@@ -260,5 +257,43 @@ class AuthorAPIController extends AbstractController
         $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
+    }
+
+    #[Route('/create_bulk', methods: ['POST'])]
+    public function createBulk(
+        Request $request,
+        MessageBusInterface $bus,
+        SerializerInterface $serializer
+    ): JsonResponse {
+        $this->dbService->validateRequest($request);
+
+        $contents = $serializer->deserialize($request->getContent(), AuthorAPIDto::class . '[]', 'json');
+        $authors = [];
+        $errors = [];
+        foreach ($contents as $index => $dto) {
+            $validationErrors = [];
+            $this->dbService->validate($dto, $validationErrors, ['create']);
+            if (count($validationErrors) > 0) {
+                $errors[] = [
+                    'name' => $dto->getName(),
+                    'error' => $validationErrors,
+                    'id' => $index,
+                ];
+
+                continue;
+            }
+            $authors[] = new AuthorBuilder($dto)->build();
+        }
+
+        //pass on only the valid authors
+        $envelope = $bus->dispatch(new BulkCreateEntity($authors));
+        $message = [
+            'envelope' => $envelope,
+            'errors' => $errors
+        ];
+
+        $data = $serializer->serialize($message, 'json');
+
+        return JsonResponse::fromJsonString($data);
     }
 }
