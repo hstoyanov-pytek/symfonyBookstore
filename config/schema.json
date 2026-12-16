@@ -6449,6 +6449,1363 @@
                     "admin_recipients": []
                 }
             },
+            "old_sound_rabbit_mq": {
+                "$ref": "#/$defs/types/object_null",
+                "properties": {
+                    "debug": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": "%kernel.debug%"
+                    },
+                    "enable_collector": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false
+                    },
+                    "sandbox": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false
+                    },
+                    "connections": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "url": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": ""
+                                },
+                                "host": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "localhost"
+                                },
+                                "port": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": 5672
+                                },
+                                "user": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "guest"
+                                },
+                                "password": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "guest"
+                                },
+                                "vhost": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "/"
+                                },
+                                "login_method": {
+                                    "anyOf": [
+                                        {
+                                            "enum": [
+                                                "AMQPLAIN",
+                                                "PLAIN",
+                                                "EXTERNAL"
+                                            ]
+                                        },
+                                        {
+                                            "$ref": "#/$defs/types/param"
+                                        }
+                                    ],
+                                    "default": "AMQPLAIN"
+                                },
+                                "hosts": {
+                                    "$ref": "#/$defs/types/array_null",
+                                    "items": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "url": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": ""
+                                            },
+                                            "host": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "localhost"
+                                            },
+                                            "port": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": 5672
+                                            },
+                                            "user": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "guest"
+                                            },
+                                            "password": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "guest"
+                                            },
+                                            "vhost": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "/"
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    "description": "connection_timeout, read_write_timeout, use_socket, ssl_context, keepalive, \n                                        heartbeat and connection_parameters_provider should be specified globally when\n                                        you are using multiple hosts"
+                                },
+                                "lazy": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false
+                                },
+                                "connection_timeout": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": 3
+                                },
+                                "read_write_timeout": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": 3
+                                },
+                                "channel_rpc_timeout": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": 0
+                                },
+                                "use_socket": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false
+                                },
+                                "ssl_context": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "additionalProperties": {
+                                        "$ref": "#/$defs/types/variable"
+                                    }
+                                },
+                                "keepalive": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false,
+                                    "description": "requires php-amqplib v2.4.1+ and PHP5.4+"
+                                },
+                                "heartbeat": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": 0,
+                                    "description": "requires php-amqplib v2.4.1+"
+                                },
+                                "connection_parameters_provider": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "bindings": {
+                        "$ref": "#/$defs/types/array_null",
+                        "items": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "exchange": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null
+                                },
+                                "destination": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null
+                                },
+                                "routing_key": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null
+                                },
+                                "nowait": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false
+                                },
+                                "destination_is_exchange": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false
+                                },
+                                "arguments": {
+                                    "$ref": "#/$defs/types/variable",
+                                    "default": null
+                                },
+                                "class": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "%old_sound_rabbit_mq.binding.class%"
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "producers": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "exchange_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "type": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "internal": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "queue_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "exclusive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        },
+                                        "routing_keys": {
+                                            "$ref": "#/$defs/types/array_null",
+                                            "items": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        }
+                                    },
+                                    "patternProperties": {
+                                        "^routing_key$": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/array_null",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "auto_setup_fabric": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": true
+                                },
+                                "class": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "%old_sound_rabbit_mq.producer.class%"
+                                },
+                                "enable_logger": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "service_alias": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null
+                                },
+                                "default_routing_key": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": ""
+                                },
+                                "default_content_type": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "text/plain"
+                                },
+                                "default_delivery_mode": {
+                                    "$ref": "#/$defs/types/integer",
+                                    "minimum": 1,
+                                    "maximum": 2,
+                                    "default": 2
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "consumers": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "exchange_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "type": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "internal": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "queue_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "exclusive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        },
+                                        "routing_keys": {
+                                            "$ref": "#/$defs/types/array_null",
+                                            "items": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        }
+                                    },
+                                    "patternProperties": {
+                                        "^routing_key$": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/array_null",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "callback": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "idle_timeout": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "idle_timeout_exit_code": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "timeout_wait": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "graceful_max_execution": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "timeout": {
+                                            "$ref": "#/$defs/types/integer"
+                                        },
+                                        "exit_code": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 0
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "auto_setup_fabric": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": true
+                                },
+                                "options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "no_ack": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "qos_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "prefetch_size": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "prefetch_count": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "global": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "enable_logger": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "multiple_consumers": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "exchange_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "type": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "internal": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "idle_timeout": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "idle_timeout_exit_code": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "timeout_wait": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "auto_setup_fabric": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": true
+                                },
+                                "options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "no_ack": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "graceful_max_execution": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "timeout": {
+                                            "$ref": "#/$defs/types/integer"
+                                        },
+                                        "exit_code": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 0
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "queues": {
+                                    "$ref": "#/$defs/types/array_null",
+                                    "items": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "name": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            },
+                                            "passive": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": false
+                                            },
+                                            "durable": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": true
+                                            },
+                                            "exclusive": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": false
+                                            },
+                                            "auto_delete": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": false
+                                            },
+                                            "nowait": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": false
+                                            },
+                                            "declare": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": true
+                                            },
+                                            "arguments": {
+                                                "$ref": "#/$defs/types/variable",
+                                                "default": null
+                                            },
+                                            "ticket": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": null
+                                            },
+                                            "routing_keys": {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                }
+                                            },
+                                            "callback": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        },
+                                        "required": [
+                                            "callback"
+                                        ],
+                                        "patternProperties": {
+                                            "^routing_key$": {
+                                                "anyOf": [
+                                                    {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    },
+                                                    {
+                                                        "$ref": "#/$defs/types/array_null",
+                                                        "items": {
+                                                            "$ref": "#/$defs/types/scalar"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    }
+                                },
+                                "qos_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "prefetch_size": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "prefetch_count": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "global": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "queues_provider": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null
+                                },
+                                "enable_logger": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "dynamic_consumers": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "exchange_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "type": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "internal": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "callback": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "idle_timeout": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "idle_timeout_exit_code": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "timeout_wait": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "graceful_max_execution": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "timeout": {
+                                            "$ref": "#/$defs/types/integer"
+                                        },
+                                        "exit_code": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 0
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "auto_setup_fabric": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": true
+                                },
+                                "options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "no_ack": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "qos_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "prefetch_size": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "prefetch_count": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "global": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "queue_options_provider": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "enable_logger": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "batch_consumers": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "exchange_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "type": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "internal": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "queue_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "exclusive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        },
+                                        "routing_keys": {
+                                            "$ref": "#/$defs/types/array_null",
+                                            "items": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        }
+                                    },
+                                    "patternProperties": {
+                                        "^routing_key$": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/array_null",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "callback": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "idle_timeout": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "timeout_wait": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": 3
+                                },
+                                "idle_timeout_exit_code": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "keep_alive": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "graceful_max_execution": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "timeout": {
+                                            "$ref": "#/$defs/types/integer"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "auto_setup_fabric": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": true
+                                },
+                                "options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "no_ack": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "qos_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "prefetch_size": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "prefetch_count": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 2
+                                        },
+                                        "global": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "enable_logger": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "anon_consumers": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "exchange_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "type": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "internal": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "callback": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "no_ack": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "rpc_clients": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "expect_serialized_response": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": true
+                                },
+                                "unserializer": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "unserialize"
+                                },
+                                "lazy": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false
+                                },
+                                "direct_reply_to": {
+                                    "$ref": "#/$defs/types/boolean",
+                                    "default": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "rpc_servers": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "exchange_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "type": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "internal": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "queue_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "name": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        },
+                                        "passive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "durable": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "exclusive": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "auto_delete": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "declare": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": true
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "ticket": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        },
+                                        "routing_keys": {
+                                            "$ref": "#/$defs/types/array_null",
+                                            "items": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        }
+                                    },
+                                    "patternProperties": {
+                                        "^routing_key$": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/array_null",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "connection": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "default"
+                                },
+                                "callback": {
+                                    "$ref": "#/$defs/types/scalar"
+                                },
+                                "qos_options": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "prefetch_size": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "prefetch_count": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": 0
+                                        },
+                                        "global": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "serializer": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "serialize"
+                                },
+                                "enable_logger": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "patternProperties": {
+                    "^connection$": {
+                        "$ref": "#/$defs/types/variable"
+                    },
+                    "^binding$": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "connection": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "default"
+                                    },
+                                    "exchange": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null
+                                    },
+                                    "destination": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null
+                                    },
+                                    "routing_key": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null
+                                    },
+                                    "nowait": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    },
+                                    "destination_is_exchange": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    },
+                                    "arguments": {
+                                        "$ref": "#/$defs/types/variable",
+                                        "default": null
+                                    },
+                                    "class": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "%old_sound_rabbit_mq.binding.class%"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "$ref": "#/$defs/types/array_null",
+                                "items": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "connection": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "default"
+                                        },
+                                        "exchange": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        },
+                                        "destination": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        },
+                                        "routing_key": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        },
+                                        "nowait": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "destination_is_exchange": {
+                                            "$ref": "#/$defs/types/boolean",
+                                            "default": false
+                                        },
+                                        "arguments": {
+                                            "$ref": "#/$defs/types/variable",
+                                            "default": null
+                                        },
+                                        "class": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "%old_sound_rabbit_mq.binding.class%"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        ]
+                    },
+                    "^producer$": {
+                        "$ref": "#/$defs/types/variable"
+                    },
+                    "^consumer$": {
+                        "$ref": "#/$defs/types/variable"
+                    },
+                    "^multiple_consumer$": {
+                        "$ref": "#/$defs/types/variable"
+                    },
+                    "^dynamic_consumer$": {
+                        "$ref": "#/$defs/types/variable"
+                    },
+                    "^anon_consumer$": {
+                        "$ref": "#/$defs/types/variable"
+                    },
+                    "^rpc_client$": {
+                        "$ref": "#/$defs/types/variable"
+                    },
+                    "^rpc_server$": {
+                        "$ref": "#/$defs/types/variable"
+                    }
+                },
+                "additionalProperties": false
+            },
             "property_access": {
                 "anyOf": [
                     {
@@ -12244,6 +13601,9 @@
         "notifier": {
             "$ref": "#/$defs/nodes/notifier"
         },
+        "old_sound_rabbit_mq": {
+            "$ref": "#/$defs/nodes/old_sound_rabbit_mq"
+        },
         "property_access": {
             "$ref": "#/$defs/nodes/property_access"
         },
@@ -12340,6 +13700,9 @@
                 },
                 "notifier": {
                     "$ref": "#/$defs/nodes/notifier"
+                },
+                "old_sound_rabbit_mq": {
+                    "$ref": "#/$defs/nodes/old_sound_rabbit_mq"
                 },
                 "parameters": true,
                 "property_access": {
@@ -12443,6 +13806,9 @@
                 "notifier": {
                     "$ref": "#/$defs/nodes/notifier"
                 },
+                "old_sound_rabbit_mq": {
+                    "$ref": "#/$defs/nodes/old_sound_rabbit_mq"
+                },
                 "parameters": true,
                 "property_access": {
                     "$ref": "#/$defs/nodes/property_access"
@@ -12545,6 +13911,9 @@
                 },
                 "notifier": {
                     "$ref": "#/$defs/nodes/notifier"
+                },
+                "old_sound_rabbit_mq": {
+                    "$ref": "#/$defs/nodes/old_sound_rabbit_mq"
                 },
                 "property_access": {
                     "$ref": "#/$defs/nodes/property_access"

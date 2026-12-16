@@ -284,7 +284,7 @@ class AuthorAPIController extends AbstractController
             }
             $authors[] = new AuthorBuilder($dto)->build();
         }
-
+        $authors = [null];
         //pass on only the valid authors
         $envelope = $bus->dispatch(new BulkCreateEntity($authors));
         $message = [

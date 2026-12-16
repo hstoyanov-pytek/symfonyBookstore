@@ -4,11 +4,22 @@ messenger:
 
     transports:
         # https://symfony.com/doc/current/messenger.html#transport-configuration
-        async: '%env(MESSENGER_TRANSPORT_DSN)%'
+        async:
+            # dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+            dsn: '%env(RABBITMQ_URL)%'
+            retry_strategy:
+                max_retries: 5
+                delay: 1500
+                multiplier: 3
+                max_delay: 10000
+                jitter: 0.1
+
         failed:
             dsn: 'doctrine://default?queue_name=failed'
             sign: true
         # sync: 'sync://'
+
+
 
     routing:
         Symfony\Component\Mailer\Messenger\SendEmailMessage: async

@@ -1987,6 +1987,312 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         db_driver?: scalar|Param|null, // Default: null
  *     }>,
  * }
+ * @psalm-type OldSoundRabbitMqConfig = array{
+ *     debug?: bool|Param, // Default: "%kernel.debug%"
+ *     enable_collector?: bool|Param, // Default: false
+ *     sandbox?: bool|Param, // Default: false
+ *     connections?: array<string, array{ // Default: []
+ *         url?: scalar|Param|null, // Default: ""
+ *         host?: scalar|Param|null, // Default: "localhost"
+ *         port?: scalar|Param|null, // Default: 5672
+ *         user?: scalar|Param|null, // Default: "guest"
+ *         password?: scalar|Param|null, // Default: "guest"
+ *         vhost?: scalar|Param|null, // Default: "/"
+ *         login_method?: "AMQPLAIN"|"PLAIN"|"EXTERNAL"|Param, // Default: "AMQPLAIN"
+ *         hosts?: list<array{ // Default: []
+ *             url?: scalar|Param|null, // Default: ""
+ *             host?: scalar|Param|null, // Default: "localhost"
+ *             port?: scalar|Param|null, // Default: 5672
+ *             user?: scalar|Param|null, // Default: "guest"
+ *             password?: scalar|Param|null, // Default: "guest"
+ *             vhost?: scalar|Param|null, // Default: "/"
+ *         }>,
+ *         lazy?: bool|Param, // Default: false
+ *         connection_timeout?: scalar|Param|null, // Default: 3
+ *         read_write_timeout?: scalar|Param|null, // Default: 3
+ *         channel_rpc_timeout?: scalar|Param|null, // Default: 0.0
+ *         use_socket?: bool|Param, // Default: false
+ *         ssl_context?: array<string, mixed>,
+ *         keepalive?: bool|Param, // requires php-amqplib v2.4.1+ and PHP5.4+ // Default: false
+ *         heartbeat?: scalar|Param|null, // requires php-amqplib v2.4.1+ // Default: 0
+ *         connection_parameters_provider?: scalar|Param|null,
+ *     }>,
+ *     bindings?: list<array{ // Default: []
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         exchange?: scalar|Param|null, // Default: null
+ *         destination?: scalar|Param|null, // Default: null
+ *         routing_key?: scalar|Param|null, // Default: null
+ *         nowait?: bool|Param, // Default: false
+ *         destination_is_exchange?: bool|Param, // Default: false
+ *         arguments?: mixed, // Default: null
+ *         class?: scalar|Param|null, // Default: "%old_sound_rabbit_mq.binding.class%"
+ *     }>,
+ *     producers?: array<string, array{ // Default: []
+ *         exchange_options?: array{
+ *             name?: scalar|Param|null,
+ *             type?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             auto_delete?: bool|Param, // Default: false
+ *             internal?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *         },
+ *         queue_options?: array{
+ *             name?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             exclusive?: bool|Param, // Default: false
+ *             auto_delete?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *             routing_keys?: list<scalar|Param|null>,
+ *         },
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         auto_setup_fabric?: scalar|Param|null, // Default: true
+ *         class?: scalar|Param|null, // Default: "%old_sound_rabbit_mq.producer.class%"
+ *         enable_logger?: scalar|Param|null, // Default: false
+ *         service_alias?: scalar|Param|null, // Default: null
+ *         default_routing_key?: scalar|Param|null, // Default: ""
+ *         default_content_type?: scalar|Param|null, // Default: "text/plain"
+ *         default_delivery_mode?: int|Param, // Default: 2
+ *     }>,
+ *     consumers?: array<string, array{ // Default: []
+ *         exchange_options?: array{
+ *             name?: scalar|Param|null,
+ *             type?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             auto_delete?: bool|Param, // Default: false
+ *             internal?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *         },
+ *         queue_options?: array{
+ *             name?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             exclusive?: bool|Param, // Default: false
+ *             auto_delete?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *             routing_keys?: list<scalar|Param|null>,
+ *         },
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         callback?: scalar|Param|null,
+ *         idle_timeout?: scalar|Param|null,
+ *         idle_timeout_exit_code?: scalar|Param|null,
+ *         timeout_wait?: scalar|Param|null,
+ *         graceful_max_execution?: array{
+ *             timeout?: int|Param,
+ *             exit_code?: int|Param, // Default: 0
+ *         },
+ *         auto_setup_fabric?: scalar|Param|null, // Default: true
+ *         options?: array{
+ *             no_ack?: bool|Param, // Default: false
+ *         },
+ *         qos_options?: array{
+ *             prefetch_size?: scalar|Param|null, // Default: 0
+ *             prefetch_count?: scalar|Param|null, // Default: 0
+ *             global?: bool|Param, // Default: false
+ *         },
+ *         enable_logger?: scalar|Param|null, // Default: false
+ *     }>,
+ *     multiple_consumers?: array<string, array{ // Default: []
+ *         exchange_options?: array{
+ *             name?: scalar|Param|null,
+ *             type?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             auto_delete?: bool|Param, // Default: false
+ *             internal?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *         },
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         idle_timeout?: scalar|Param|null,
+ *         idle_timeout_exit_code?: scalar|Param|null,
+ *         timeout_wait?: scalar|Param|null,
+ *         auto_setup_fabric?: scalar|Param|null, // Default: true
+ *         options?: array{
+ *             no_ack?: bool|Param, // Default: false
+ *         },
+ *         graceful_max_execution?: array{
+ *             timeout?: int|Param,
+ *             exit_code?: int|Param, // Default: 0
+ *         },
+ *         queues?: list<array{ // Default: []
+ *             name?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             exclusive?: bool|Param, // Default: false
+ *             auto_delete?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *             routing_keys?: list<scalar|Param|null>,
+ *             callback?: scalar|Param|null,
+ *         }>,
+ *         qos_options?: array{
+ *             prefetch_size?: scalar|Param|null, // Default: 0
+ *             prefetch_count?: scalar|Param|null, // Default: 0
+ *             global?: bool|Param, // Default: false
+ *         },
+ *         queues_provider?: scalar|Param|null, // Default: null
+ *         enable_logger?: scalar|Param|null, // Default: false
+ *     }>,
+ *     dynamic_consumers?: array<string, array{ // Default: []
+ *         exchange_options?: array{
+ *             name?: scalar|Param|null,
+ *             type?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             auto_delete?: bool|Param, // Default: false
+ *             internal?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *         },
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         callback?: scalar|Param|null,
+ *         idle_timeout?: scalar|Param|null,
+ *         idle_timeout_exit_code?: scalar|Param|null,
+ *         timeout_wait?: scalar|Param|null,
+ *         graceful_max_execution?: array{
+ *             timeout?: int|Param,
+ *             exit_code?: int|Param, // Default: 0
+ *         },
+ *         auto_setup_fabric?: scalar|Param|null, // Default: true
+ *         options?: array{
+ *             no_ack?: bool|Param, // Default: false
+ *         },
+ *         qos_options?: array{
+ *             prefetch_size?: scalar|Param|null, // Default: 0
+ *             prefetch_count?: scalar|Param|null, // Default: 0
+ *             global?: bool|Param, // Default: false
+ *         },
+ *         queue_options_provider?: scalar|Param|null,
+ *         enable_logger?: scalar|Param|null, // Default: false
+ *     }>,
+ *     batch_consumers?: array<string, array{ // Default: []
+ *         exchange_options?: array{
+ *             name?: scalar|Param|null,
+ *             type?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             auto_delete?: bool|Param, // Default: false
+ *             internal?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *         },
+ *         queue_options?: array{
+ *             name?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             exclusive?: bool|Param, // Default: false
+ *             auto_delete?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *             routing_keys?: list<scalar|Param|null>,
+ *         },
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         callback?: scalar|Param|null,
+ *         idle_timeout?: scalar|Param|null,
+ *         timeout_wait?: scalar|Param|null, // Default: 3
+ *         idle_timeout_exit_code?: scalar|Param|null,
+ *         keep_alive?: scalar|Param|null, // Default: false
+ *         graceful_max_execution?: array{
+ *             timeout?: int|Param,
+ *         },
+ *         auto_setup_fabric?: scalar|Param|null, // Default: true
+ *         options?: array{
+ *             no_ack?: bool|Param, // Default: false
+ *         },
+ *         qos_options?: array{
+ *             prefetch_size?: scalar|Param|null, // Default: 0
+ *             prefetch_count?: scalar|Param|null, // Default: 2
+ *             global?: bool|Param, // Default: false
+ *         },
+ *         enable_logger?: scalar|Param|null, // Default: false
+ *     }>,
+ *     anon_consumers?: array<string, array{ // Default: []
+ *         exchange_options?: array{
+ *             name?: scalar|Param|null,
+ *             type?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             auto_delete?: bool|Param, // Default: false
+ *             internal?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *         },
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         callback?: scalar|Param|null,
+ *         options?: array{
+ *             no_ack?: bool|Param, // Default: false
+ *         },
+ *     }>,
+ *     rpc_clients?: array<string, array{ // Default: []
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         expect_serialized_response?: bool|Param, // Default: true
+ *         unserializer?: scalar|Param|null, // Default: "unserialize"
+ *         lazy?: bool|Param, // Default: false
+ *         direct_reply_to?: bool|Param, // Default: false
+ *     }>,
+ *     rpc_servers?: array<string, array{ // Default: []
+ *         exchange_options?: array{
+ *             name?: scalar|Param|null,
+ *             type?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             auto_delete?: bool|Param, // Default: false
+ *             internal?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *         },
+ *         queue_options?: array{
+ *             name?: scalar|Param|null,
+ *             passive?: bool|Param, // Default: false
+ *             durable?: bool|Param, // Default: true
+ *             exclusive?: bool|Param, // Default: false
+ *             auto_delete?: bool|Param, // Default: false
+ *             nowait?: bool|Param, // Default: false
+ *             declare?: bool|Param, // Default: true
+ *             arguments?: mixed, // Default: null
+ *             ticket?: scalar|Param|null, // Default: null
+ *             routing_keys?: list<scalar|Param|null>,
+ *         },
+ *         connection?: scalar|Param|null, // Default: "default"
+ *         callback?: scalar|Param|null,
+ *         qos_options?: array{
+ *             prefetch_size?: scalar|Param|null, // Default: 0
+ *             prefetch_count?: scalar|Param|null, // Default: 0
+ *             global?: bool|Param, // Default: false
+ *         },
+ *         serializer?: scalar|Param|null, // Default: "serialize"
+ *         enable_logger?: scalar|Param|null, // Default: false
+ *     }>,
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -2020,6 +2326,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
  *     ux_pagination?: UxPaginationConfig,
  *     vich_uploader?: VichUploaderConfig,
+ *     old_sound_rabbit_mq?: OldSoundRabbitMqConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -2057,6 +2364,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
  *         ux_pagination?: UxPaginationConfig,
  *         vich_uploader?: VichUploaderConfig,
+ *         old_sound_rabbit_mq?: OldSoundRabbitMqConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -2091,6 +2399,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
  *         ux_pagination?: UxPaginationConfig,
  *         vich_uploader?: VichUploaderConfig,
+ *         old_sound_rabbit_mq?: OldSoundRabbitMqConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -2127,6 +2436,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
  *         ux_pagination?: UxPaginationConfig,
  *         vich_uploader?: VichUploaderConfig,
+ *         old_sound_rabbit_mq?: OldSoundRabbitMqConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,
