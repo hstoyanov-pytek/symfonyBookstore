@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Dto;
+namespace App\Dto\API;
 
-use App\Entity\Publisher;
+use App\Entity\Author;
 use Symfony\Bridge\Doctrine\Validator\Constraints\EntityExists;
 use Symfony\Component\Validator\Constraints as Assert;
 
-class PublisherAPIDto
+class AuthorDto
 {
     #[Assert\NotBlank(groups: ['delete'])]
-    #[EntityExists(entityClass: Publisher::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
+    #[EntityExists(entityClass: Author::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
     private int $id;
 
     #[Assert\NotBlank(groups:['create', 'update'])]
@@ -20,6 +20,8 @@ class PublisherAPIDto
     #[Assert\IsFalse(groups: ['delete'])]
     #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
     private bool $deleted;
+
+    private string $entityClass = "Author";
 
     public function getName(): string
     {
@@ -51,6 +53,18 @@ class PublisherAPIDto
     public function setId(int $value): self
     {
         $this->id = $value;
+
+        return $this;
+    }
+
+    public function getEntityClass(): string
+    {
+        return $this->entityClass;
+    }
+
+    public function setEntityClass(string $entityClass): self
+    {
+        $this->entityClass = $entityClass;
 
         return $this;
     }

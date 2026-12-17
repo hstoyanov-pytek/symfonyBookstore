@@ -51,14 +51,14 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
 
     public function fetchAllFiltered(FiltersDTO $dto): array
     {
-        if (empty($dto->authors)) {
+        if (empty($dto->getAuthors())) {
             return [];
         }
 
         return $this->createQueryBuilder('a')
                 ->where('a.deleted != true')
                 ->andWhere('a.name IN(:filter)')
-                ->setParameter('filter', $dto->authors)
+                ->setParameter('filter', $dto->getAuthors())
                 ->orderBy('a.id', 'ASC')
                 ->getQuery()
                 ->getResult();

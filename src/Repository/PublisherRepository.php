@@ -51,14 +51,14 @@ class PublisherRepository extends ServiceEntityRepository implements CommonRepos
 
     public function fetchAllFiltered(FiltersDTO $dto): array
     {
-        if (empty($dto->publishers)) {
+        if (empty($dto->getPublishers())) {
             return [];
         }
 
         return $this->createQueryBuilder('p')
             ->where('p.deleted != true')
             ->andWhere('p.name IN(:filter)')
-            ->setParameter('filter', $dto->publishers)
+            ->setParameter('filter', $dto->getPublishers())
             ->orderBy('p.id', 'ASC')
             ->getQuery()
             ->getResult();
@@ -70,8 +70,7 @@ class PublisherRepository extends ServiceEntityRepository implements CommonRepos
             ->andWhere('p.id = :id')
             ->setParameter('id', $id)
             ->getQuery()
-            ->getOneOrNullResult()
-        ;
+            ->getOneOrNullResult();
     }
     public function existsById(int $id): bool
     {

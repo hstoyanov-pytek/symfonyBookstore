@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Controller\API;
 
-use App\Builder\GenreBuilder;
-use App\Dto\GenreAPIDto;
-use App\Entity\Genres;
-use App\Message\BulkCreateEntity;
-use App\Repository\GenresRepository;
+use App\Dto\API\AuthorDto;
+use App\Entity\Author;
+use App\Message\CreateEntity;
+use App\Repository\AuthorRepository;
 use App\Service\DatabaseService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
@@ -17,9 +16,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
+use App\Builder\AuthorBuilder;
 
-#[Route('/v1/genre')]
-class GenreAPIController extends AbstractController
+#[Route('/v1/author')]
+class AuthorController extends AbstractController
 {
     public function __construct(
         private DatabaseService $dbService,
@@ -35,9 +35,9 @@ class GenreAPIController extends AbstractController
 
         $errors = [];
 
-        $content = $serializer->deserialize($request->getContent(), GenreAPIDto::class, 'json');
+        $content = $serializer->deserialize($request->getContent(), AuthorDto::class, 'json');
 
-        $genres = [];
+        $authors = [];
 
         $dto = $content;
         $this->dbService->validate($dto, $errors, ['create']);
@@ -47,13 +47,13 @@ class GenreAPIController extends AbstractController
                 'errors' => $errors
             ];
         } else {
-            $genre = new GenreBuilder($dto)->build();
+            $author = new AuthorBuilder($dto)->build();
 
-            $this->dbService->insert($genre);
-            $genres[] = $genre;
+            $this->dbService->insert($author);
+            $authors[] = $author;
 
             $message = [
-                'genres' => $genres,
+                'authors' => $authors,
                 'errors' => $errors
             ];
         }
@@ -66,10 +66,10 @@ class GenreAPIController extends AbstractController
     #[Route('/get', methods: ['GET'])]
     public function getAll(
         SerializerInterface $serializer,
-        GenresRepository $genresRepository,
+        AuthorRepository $repository,
     ): JsonResponse {
-        $genres = $genresRepository->findAll();
-        $jsonContent = $serializer->serialize($genres, 'json');
+        $authors = $repository->findAll();
+        $jsonContent = $serializer->serialize($authors, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
@@ -77,25 +77,25 @@ class GenreAPIController extends AbstractController
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
         SerializerInterface $serializer,
-        Genres $genre,
+        Author $author,
     ): JsonResponse {
-        $jsonContent = $serializer->serialize($genre, "json");
+        $jsonContent = $serializer->serialize($author, "json");
 
         return JsonResponse::fromJsonString($jsonContent);
     }
 
     #[Route('/update/{id}', methods: ['PUT', 'PATCH'])]
     public function update(
-        Genres $genre,
+        Author $author,
         Request $request,
         SerializerInterface $serializer,
     ): JsonResponse {
         if ('json' !== $request->getContentTypeFormat()) {
             throw new BadRequestException('Unsupported content format');
         }
-        $dto = $serializer->deserialize($request->getContent(), GenreAPIDto::class, 'json');
+        $dto = $serializer->deserialize($request->getContent(), AuthorDto::class, 'json');
         $errors = [];
-        $genreName = $genre->getName();
+        $authorName = $author->getName();
 
         $this->dbService->validate($dto, $errors, ['update']);
         if (count($errors) > 0) {
@@ -104,11 +104,11 @@ class GenreAPIController extends AbstractController
                 'errors' => $errors
             ];
         } else {
-            $genre->setName($dto->getName());
+            $author->setName($dto->getName());
             $this->dbService->flush();
 
             $message = [
-                'Updated' => 'From ' . $genreName . ' To ' . $dto->getName(),
+                'Updated' => 'From ' . $authorName . ' To ' . $dto->getName(),
                 'errors' => $errors
             ];
         }
@@ -120,11 +120,11 @@ class GenreAPIController extends AbstractController
 
     #[Route('/delete/{id}', methods: ['DELETE'])]
     public function delete(
-        Genres $genre,
+        Author $author,
         SerializerInterface $serializer,
         Request $request,
     ): JsonResponse {
-        $dto = new GenreBuilder()->buildDTO($genre);
+        $dto = new AuthorBuilder()->buildDTO($author);
 
         $errors = [];
         $message = [];
@@ -141,7 +141,7 @@ class GenreAPIController extends AbstractController
                 'errors' => $errors
             ];
 
-            $this->dbService->softDelete($genre);
+            $this->dbService->softDelete($author);
             $this->dbService->flush();
         }
 
@@ -150,10 +150,14 @@ class GenreAPIController extends AbstractController
 
         return JsonResponse::fromJsonString($jsonContent);
     }
-
+    /**
+     * @return Author[]
+     * @param array<int,mixed> $contents
+     * @param array<int,mixed> $errors
+     */
     private function handleBulkCreate(array $contents, array &$errors): array
     {
-        $genres = [];
+        $authors = [];
         foreach ($contents as $index => $dto) {
             $validationErrors = [];
             $this->dbService->validate($dto, $validationErrors, ['create']);
@@ -166,23 +170,22 @@ class GenreAPIController extends AbstractController
 
                 continue;
             }
-            $genre = new GenreBuilder($dto)->build();
-            $this->dbService->insert($genre);
-            $genres[] = $genre;
+            $author = new AuthorBuilder($dto)->build();
+            $authors[] = $author;
         }
 
-        return $genres;
+        return $authors;
     }
 
     #[Route('/delete', methods: ['DELETE'])]
     public function deleteBulk(
         SerializerInterface $serializer,
         Request $request,
-        GenresRepository $repository,
+        AuthorRepository $repository,
     ): JsonResponse {
-        $content = $serializer->deserialize($request->getContent(), GenreAPIDto::class . '[]', 'json');
+        $content = $serializer->deserialize($request->getContent(), AuthorDto::class . '[]', 'json');
         $errors = [];
-        $genres = [];
+        $authors = [];
 
         foreach ($content as $index => $dto) {
             $validationErrors = [];
@@ -195,17 +198,17 @@ class GenreAPIController extends AbstractController
                 ];
                 continue;
             }
-            $genre = $repository->findOneById($dto->getId());
-            $genres[] = $genre->getName();
+            $author = $repository->findOneById($dto->getId());
+            $authors[] = $author->getName();
 
-            $this->dbService->softDelete($genre);
+            $this->dbService->softDelete($author);
         }
 
         $this->dbService->flush();
 
 
         $arrayToSerialize = [
-            'genresDeleted' => $genres,
+            'authorsDeleted' => $authors,
             'errors' => $errors
         ];
 
@@ -219,14 +222,14 @@ class GenreAPIController extends AbstractController
     public function updateBulk(
         Request $request,
         SerializerInterface $serializer,
-        GenresRepository $repository,
+        MessageBusInterface $bus,
+        AuthorRepository $repository,
     ): JsonResponse {
-        if ('json' !== $request->getContentTypeFormat()) {
-            throw new BadRequestException('Unsupported content format');
-        }
-        $content = $serializer->deserialize($request->getContent(), GenreAPIDto::class . '[]', 'json');
+        $this->dbService->validateRequest($request);
+
+        $content = $serializer->deserialize($request->getContent(), AuthorDto::class . '[]', 'json');
         $errors = [];
-        $genres = [];
+        $authors = [];
 
         foreach ($content as $index => $dto) {
             $validationErrors = [];
@@ -239,15 +242,15 @@ class GenreAPIController extends AbstractController
                 ];
                 continue;
             }
-            $genre = $repository->findOneById($dto->getId());
-            $genre->setName($dto->getName());
-            $genres[] = $genre;
+            $author = $repository->findOneById($dto->getId());
+            $author->setName($dto->getName());
+            $authors[] = $author;
         }
 
         $this->dbService->flush();
 
         $arrayToSerialize = [
-            'genresUpdated' => $genres,
+            'genresUpdated' => $authors,
             'errors' => $errors
         ];
 
@@ -264,8 +267,8 @@ class GenreAPIController extends AbstractController
     ): JsonResponse {
         $this->dbService->validateRequest($request);
 
-        $contents = $serializer->deserialize($request->getContent(), GenreAPIDto::class . '[]', 'json');
-        $genres = [];
+        $contents = $serializer->deserialize($request->getContent(), AuthorDto::class . '[]', 'json');
+        $authors = [];
         $errors = [];
         foreach ($contents as $index => $dto) {
             $validationErrors = [];
@@ -279,11 +282,11 @@ class GenreAPIController extends AbstractController
 
                 continue;
             }
-            $genres[] = new GenreBuilder($dto)->build();
+            $authors[] = new AuthorBuilder($dto)->build();
         }
-
+        // $authors = [null];
         //pass on only the valid authors
-        $envelope = $bus->dispatch(new BulkCreateEntity($genres));
+        $envelope = $bus->dispatch(new CreateEntity($authors));
         $message = [
             'envelope' => $envelope,
             'errors' => $errors

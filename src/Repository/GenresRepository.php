@@ -50,14 +50,14 @@ class GenresRepository extends ServiceEntityRepository implements CommonReposito
 
     public function fetchAllFiltered(FiltersDTO $dto): array
     {
-        if (empty($dto->genres)) {
+        if (empty($dto->getGenres())) {
             return [];
         }
 
         return $this->createQueryBuilder('g')
             ->where('g.deleted != true')
             ->andWhere('g.name IN(:filter)')
-            ->setParameter('filter', $dto->genres)
+            ->setParameter('filter', $dto->getGenres())
             ->orderBy('g.id', 'ASC')
             ->getQuery()
             ->getResult();

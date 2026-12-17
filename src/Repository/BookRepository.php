@@ -161,76 +161,41 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    public function fetchAvailableByFilters(FiltersDTO $dto): Pagerfanta
+    public function fetchByFilters(FiltersDTO $dto, bool $fetchAvailable = false): Pagerfanta
     {
         $query = $this->createQueryBuilder('b');
 
-        if (!empty($dto->authors)) {
+        if (!empty($dto->getAuthors())) {
             $query
                 ->innerJoin('b.author', 'a')
                 ->andWhere('a.name IN(:authorFilter)')
-                ->setParameter('authorFilter', $dto->authors);
+                ->setParameter('authorFilter', $dto->getAuthors());
         }
 
-        if (!empty($dto->genres)) {
+        if (!empty($dto->getGenres())) {
             $query
                 ->innerJoin('b.genre', 'g')
                 ->andWhere('g.name IN(:genreFilter)')
-                ->setParameter('genreFilter', $dto->genres);
+                ->setParameter('genreFilter', $dto->getGenres());
         }
 
-        if (!empty($dto->languages)) {
+        if (!empty($dto->getLanguages())) {
             $query
                 ->innerJoin('b.languages', 'l')
                 ->andWhere('l.name IN(:languageFilter)')
-                ->setParameter('languageFilter', $dto->languages);
+                ->setParameter('languageFilter', $dto->getLanguages());
         }
 
-        if (!empty($dto->publishers)) {
+        if (!empty($dto->getPublishers())) {
             $query
                 ->innerJoin('b.publisher', 'p')
                 ->andWhere('p.name IN(:publisherFilter)')
-                ->setParameter('publisherFilter', $dto->publishers);
+                ->setParameter('publisherFilter', $dto->getPublishers());
         }
 
-        $query
-            ->andWhere('b.available = true')
-            ->orderBy('b.id', 'ASC')
-            ->getQuery();
-
-        return new Pagerfanta(new QueryAdapter($query));
-    }
-
-    public function fetchAllByFilters(FiltersDTO $dto): Pagerfanta
-    {
-        $query = $this->createQueryBuilder('b');
-
-        if (!empty($dto->authors)) {
-            $query
-                ->innerJoin('b.author', 'a')
-                ->andWhere('a.name IN(:authorFilter)')
-                ->setParameter('authorFilter', $dto->authors);
-        }
-
-        if (!empty($dto->genres)) {
-            $query
-                ->innerJoin('b.genre', 'g')
-                ->andWhere('g.name IN(:genreFilter)')
-                ->setParameter('genreFilter', $dto->genres);
-        }
-
-        if (!empty($dto->languages)) {
-            $query
-                ->innerJoin('b.languages', 'l')
-                ->andWhere('l.name IN(:languageFilter)')
-                ->setParameter('languageFilter', $dto->languages);
-        }
-
-        if (!empty($dto->publishers)) {
-            $query
-                ->innerJoin('b.publisher', 'p')
-                ->andWhere('p.name IN(:publisherFilter)')
-                ->setParameter('publisherFilter', $dto->publishers);
+        if($fetchAvailable)
+        {
+            $query->andWhere('b.available = true');
         }
 
         $query

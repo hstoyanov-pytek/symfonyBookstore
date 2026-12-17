@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Dto;
+namespace App\Dto\API;
 
-use App\Entity\Author;
+use App\Entity\Languages;
 use Symfony\Bridge\Doctrine\Validator\Constraints\EntityExists;
 use Symfony\Component\Validator\Constraints as Assert;
 
-class AuthorAPIDto
+class LanguageDto
 {
     #[Assert\NotBlank(groups: ['delete'])]
-    #[EntityExists(entityClass: Author::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
+    #[EntityExists(entityClass: Languages::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
     private int $id;
 
     #[Assert\NotBlank(groups:['create', 'update'])]
@@ -20,6 +20,8 @@ class AuthorAPIDto
     #[Assert\IsFalse(groups: ['delete'])]
     #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
     private bool $deleted;
+
+    private string $entityClass = "Language";
 
     public function getName(): string
     {
@@ -51,6 +53,18 @@ class AuthorAPIDto
     public function setId(int $value): self
     {
         $this->id = $value;
+
+        return $this;
+    }
+
+    public function getEntityClass(): string
+    {
+        return $this->entityClass;
+    }
+
+    public function setEntityClass(string $entityClass): self
+    {
+        $this->entityClass = $entityClass;
 
         return $this;
     }

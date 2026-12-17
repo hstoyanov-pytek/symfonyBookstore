@@ -2,7 +2,7 @@
 
 namespace App\Builder;
 
-use App\Dto\GenreAPIDto;
+use App\Dto\API\GenreDto;
 use App\Entity\Genres;
 
 class GenreBuilder
@@ -10,7 +10,7 @@ class GenreBuilder
     private string $name = "";
     private bool $deleted = false;
 
-    public function __construct(GenreAPIDto $dto = null)
+    public function __construct(GenreDto $dto = null)
     {
         if (!empty($dto)) {
             $this->name = $dto->getName();
@@ -37,13 +37,13 @@ class GenreBuilder
             ->setName($this->name);
     }
 
-    public function buildDTO(?Genres $genre): GenreAPIDto
+    public function buildDTO(?Genres $genre): GenreDto
     {
         if (empty($genre)) {
-            return new GenreAPIDto()
+            return new GenreDto()
             ->setId(-1);
         }
-        return new GenreAPIDto()
+        return new GenreDto()
             ->setDeleted($genre->isDeleted())
             ->setName($genre->getName())
             ->setId($genre->getId());

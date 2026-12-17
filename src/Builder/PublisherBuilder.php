@@ -2,7 +2,7 @@
 
 namespace App\Builder;
 
-use App\Dto\PublisherAPIDto;
+use App\Dto\API\PublisherDto;
 use App\Entity\Publisher;
 
 class PublisherBuilder
@@ -10,7 +10,7 @@ class PublisherBuilder
     private string $name = "";
     private bool $deleted = false;
 
-    public function __construct(PublisherAPIDto $dto = null)
+    public function __construct(?PublisherDto $dto)
     {
         if (!empty($dto)) {
             $this->name = $dto->getName();
@@ -37,13 +37,13 @@ class PublisherBuilder
             ->setName($this->name);
     }
 
-    public function buildDTO(?Publisher $publisher): PublisherAPIDto
+    public function buildDTO(?Publisher $publisher): PublisherDto
     {
         if (empty($publisher)) {
-            return new PublisherAPIDto()
+            return new PublisherDto()
             ->setId(-1);
         }
-        return new PublisherAPIDto()
+        return new PublisherDto()
             ->setDeleted($publisher->isDeleted())
             ->setName($publisher->getName())
             ->setId($publisher->getId());

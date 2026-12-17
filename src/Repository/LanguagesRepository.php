@@ -50,13 +50,13 @@ class LanguagesRepository extends ServiceEntityRepository implements CommonRepos
 
     public function fetchAllFiltered(FiltersDTO $dto): array
     {
-        if (empty($dto->languages)) {
+        if (empty($dto->getLanguages())) {
             return [];
         }
 
         return $this->createQueryBuilder('l')
             ->andWhere('l.name IN(:filter)')
-            ->setParameter('filter', $dto->languages)
+            ->setParameter('filter', $dto->getLanguages())
             ->orderBy('l.id', 'ASC')
             ->getQuery()
             ->getResult();

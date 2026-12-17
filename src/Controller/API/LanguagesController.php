@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Controller\API;
 
 use App\Builder\LanguageBuilder;
 use App\Dto\LanguageAPIDto;
@@ -19,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 
 #[Route('/v1/languages')]
-class LanguagesAPIController extends AbstractController
+class LanguagesController extends AbstractController
 {
     public function __construct(
         private DatabaseService $dbService,

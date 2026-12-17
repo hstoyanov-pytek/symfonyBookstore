@@ -47,8 +47,8 @@ final class FrontendController extends AbstractController
             $filtersDTO = new FiltersDTO()->fromArray($filters);
 
             $books = $this->isGranted('ROLE_EDITOR') ?
-                $this->bookRepository->fetchAvailableByFilters($filtersDTO) :
-                $this->bookRepository->fetchAllByFilters($filtersDTO);
+                $this->bookRepository->fetchByFilters(dto: $filtersDTO, fetchAvailable: true) :
+                $this->bookRepository->fetchByFilters(dto: $filtersDTO);
         }
         else
         {

@@ -2,7 +2,7 @@
 
 namespace App\Builder;
 
-use App\Dto\LanguageAPIDto;
+use App\Dto\API\LanguageDto;
 use App\Entity\Languages;
 
 class LanguageBuilder
@@ -10,7 +10,7 @@ class LanguageBuilder
     private string $name = "";
     private bool $deleted = false;
 
-    public function __construct(LanguageAPIDto $dto = null)
+    public function __construct(LanguageDto $dto = null)
     {
         if (!empty($dto)) {
             $this->name = $dto->getName();
@@ -37,13 +37,13 @@ class LanguageBuilder
             ->setName($this->name);
     }
 
-    public function buildDTO(?Languages $language): LanguageAPIDto
+    public function buildDTO(?Languages $language): LanguageDto
     {
         if (empty($language)) {
-            return new LanguageAPIDto()
+            return new LanguageDto()
             ->setId(-1);
         }
-        return new LanguageAPIDto()
+        return new LanguageDto()
             ->setDeleted($language->isDeleted())
             ->setName($language->getName())
             ->setId($language->getId());

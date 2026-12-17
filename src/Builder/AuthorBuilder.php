@@ -2,7 +2,7 @@
 
 namespace App\Builder;
 
-use App\Dto\AuthorAPIDto;
+use App\Dto\API\AuthorDto;
 use App\Entity\Author;
 
 class AuthorBuilder
@@ -10,7 +10,7 @@ class AuthorBuilder
     private string $name = "";
     private bool $deleted = false;
 
-    public function __construct(AuthorAPIDto $dto = null)
+    public function __construct(AuthorDto $dto = null)
     {
         if (!empty($dto)) {
             $this->name = $dto->getName();
@@ -37,13 +37,13 @@ class AuthorBuilder
             ->setName($this->name);
     }
 
-    public function buildDTO(?Author $author): AuthorAPIDto
+    public function buildDTO(?Author $author): AuthorDto
     {
         if (empty($author)) {
-            return new AuthorAPIDto()
+            return new AuthorDto()
             ->setId(-1);
         }
-        return new AuthorAPIDto()
+        return new AuthorDto()
             ->setDeleted($author->isDeleted())
             ->setName($author->getName())
             ->setId($author->getId());
