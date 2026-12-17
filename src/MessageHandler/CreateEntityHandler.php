@@ -21,9 +21,13 @@ class CreateEntityHandler
     public function __invoke(
         CreateEntity $message,
     ): mixed {
-        $validatedEntity = $this->validateDto($message->getDto(), ['create']);
+        $this->validateDto($message->getDto(), ['create']);
 
-        $createdEntity = $this->entityManager->create($validatedEntity);
+        $entityBuilderClass =  "\\App\\Builder\\". $message->getDto()->getEntityClass() . "Builder";
+        $entityBuilder = new ($entityBuilderClass)($message->getDto());
+        $entity = $entityBuilder->build();
+
+        $createdEntity = $this->entityManager->create($entity);
 
         return $createdEntity;
     }

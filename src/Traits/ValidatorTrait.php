@@ -28,14 +28,12 @@ trait ValidatorTrait
         return json_decode($request->getContent(), true);
     }
     /**
-     * @param EntityDto $obj
+     * @param object<App\Dto\EntityDto> $obj
      *
      * @throws ValidationNullObject
      * @throws ValidationError
-     *
-     * @return Entity validatedEntity
      */
-    public function validateDto(?object $obj, array $groups = []): object
+    public function validateDto(?object $obj, array $groups = []): void
     {
         if ($obj === null) {
             throw new ValidationNullObject();
@@ -45,12 +43,5 @@ trait ValidatorTrait
         if (count($error) > 0) {
             throw new ValidationError($obj, (string)$error);
         }
-
-        $entityBuilderClass =  "\\App\\Builder\\". $obj->getEntityClass() . "Builder";
-        $entityBuilder = new ($entityBuilderClass)($obj);
-        $entity = $entityBuilder->build();
-
-        // return the valid entity to be inserted
-        return $entity;
     }
 }
