@@ -8,7 +8,7 @@ use App\Entity\Author;
 class AuthorBuilder
 {
     private string $name = "";
-    private bool $deleted = false;
+    private bool $deleted = false;  // TODO remove
 
     public function __construct(AuthorDto $dto = null)
     {
@@ -30,7 +30,7 @@ class AuthorBuilder
         return $this;
     }
 
-    public function build(): Author
+    public function build(): Author  // TODO require the DTO as a parameter
     {
         return new Author()
             ->setDeleted($this->deleted)

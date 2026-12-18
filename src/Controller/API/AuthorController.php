@@ -23,6 +23,7 @@ class AuthorController extends AbstractController
 {
     public function __construct(
         private DatabaseService $dbService,
+        private AuthorBuilder $authorBuilder
     ) {
     }
 

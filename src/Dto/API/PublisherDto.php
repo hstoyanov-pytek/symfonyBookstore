@@ -21,8 +21,6 @@ class PublisherDto
     #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
     private bool $deleted;
 
-    private string $entityClass = "Publisher";
-
     public function getName(): string
     {
         return $this->name;
@@ -53,18 +51,6 @@ class PublisherDto
     public function setId(int $value): self
     {
         $this->id = $value;
-
-        return $this;
-    }
-
-    public function getEntityClass(): string
-    {
-        return $this->entityClass;
-    }
-
-    public function setEntityClass(string $entityClass): self
-    {
-        $this->entityClass = $entityClass;
 
         return $this;
     }

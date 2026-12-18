@@ -41,6 +41,7 @@ trait ValidatorTrait
 
         $error = $this->validator->validate(value: $obj, constraints: null, groups: $groups);
         if (count($error) > 0) {
+            // dd($groups);
             throw new ValidationError($obj, (string)$error);
         }
     }

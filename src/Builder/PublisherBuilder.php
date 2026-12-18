@@ -7,34 +7,26 @@ use App\Entity\Publisher;
 
 class PublisherBuilder
 {
-    private string $name = "";
-    private bool $deleted = false;
-
-    public function __construct(?PublisherDto $dto)
-    {
-        if (!empty($dto)) {
-            $this->name = $dto->getName();
-            $this->deleted = $dto->getDeleted();
-        }
-    }
-
-    public function setName(string $value): self
-    {
-        $this->name = $value;
-        return $this;
-    }
-
-    public function setDeleted(bool $value): self
-    {
-        $this->deleted = $value;
-        return $this;
-    }
-
-    public function build(): Publisher
+    public function build(PublisherDto $dto): Publisher
     {
         return new Publisher()
-            ->setDeleted($this->deleted)
-            ->setName($this->name);
+            ->setDeleted($dto->getDeleted())
+            ->setName($dto->getName());
+    }
+
+    public function updatePublisher(Publisher $publisher, PublisherDto $dto) : Publisher
+    {
+        if($dto->getDeleted())
+        {
+            $publisher->setDeleted($dto->getDeleted());
+        }
+
+        if($dto->getName())
+        {
+            $publisher->setName($dto->getName());
+        }
+
+        return $publisher;
     }
 
     public function buildDTO(?Publisher $publisher): PublisherDto
