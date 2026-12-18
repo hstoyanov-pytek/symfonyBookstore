@@ -2,50 +2,30 @@
 
 namespace App\Builder;
 
-use App\Dto\LanguageAPIDto;
-use App\Entity\Languages;
+use App\Dto\API\LanguageDto;
+use App\Entity\Language;
 
 class LanguageBuilder
 {
-    private string $name = "";
-    private bool $deleted = false;
-
-    public function __construct(LanguageAPIDto $dto = null)
+    public function build(LanguageDto $dto): Language
     {
-        if (!empty($dto)) {
-            $this->name = $dto->getName();
-            $this->deleted = $dto->getDeleted();
+        return new Language()
+            ->setDeleted($dto->getDeleted())
+            ->setName($dto->getName());
+    }
+
+    public function updateLanguage(Language $entity, LanguageDto $dto) : Language
+    {
+        if($dto->getDeleted())
+        {
+            $entity->setDeleted($dto->getDeleted());
         }
-    }
 
-    public function setName(string $value): self
-    {
-        $this->name = $value;
-        return $this;
-    }
-
-    public function setDeleted(bool $value): self
-    {
-        $this->deleted = $value;
-        return $this;
-    }
-
-    public function build(): Languages
-    {
-        return new Languages()
-            ->setDeleted($this->deleted)
-            ->setName($this->name);
-    }
-
-    public function buildDTO(?Languages $language): LanguageAPIDto
-    {
-        if (empty($language)) {
-            return new LanguageAPIDto()
-            ->setId(-1);
+        if($dto->getName())
+        {
+            $entity->setName($dto->getName());
         }
-        return new LanguageAPIDto()
-            ->setDeleted($language->isDeleted())
-            ->setName($language->getName())
-            ->setId($language->getId());
+
+        return $entity;
     }
 }

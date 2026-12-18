@@ -2,20 +2,26 @@
 
 namespace App\Entity;
 
+use App\Doctrine\Type\PublisherIdType;
+use App\Domain\PublisherId;
 use App\Repository\PublisherRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\IdGenerator\UuidGenerator;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PublisherRepository::class)]
 class Publisher
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    #[Assert\Valid]
-    private ?int $id = null;
+    #[ORM\Column(type: PublisherIdType::class, unique: true)]
+    // [ORM\GeneratedValue(strategy: 'CUSTOM')]
+    // [ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    private PublisherId $id;
+
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank]
@@ -35,9 +41,10 @@ class Publisher
     public function __construct()
     {
         $this->books = new ArrayCollection();
+        $this->id = new PublisherId();
     }
 
-    public function getId(): ?int
+    public function getId(): PublisherId
     {
         return $this->id;
     }

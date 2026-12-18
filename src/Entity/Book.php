@@ -2,18 +2,25 @@
 
 namespace App\Entity;
 
+use App\Doctrine\Type\BookIdType;
+use App\Domain\BookId;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\IdGenerator\UuidGenerator;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Uid\UuidV7;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 class Book
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\Column(type: BookIdType::class, unique: true)]
+    // #[ORM\GeneratedValue(strategy: 'CUSTOM')]
+    // #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    private BookId $id;
 
     #[ORM\Column(length: 255)]
     private ?string $title = null;
@@ -27,13 +34,6 @@ class Book
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $coverPath = null;
 
-    /**
-     * @var Collection<int, Languages>
-     */
-    #[ORM\ManyToMany(targetEntity: Languages::class, inversedBy: 'books', cascade: ['persist'])]
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
-    private Collection $languages;
-
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?Author $author = null;
@@ -44,14 +44,22 @@ class Book
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
-    private ?Genres $genre = null;
+    private ?Genre $genre = null;
+
+    /**
+     * @var Collection<int, Language>
+     */
+    #[ORM\ManyToMany(targetEntity: Language::class, inversedBy: 'books', cascade: ['persist'])]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    private Collection $language;
 
     public function __construct()
     {
-        $this->languages = new ArrayCollection();
+        $this->id = new BookId();
+        $this->language = new ArrayCollection();
     }
 
-    public function getId(): ?int
+    public function getId(): BookId
     {
         return $this->id;
     }
@@ -104,30 +112,6 @@ class Book
         return $this;
     }
 
-    /**
-     * @return Collection<int, Languages>
-     */
-    public function getLanguages(): Collection
-    {
-        return $this->languages;
-    }
-
-    public function addLanguage(Languages $language): static
-    {
-        if (!$this->languages->contains($language)) {
-            $this->languages->add($language);
-        }
-
-        return $this;
-    }
-
-    public function removeLanguage(Languages $language): static
-    {
-        $this->languages->removeElement($language);
-
-        return $this;
-    }
-
     public function getAuthor(): ?Author
     {
         return $this->author;
@@ -152,15 +136,39 @@ class Book
         return $this;
     }
 
-    public function getGenre(): ?Genres
-    {
-        return $this->genre;
+public function getGenre(): ?Genre
+{
+    return $this->genre;
+}
+
+public function setGenre(?Genre $genre): static
+{
+    $this->genre = $genre;
+
+    return $this;
+}
+
+/**
+ * @return Collection<int, Language>
+ */
+public function getLanguage(): Collection
+{
+    return $this->language;
+}
+
+public function addLanguage(Language $language): static
+{
+    if (!$this->language->contains($language)) {
+        $this->language->add($language);
     }
 
-    public function setGenre(?Genres $genre): static
-    {
-        $this->genre = $genre;
+    return $this;
+}
 
-        return $this;
-    }
+public function removeLanguage(Language $language): static
+{
+    $this->language->removeElement($language);
+
+    return $this;
+}
 }

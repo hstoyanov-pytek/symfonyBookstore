@@ -2,8 +2,8 @@
 
 namespace App\Form;
 
-use App\Entity\Languages;
-use App\Repository\LanguagesRepository;
+use App\Entity\Language;
+use App\Repository\LanguageRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -11,7 +11,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class FilterLanguageType extends AbstractType
 {
-    public function __construct(private readonly LanguagesRepository $languagesRepository)
+    public function __construct(private readonly LanguageRepository $languagesRepository)
     {
     }
 
@@ -25,7 +25,7 @@ class FilterLanguageType extends AbstractType
                 'label' => $language->getName(),
                 'required' => false,
                 'value' => $language->getName(),
-                'data' => !empty(array_find($filteredLanguages, function (Languages $value) use ($language) {
+                'data' => !empty(array_find($filteredLanguages, function (Language $value) use ($language) {
                     return $value->getId() === $language->getId();
                 })),
             ]);

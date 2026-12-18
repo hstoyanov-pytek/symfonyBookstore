@@ -2,50 +2,30 @@
 
 namespace App\Builder;
 
-use App\Dto\GenreAPIDto;
-use App\Entity\Genres;
+use App\Dto\API\GenreDto;
+use App\Entity\Genre;
 
 class GenreBuilder
 {
-    private string $name = "";
-    private bool $deleted = false;
-
-    public function __construct(GenreAPIDto $dto = null)
+    public function build(GenreDto $dto): Genre
     {
-        if (!empty($dto)) {
-            $this->name = $dto->getName();
-            $this->deleted = $dto->getDeleted();
+        return new Genre()
+            ->setDeleted($dto->getDeleted())
+            ->setName($dto->getName());
+    }
+
+    public function updateGenre(Genre $entity, GenreDto $dto) : Genre
+    {
+        if($dto->getDeleted())
+        {
+            $entity->setDeleted($dto->getDeleted());
         }
-    }
 
-    public function setName(string $value): self
-    {
-        $this->name = $value;
-        return $this;
-    }
-
-    public function setDeleted(bool $value): self
-    {
-        $this->deleted = $value;
-        return $this;
-    }
-
-    public function build(): Genres
-    {
-        return new Genres()
-            ->setDeleted($this->deleted)
-            ->setName($this->name);
-    }
-
-    public function buildDTO(?Genres $genre): GenreAPIDto
-    {
-        if (empty($genre)) {
-            return new GenreAPIDto()
-            ->setId(-1);
+        if($dto->getName())
+        {
+            $entity->setName($dto->getName());
         }
-        return new GenreAPIDto()
-            ->setDeleted($genre->isDeleted())
-            ->setName($genre->getName())
-            ->setId($genre->getId());
+
+        return $entity;
     }
 }
