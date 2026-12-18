@@ -7,45 +7,25 @@ use App\Entity\Languages;
 
 class LanguageBuilder
 {
-    private string $name = "";
-    private bool $deleted = false;
-
-    public function __construct(LanguageDto $dto = null)
-    {
-        if (!empty($dto)) {
-            $this->name = $dto->getName();
-            $this->deleted = $dto->getDeleted();
-        }
-    }
-
-    public function setName(string $value): self
-    {
-        $this->name = $value;
-        return $this;
-    }
-
-    public function setDeleted(bool $value): self
-    {
-        $this->deleted = $value;
-        return $this;
-    }
-
-    public function build(): Languages
+    public function build(LanguageDto $dto): Languages
     {
         return new Languages()
-            ->setDeleted($this->deleted)
-            ->setName($this->name);
+            ->setDeleted($dto->getDeleted())
+            ->setName($dto->getName());
     }
 
-    public function buildDTO(?Languages $language): LanguageDto
+    public function updatePublisher(Languages $entity, LanguageDto $dto) : Languages
     {
-        if (empty($language)) {
-            return new LanguageDto()
-            ->setId(-1);
+        if($dto->getDeleted())
+        {
+            $entity->setDeleted($dto->getDeleted());
         }
-        return new LanguageDto()
-            ->setDeleted($language->isDeleted())
-            ->setName($language->getName())
-            ->setId($language->getId());
+
+        if($dto->getName())
+        {
+            $entity->setName($dto->getName());
+        }
+
+        return $entity;
     }
 }

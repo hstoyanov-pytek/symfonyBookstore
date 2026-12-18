@@ -7,45 +7,25 @@ use App\Entity\Author;
 
 class AuthorBuilder
 {
-    private string $name = "";
-    private bool $deleted = false;  // TODO remove
-
-    public function __construct(AuthorDto $dto = null)
-    {
-        if (!empty($dto)) {
-            $this->name = $dto->getName();
-            $this->deleted = $dto->getDeleted();
-        }
-    }
-
-    public function setName(string $value): self
-    {
-        $this->name = $value;
-        return $this;
-    }
-
-    public function setDeleted(bool $value): self
-    {
-        $this->deleted = $value;
-        return $this;
-    }
-
-    public function build(): Author  // TODO require the DTO as a parameter
+    public function build(AuthorDto $dto): Author
     {
         return new Author()
-            ->setDeleted($this->deleted)
-            ->setName($this->name);
+            ->setDeleted($dto->getDeleted())
+            ->setName($dto->getName());
     }
 
-    public function buildDTO(?Author $author): AuthorDto
+    public function updatePublisher(Author $entity, AuthorDto $dto) : Author
     {
-        if (empty($author)) {
-            return new AuthorDto()
-            ->setId(-1);
+        if($dto->getDeleted())
+        {
+            $entity->setDeleted($dto->getDeleted());
         }
-        return new AuthorDto()
-            ->setDeleted($author->isDeleted())
-            ->setName($author->getName())
-            ->setId($author->getId());
+
+        if($dto->getName())
+        {
+            $entity->setName($dto->getName());
+        }
+
+        return $entity;
     }
 }

@@ -28,16 +28,4 @@ class PublisherBuilder
 
         return $publisher;
     }
-
-    public function buildDTO(?Publisher $publisher): PublisherDto
-    {
-        if (empty($publisher)) {
-            return new PublisherDto()
-            ->setId(-1);
-        }
-        return new PublisherDto()
-            ->setDeleted($publisher->isDeleted())
-            ->setName($publisher->getName())
-            ->setId($publisher->getId());
-    }
 }
