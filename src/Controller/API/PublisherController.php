@@ -27,8 +27,6 @@ class PublisherController extends AbstractController implements CommonAPIControl
 {
     use ValidatorTrait, SerializerTrait;
 
-    private $filtersDTO;
-
     public function __construct(
         private readonly PublisherRepository $repository,
         private PublisherEntityManager $entityManager,

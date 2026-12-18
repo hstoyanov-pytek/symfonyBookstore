@@ -3,21 +3,20 @@
 namespace App\Repository;
 
 use App\Dto\FiltersDTO;
-use App\Entity\Languages;
+use App\Entity\Language;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
-
 /**
- * @extends ServiceEntityRepository<Languages>
+ * @extends ServiceEntityRepository<Language>
  */
-class LanguagesRepository extends ServiceEntityRepository implements CommonRepository
+class LanguageRepository extends ServiceEntityRepository implements CommonRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Languages::class);
+        parent::__construct($registry, Language::class);
     }
 
     public function fetchAll(): Pagerfanta
@@ -29,7 +28,7 @@ class LanguagesRepository extends ServiceEntityRepository implements CommonRepos
         return new Pagerfanta(new QueryAdapter($query));
     }
     /**
-     * @return Languages[] Returns an array of Languages objects
+     * @return Language[] Returns an array of Languages objects
      */
     public function fetchAvailable(): array
     {
@@ -61,7 +60,7 @@ class LanguagesRepository extends ServiceEntityRepository implements CommonRepos
             ->getQuery()
             ->getResult();
     }
-    public function findOneById(int $id): ?Languages
+    public function findOneById(int $id): ?Language
     {
         return $this->createQueryBuilder('l')
             ->andWhere('l.id = :id')

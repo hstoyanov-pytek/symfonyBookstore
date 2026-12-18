@@ -3,7 +3,7 @@
 namespace App\Repository;
 
 use App\Dto\FiltersDTO;
-use App\Entity\Genres;
+use App\Entity\Genre;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -11,13 +11,13 @@ use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 
 /**
- * @extends ServiceEntityRepository<Genres>
+ * @extends ServiceEntityRepository<Genre>
  */
-class GenresRepository extends ServiceEntityRepository implements CommonRepository
+class GenreRepository extends ServiceEntityRepository implements CommonRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Genres::class);
+        parent::__construct($registry, Genre::class);
     }
 
     public function fetchAll(): Pagerfanta
@@ -29,12 +29,12 @@ class GenresRepository extends ServiceEntityRepository implements CommonReposito
         return new Pagerfanta(new QueryAdapter($query));
     }
     /**
-     * @return Genres[] Returns an array of Languages objects
+     * @return Genre[] Returns an array of Genre objects
      */
     public function fetchAvailable(): array
     {
-        return $this->createQueryBuilder('genres')
-            ->orderBy('genres.id', 'ASC')
+        return $this->createQueryBuilder('genre')
+            ->orderBy('genre.id', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -63,7 +63,7 @@ class GenresRepository extends ServiceEntityRepository implements CommonReposito
             ->getResult();
     }
 
-    public function findOneById(int $id): ?Genres
+    public function findOneById(int $id): ?Genre
     {
         return $this->createQueryBuilder('g')
             ->andWhere('g.id = :id')

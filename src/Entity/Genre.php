@@ -2,11 +2,11 @@
 
 namespace App\Entity;
 
-use App\Repository\GenresRepository;
+use App\Repository\GenreRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: GenresRepository::class)]
-class Genres
+#[ORM\Entity(repositoryClass: GenreRepository::class)]
+class Genre
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -17,7 +17,7 @@ class Genres
     private ?string $name = null;
 
     #[ORM\Column]
-    private bool $deleted = false;
+    private ?bool $deleted = null;
 
     private string $placeholder = 'None';
 
@@ -28,7 +28,7 @@ class Genres
 
     public function getName(): ?string
     {
-        return $this->deleted ? $this->placeholder : $this->name;
+        return $this->name ?? $this->placeholder;
     }
 
     public function setName(string $name): static

@@ -26,13 +26,13 @@ class Book
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $coverPath = null;
-
-    /**
-     * @var Collection<int, Languages>
-     */
-    #[ORM\ManyToMany(targetEntity: Languages::class, inversedBy: 'books', cascade: ['persist'])]
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
-    private Collection $languages;
+//
+//     /**
+//      * @var Collection<int, Languages>
+//      */
+//     #[ORM\ManyToMany(targetEntity: Languages::class, inversedBy: 'books', cascade: ['persist'])]
+//     #[ORM\JoinColumn(onDelete: 'CASCADE')]
+//     private Collection $languages;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
@@ -42,14 +42,29 @@ class Book
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?Publisher $publisher = null;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(onDelete: 'SET NULL')]
-    private ?Genres $genre = null;
+    #[ORM\ManyToOne(inversedBy: 'books')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Genre $genre = null;
+
+    /**
+     * @var Collection<int, Language>
+     */
+    #[ORM\ManyToMany(targetEntity: Language::class, inversedBy: 'books')]
+    private Collection $language;
 
     public function __construct()
     {
-        $this->languages = new ArrayCollection();
+        $this->language = new ArrayCollection();
     }
+//
+//     #[ORM\ManyToOne]
+//     #[ORM\JoinColumn(onDelete: 'SET NULL')]
+//     private ?Genres $genre = null;
+
+    // public function __construct()
+    // {
+    //     $this->languages = new ArrayCollection();
+    // }
 
     public function getId(): ?int
     {
@@ -103,30 +118,30 @@ class Book
 
         return $this;
     }
-
-    /**
-     * @return Collection<int, Languages>
-     */
-    public function getLanguages(): Collection
-    {
-        return $this->languages;
-    }
-
-    public function addLanguage(Languages $language): static
-    {
-        if (!$this->languages->contains($language)) {
-            $this->languages->add($language);
-        }
-
-        return $this;
-    }
-
-    public function removeLanguage(Languages $language): static
-    {
-        $this->languages->removeElement($language);
-
-        return $this;
-    }
+//
+//     /**
+//      * @return Collection<int, Languages>
+//      */
+//     public function getLanguages(): Collection
+//     {
+//         return $this->languages;
+//     }
+//
+//     public function addLanguage(Languages $language): static
+//     {
+//         if (!$this->languages->contains($language)) {
+//             $this->languages->add($language);
+//         }
+//
+//         return $this;
+//     }
+//
+//     public function removeLanguage(Languages $language): static
+//     {
+//         $this->languages->removeElement($language);
+//
+//         return $this;
+//     }
 
     public function getAuthor(): ?Author
     {
@@ -152,15 +167,51 @@ class Book
         return $this;
     }
 
-    public function getGenre(): ?Genres
-    {
-        return $this->genre;
+//     public function getGenre(): ?Genres
+//     {
+//         return $this->genre;
+//     }
+//
+//     public function setGenre(?Genres $genre): static
+//     {
+//         $this->genre = $genre;
+//
+//         return $this;
+//     }
+
+public function getGenre(): ?Genre
+{
+    return $this->genre;
+}
+
+public function setGenre(?Genre $genre): static
+{
+    $this->genre = $genre;
+
+    return $this;
+}
+
+/**
+ * @return Collection<int, Language>
+ */
+public function getLanguage(): Collection
+{
+    return $this->language;
+}
+
+public function addLanguage(Language $language): static
+{
+    if (!$this->language->contains($language)) {
+        $this->language->add($language);
     }
 
-    public function setGenre(?Genres $genre): static
-    {
-        $this->genre = $genre;
+    return $this;
+}
 
-        return $this;
-    }
+public function removeLanguage(Language $language): static
+{
+    $this->language->removeElement($language);
+
+    return $this;
+}
 }

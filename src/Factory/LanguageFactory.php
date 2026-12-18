@@ -2,30 +2,28 @@
 
 namespace App\Factory;
 
-use App\Entity\Genres;
+use App\Entity\Language;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * @extends PersistentObjectFactory<Genres>
+ * @extends PersistentObjectFactory<Language>
  */
-final class GenresFactory extends PersistentObjectFactory
+final class LanguageFactory extends PersistentObjectFactory
 {
-    private array $genres;
-
     /**
      * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
      *
      * @todo inject services if required
      */
-    public function __construct()
+    public function __construct(private array $languages)
     {
-        $this->genres = array_column(\App\Enum\Genres::cases(), 'value');
+        $this->languages = array_column(\App\Enum\Languages::cases(), 'value');
     }
 
     #[\Override]
     public static function class(): string
     {
-        return Genres::class;
+        return Language::class;
     }
 
     /**
@@ -37,7 +35,7 @@ final class GenresFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'name' => self::faker()->randomElement($this->genres),
+            'name' => self::faker()->randomElement($this->languages),
             'deleted' => false,
         ];
     }
@@ -49,7 +47,7 @@ final class GenresFactory extends PersistentObjectFactory
     protected function initialize(): static
     {
         return $this
-            // ->afterInstantiate(function(Genres $genres): void {})
+            // ->afterInstantiate(function(Language $language): void {})
         ;
     }
 }
