@@ -55,11 +55,11 @@ class Book
 
     public function __construct()
     {
-        $this->id = new UuidV7();
+        $this->id = new BookId();
         $this->language = new ArrayCollection();
     }
 
-    public function getId(): ?Uuid
+    public function getId(): BookId
     {
         return $this->id;
     }

@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use App\Doctrine\Type\GenreIdType;
+use App\Domain\GenreId;
 use App\Repository\GenreRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\IdGenerator\UuidGenerator;
@@ -12,10 +14,10 @@ use Symfony\Component\Uid\Uuid;
 class Genre
 {
     #[ORM\Id]
-    #[ORM\Column(type: UuidType::NAME, unique: true)]
-    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
-    #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
-    private ?Uuid $id;
+    #[ORM\Column(type: GenreIdType::class, unique: true)]
+    // [ORM\GeneratedValue(strategy: 'CUSTOM')]
+    // [ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    private GenreId $id;
 
     #[ORM\Column(length: 255)]
     private ?string $name = null;
@@ -25,7 +27,12 @@ class Genre
 
     private string $placeholder = 'None';
 
-    public function getId(): ?Uuid
+    public function __construct()
+    {
+        $this->id = new GenreId();
+    }
+
+    public function getId(): GenreId
     {
         return $this->id;
     }

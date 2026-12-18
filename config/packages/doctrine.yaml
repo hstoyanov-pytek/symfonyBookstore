@@ -5,6 +5,10 @@ doctrine:
 
         types:
             App\Doctrine\Types\BookIdType: App\Doctrine\Types\BookIdType
+            App\Doctrine\Types\GenreIdType: App\Doctrine\Types\GenreIdType
+            App\Doctrine\Types\AuthorIdType: App\Doctrine\Types\AuthorIdType
+            App\Doctrine\Types\LanguageIdType: App\Doctrine\Types\LanguageIdType
+            App\Doctrine\Types\PublisherIdType: App\Doctrine\Types\PublisherIdType
         # IMPORTANT: You MUST configure your server version,
         # either here or in the DATABASE_URL env var (see .env file)
         #server_version: '16'

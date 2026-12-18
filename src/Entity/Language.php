@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use App\Doctrine\Type\LanguageIdType;
+use App\Domain\LanguageId;
 use App\Repository\LanguageRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -14,10 +16,10 @@ use Symfony\Component\Uid\Uuid;
 class Language
 {
     #[ORM\Id]
-    #[ORM\Column(type: UuidType::NAME, unique: true)]
-    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
-    #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
-    private ?Uuid $id;
+    #[ORM\Column(type: LanguageIdType::class, unique: true)]
+    // [ORM\GeneratedValue(strategy: 'CUSTOM')]
+    // [ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    private LanguageId $id;
 
     #[ORM\Column(length: 255)]
     private ?string $name = null;
@@ -36,9 +38,10 @@ class Language
     public function __construct()
     {
         $this->books = new ArrayCollection();
+        $this->id = new LanguageId();
     }
 
-    public function getId(): ?Uuid
+    public function getId(): LanguageId
     {
         return $this->id;
     }

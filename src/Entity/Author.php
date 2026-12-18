@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use App\Doctrine\Type\AuthorIdType;
+use App\Domain\AuthorId;
 use App\Repository\AuthorRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\IdGenerator\UuidGenerator;
@@ -12,10 +14,10 @@ use Symfony\Component\Uid\Uuid;
 class Author
 {
     #[ORM\Id]
-    #[ORM\Column(type: UuidType::NAME, unique: true)]
-    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
-    #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
-    private ?Uuid $id;
+    #[ORM\Column(type: AuthorIdType::class, unique: true)]
+    // [ORM\GeneratedValue(strategy: 'CUSTOM')]
+    // [ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    private AuthorId $id;
 
 
     #[ORM\Column(length: 255)]
@@ -26,7 +28,12 @@ class Author
 
     private string $placeholder = 'None';
 
-    public function getId(): ?Uuid
+    public function __construct()
+    {
+        $this->id = new AuthorId();
+    }
+
+    public function getId(): AuthorId
     {
         return $this->id;
     }
