@@ -4,83 +4,78 @@ declare(strict_types=1);
 
 namespace App\Controller\API;
 
+use App\Builder\AuthorBuilder;
 use App\Dto\API\AuthorDto;
+use App\Dto\FiltersDTO;
 use App\Entity\Author;
-use App\Message\CreateEntity;
+use App\EntityManager\AuthorEntityManager;
+use App\Message\API\CreateAuthorMessage;
+use App\Message\API\DeleteAuthorMessage;
+use App\Message\API\UpdateAuthorMessage;
 use App\Repository\AuthorRepository;
-use App\Service\DatabaseService;
+use App\Traits\SerializerTrait;
+use App\Traits\ValidatorTrait;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Serializer\SerializerInterface;
-use App\Builder\AuthorBuilder;
 
 #[Route('/v1/author')]
 class AuthorController extends AbstractController
 {
+    use ValidatorTrait, SerializerTrait;
+
     public function __construct(
-        private DatabaseService $dbService,
-        private AuthorBuilder $authorBuilder
+        private readonly AuthorRepository $repository,
+        private AuthorEntityManager $entityManager,
+        private AuthorBuilder $builder,
     ) {
     }
 
     #[Route('/create', methods: ['POST'])]
     public function create(
         Request $request,
-        SerializerInterface $serializer,
     ): JsonResponse {
-        $this->dbService->validateRequest($request);
+        $this->validateRequest($request);
 
-        $errors = [];
+        $dto = $this->deserialize($request->getContent(), AuthorDto::class);
+        $this->validateDto($dto, ['create']);
 
-        $content = $serializer->deserialize($request->getContent(), AuthorDto::class, 'json');
+        $author = $this->builder->build($dto);
 
-        $authors = [];
+        $this->entityManager->create($author);
 
-        $dto = $content;
-        $this->dbService->validate($dto, $errors, ['create']);
-        if (count($errors) > 0) {
-            $message = [
-                'Created' => 'Failed to create ' . $dto->getName(),
-                'errors' => $errors
-            ];
-        } else {
-            $author = new AuthorBuilder()->build($dto);
+        $result = $this->serialize(
+            $this->createResponse(sprintf("%s was created", $author())),
+            'json');
 
-            $this->dbService->insert($author);
-            $authors[] = $author;
-
-            $message = [
-                'authors' => $authors,
-                'errors' => $errors
-            ];
-        }
-
-        $jsonContent = $serializer->serialize($message, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return JsonResponse::fromJsonString($result);
     }
 
-    #[Route('/get', methods: ['GET'])]
+    #[Route('/get', methods: ['GET'])] // TODO add filters and pagination
     public function getAll(
-        SerializerInterface $serializer,
-        AuthorRepository $repository,
+        Request $request,
     ): JsonResponse {
-        $authors = $repository->findAll();
-        $jsonContent = $serializer->serialize($authors, 'json');
+        $this->validateRequest($request);
+
+        $filters = $request->query->all()['filters'];
+        $filtersDTO = new FiltersDTO()->fromArray($filters);
+
+        $authors = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
+        $authors->setCurrentPage($request->query->get('page', 1));
+        $authors->setMaxPerPage(20);
+
+        $jsonContent = $this->serialize($authors, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
 
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
-        SerializerInterface $serializer,
         Author $author,
     ): JsonResponse {
-        $jsonContent = $serializer->serialize($author, "json");
+            $jsonContent = $this->serialize($author, "json");
 
         return JsonResponse::fromJsonString($jsonContent);
     }
@@ -89,212 +84,98 @@ class AuthorController extends AbstractController
     public function update(
         Author $author,
         Request $request,
-        SerializerInterface $serializer,
     ): JsonResponse {
-        if ('json' !== $request->getContentTypeFormat()) {
-            throw new BadRequestException('Unsupported content format');
-        }
-        $dto = $serializer->deserialize($request->getContent(), AuthorDto::class, 'json');
-        $errors = [];
+        $this->validateRequest($request);
         $authorName = $author->getName();
 
-        $this->dbService->validate($dto, $errors, ['update']);
-        if (count($errors) > 0) {
-            $message = [
-                'Updated' => 'Failed to update ' . $dto->getName(),
-                'errors' => $errors
-            ];
-        } else {
-            $author->setName($dto->getName());
-            $this->dbService->flush();
+        $dto = $this->deserialize($request->getContent(), AuthorDto::class);
 
-            $message = [
-                'Updated' => 'From ' . $authorName . ' To ' . $dto->getName(),
-                'errors' => $errors
-            ];
-        }
+        $this->validateDto($dto, ['update']);
 
-        $jsonContent = $serializer->serialize($message, 'json');
+        $this->entityManager->update($this->builder->updateAuthor($author, $dto));
 
-        return JsonResponse::fromJsonString($jsonContent);
+        $result = $this->serialize(
+            $this->createResponse(sprintf("Updated from %s to %s", $authorName, $author->getName())),
+            'json');
+
+        return JsonResponse::fromJsonString($result);
     }
 
     #[Route('/delete/{id}', methods: ['DELETE'])]
     public function delete(
         Author $author,
-        SerializerInterface $serializer,
-        Request $request,
     ): JsonResponse {
-        $dto = new AuthorBuilder()->buildDTO($author);
+        $this->entityManager->delete($author, true);
 
-        $errors = [];
-        $message = [];
-        $this->dbService->validate($dto, $errors, ['delete']);
+        $result = $this->serialize(
+            $this->createResponse(sprintf("%s author was deleted successfully", $author->getName())),
+            'json');
 
-        if (count($errors) > 0) {
-            $message = [
-                'message' => $dto->getName() . " with id " . $dto->getId() .  " was not deleted. Error occurred",
-                'errors' => $errors
-            ];
-        } else {
-            $message = [
-                'message' => $dto->getName() . " was successfully deleted",
-                'errors' => $errors
-            ];
-
-            $this->dbService->softDelete($author);
-            $this->dbService->flush();
-        }
-
-
-        $jsonContent = $serializer->serialize($message, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
-    }
-    /**
-     * @return Author[]
-     * @param array<int,mixed> $contents
-     * @param array<int,mixed> $errors
-     */
-    private function handleBulkCreate(array $contents, array &$errors): array
-    {
-        $authors = [];
-        foreach ($contents as $index => $dto) {
-            $validationErrors = [];
-            $this->dbService->validate($dto, $validationErrors, ['create']);
-            if (count($validationErrors) > 0) {
-                $errors[] = [
-                    'name' => $dto->getName(),
-                    'error' => $validationErrors,
-                    'id' => $index,
-                ];
-
-                continue;
-            }
-            $author = new AuthorBuilder($dto)->build();
-            $authors[] = $author;
-        }
-
-        return $authors;
+        return JsonResponse::fromJsonString($result);
     }
 
     #[Route('/delete', methods: ['DELETE'])]
     public function deleteBulk(
-        SerializerInterface $serializer,
         Request $request,
-        AuthorRepository $repository,
+        MessageBusInterface $bus,
     ): JsonResponse {
-        $content = $serializer->deserialize($request->getContent(), AuthorDto::class . '[]', 'json');
-        $errors = [];
-        $authors = [];
+        $this->validateRequest($request);
 
-        foreach ($content as $index => $dto) {
-            $validationErrors = [];
+        $content = $this->deserialize($request->getContent(), AuthorDto::class . '[]');
 
-            $this->dbService->validate($dto, $validationErrors, ['delete']);
-            if (count($validationErrors) > 0) {
-                $errors[] = [
-                    'id' => $dto->getId(),
-                    'error' => $validationErrors,
-                ];
-                continue;
-            }
-            $author = $repository->findOneById($dto->getId());
-            $authors[] = $author->getName();
-
-            $this->dbService->softDelete($author);
+        foreach ($content as $index => $dto)
+        {
+            $bus->dispatch(new DeleteAuthorMessage($dto));
         }
 
-        $this->dbService->flush();
+        $result = $this->serialize(
+            sprintf("%s entities sent to be deleted", count($content)),
+            'json');
 
-
-        $arrayToSerialize = [
-            'authorsDeleted' => $authors,
-            'errors' => $errors
-        ];
-
-        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return JsonResponse::fromJsonString($result);
     }
 
 
     #[Route('/update', methods: ['PUT', 'PATCH'])]
     public function updateBulk(
         Request $request,
-        SerializerInterface $serializer,
         MessageBusInterface $bus,
-        AuthorRepository $repository,
     ): JsonResponse {
-        $this->dbService->validateRequest($request);
+        $this->validateRequest($request);
 
-        $content = $serializer->deserialize($request->getContent(), AuthorDto::class . '[]', 'json');
-        $errors = [];
-        $authors = [];
-
+        $content = $this->deserialize($request->getContent(), AuthorDto::class . '[]');
         foreach ($content as $index => $dto) {
-            $validationErrors = [];
-            $this->dbService->validate($dto, $validationErrors, ['update']);
-            if (count($validationErrors) > 0) {
-                $errors[] = [
-                    'name' => $dto->getName(),
-                    'errors' => $validationErrors,
-                    'id' => $index
-                ];
-                continue;
-            }
-            $author = $repository->findOneById($dto->getId());
-            $author->setName($dto->getName());
-            $authors[] = $author;
+            $bus->dispatch(new UpdateAuthorMessage($dto));
         }
 
-        $this->dbService->flush();
+        $result = $this->serialize(
+            $this->createResponse(sprintf("%s entities were sent for update", count($content))),
+            'json');
 
-        $arrayToSerialize = [
-            'genresUpdated' => $authors,
-            'errors' => $errors
-        ];
-
-        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return JsonResponse::fromJsonString($result);
     }
 
     #[Route('/create_bulk', methods: ['POST'])]
     public function createBulk(
         Request $request,
         MessageBusInterface $bus,
-        SerializerInterface $serializer
     ): JsonResponse {
-        $this->dbService->validateRequest($request);
+        $this->validateRequest($request);
 
-        $contents = $serializer->deserialize($request->getContent(), AuthorDto::class . '[]', 'json');
-        $authors = [];
-        $errors = [];
-        foreach ($contents as $index => $dto) {
-            $validationErrors = [];
-            $this->dbService->validate($dto, $validationErrors, ['create']);
-            if (count($validationErrors) > 0) {
-                $errors[] = [
-                    'name' => $dto->getName(),
-                    'error' => $validationErrors,
-                    'id' => $index,
-                ];
-
-                continue;
-            }
-            $authors[] = new AuthorBuilder($dto)->build();
+        $content = $this->deserialize($request->getContent(), AuthorDto::class . '[]');
+        foreach($content as $index => $dto)
+        {
+            $bus->dispatch(new CreateAuthorMessage($dto));
         }
-        // $authors = [null];
-        //pass on only the valid authors
-        $envelope = $bus->dispatch(new CreateEntity($authors));
-        $message = [
-            'envelope' => $envelope,
-            'errors' => $errors
-        ];
+        $result = $this->serialize(
+            $this->createResponse(sprintf("%s entities were sent to be created", count($content))),
+            'json');
 
-        $data = $serializer->serialize($message, 'json');
+        return JsonResponse::fromJsonString($result);
+    }
 
-        return JsonResponse::fromJsonString($data);
+    public function createResponse(string $responseString): array
+    {
+        return ['Response' => $responseString];
     }
 }

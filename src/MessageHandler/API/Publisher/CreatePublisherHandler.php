@@ -3,7 +3,7 @@
 namespace App\MessageHandler\API\Publisher;
 
 use App\Builder\PublisherBuilder;
-use App\EntityManager\BaseEntityManager;
+use App\EntityManager\PublisherEntityManager;
 use App\Message\API\CreatePublisherMessage;
 use App\Traits\ValidatorTrait;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -13,7 +13,7 @@ use Symfony\Contracts\Service\Attribute\Required;
 class CreatePublisherHandler
 {
     use ValidatorTrait;
-    private BaseEntityManager $entityManager;
+    private PublisherEntityManager $entityManager;
     private PublisherBuilder $builder;
 
     public function __invoke(
@@ -26,7 +26,7 @@ class CreatePublisherHandler
     }
 
     #[Required]
-    public function setEntityManager(BaseEntityManager $entityManager): self
+    public function setEntityManager(PublisherEntityManager $entityManager): self
     {
         $this->entityManager = $entityManager;
 

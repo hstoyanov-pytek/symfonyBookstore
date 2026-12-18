@@ -10,12 +10,9 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  */
 final class GenreFactory extends PersistentObjectFactory
 {
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
-     *
-     * @todo inject services if required
-     */
-    public function __construct(private array $genres)
+    private array $genres;
+
+    public function __construct()
     {
         $this->genres = array_column(\App\Enum\Genres::cases(), 'value');
     }

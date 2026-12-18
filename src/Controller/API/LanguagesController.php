@@ -5,7 +5,14 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\LanguageBuilder;
-use App\Repository\LanguagesRepository;
+use App\Dto\API\LanguageDto;
+use App\Dto\FiltersDTO;
+use App\Entity\Language;
+use App\EntityManager\LanguageEntityManager;
+use App\Message\API\CreateLanguageMessage;
+use App\Message\API\DeleteLanguageMessage;
+use App\Message\API\UpdateLanguageMessage;
+use App\Repository\LanguageRepository;
 use App\Traits\SerializerTrait;
 use App\Traits\ValidatorTrait;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,8 +27,8 @@ class LanguagesController extends AbstractController
     use ValidatorTrait, SerializerTrait;
 
     public function __construct(
-        private readonly LanguagesRepository $repository,
-        // private LanguageEntityManager $entityManager,
+        private readonly LanguageRepository $repository,
+        private LanguageEntityManager $entityManager,
         private LanguageBuilder $builder,
     ) {
     }
@@ -32,15 +39,15 @@ class LanguagesController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $dto = $this->deserialize($request->getContent(), PublisherDto::class);
+        $dto = $this->deserialize($request->getContent(), LanguageDto::class);
         $this->validateDto($dto, ['create']);
 
-        $publisher = $this->builder->build($dto);
+        $language = $this->builder->build($dto);
 
-        $this->entityManager->create($publisher);
+        $this->entityManager->create($language);
 
         $result = $this->serialize(
-            $this->createResponse(sprintf("%s was created", $publisher())),
+            $this->createResponse(sprintf("%s was created", $language())),
             'json');
 
         return JsonResponse::fromJsonString($result);
@@ -55,40 +62,40 @@ class LanguagesController extends AbstractController
         $filters = $request->query->all()['filters'];
         $filtersDTO = new FiltersDTO()->fromArray($filters);
 
-        $publishers = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
-        $publishers->setCurrentPage($request->query->get('page', 1));
-        $publishers->setMaxPerPage(20);
+        $languages = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
+        $languages->setCurrentPage($request->query->get('page', 1));
+        $languages->setMaxPerPage(20);
 
-        $jsonContent = $this->serialize($publishers, 'json');
+        $jsonContent = $this->serialize($languages, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
 
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
-        Publisher $publisher,
+        Language $language,
     ): JsonResponse {
-            $jsonContent = $this->serialize($publisher, "json");
+            $jsonContent = $this->serialize($language, "json");
 
         return JsonResponse::fromJsonString($jsonContent);
     }
 
     #[Route('/update/{id}', methods: ['PUT', 'PATCH'])]
     public function update(
-        Publisher $publisher,
+        Language $language,
         Request $request,
     ): JsonResponse {
         $this->validateRequest($request);
-        $publisherName = $publisher->getName();
+        $languageName = $language->getName();
 
-        $dto = $this->deserialize($request->getContent(), PublisherDto::class);
+        $dto = $this->deserialize($request->getContent(), LanguageDto::class);
 
         $this->validateDto($dto, ['update']);
 
-        $this->entityManager->update($this->builder->updatePublisher($publisher, $dto));
+        $this->entityManager->update($this->builder->updateLanguage($language, $dto));
 
         $result = $this->serialize(
-            $this->createResponse(sprintf("Updated from %s to %s", $publisherName, $publisher->getName())),
+            $this->createResponse(sprintf("Updated from %s to %s", $languageName, $language->getName())),
             'json');
 
         return JsonResponse::fromJsonString($result);
@@ -96,12 +103,12 @@ class LanguagesController extends AbstractController
 
     #[Route('/delete/{id}', methods: ['DELETE'])]
     public function delete(
-        Publisher $publisher,
+        Language $language,
     ): JsonResponse {
-        $this->entityManager->delete($publisher, true);
+        $this->entityManager->delete($language, true);
 
         $result = $this->serialize(
-            $this->createResponse(sprintf("%s publisher was deleted successfully", $publisher->getName())),
+            $this->createResponse(sprintf("%s language was deleted successfully", $language->getName())),
             'json');
 
         return JsonResponse::fromJsonString($result);
@@ -114,11 +121,11 @@ class LanguagesController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), PublisherDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), LanguageDto::class . '[]');
 
         foreach ($content as $index => $dto)
         {
-            $bus->dispatch(new DeletePublisherMessage($dto));
+            $bus->dispatch(new DeleteLanguageMessage($dto));
         }
 
         $result = $this->serialize(
@@ -136,9 +143,9 @@ class LanguagesController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), PublisherDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), LanguageDto::class . '[]');
         foreach ($content as $index => $dto) {
-            $bus->dispatch(new UpdatePublisherMessage($dto));
+            $bus->dispatch(new UpdateLanguageMessage($dto));
         }
 
         $result = $this->serialize(
@@ -155,10 +162,10 @@ class LanguagesController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), PublisherDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), LanguageDto::class . '[]');
         foreach($content as $index => $dto)
         {
-            $bus->dispatch(new CreatePublisherMessage($dto));
+            $bus->dispatch(new CreateLanguageMessage($dto));
         }
         $result = $this->serialize(
             $this->createResponse(sprintf("%s entities were sent to be created", count($content))),

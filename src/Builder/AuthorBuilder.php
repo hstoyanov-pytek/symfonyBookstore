@@ -14,7 +14,7 @@ class AuthorBuilder
             ->setName($dto->getName());
     }
 
-    public function updatePublisher(Author $entity, AuthorDto $dto) : Author
+    public function updateAuthor(Author $entity, AuthorDto $dto) : Author
     {
         if($dto->getDeleted())
         {

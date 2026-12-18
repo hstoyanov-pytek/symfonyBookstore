@@ -3,20 +3,16 @@
 namespace App\Controller;
 
 use App\Dto\FiltersDTO;
-use App\Enum\Genres;
-use App\Enum\Languages;
-use App\Form\FilterAuthorType;
 use App\Form\FiltersType;
 use App\Repository\AuthorRepository;
 use App\Repository\BookRepository;
+use App\Repository\GenreRepository;
 use App\Repository\GenresRepository;
+use App\Repository\LanguageRepository;
 use App\Repository\LanguagesRepository;
 use App\Repository\PublisherRepository;
-use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,9 +23,9 @@ final class FrontendController extends AbstractController
     public function __construct(
         private readonly BookRepository $bookRepository,
         private readonly AuthorRepository $authorRepository,
-        private readonly GenresRepository $genresRepository,
+        private readonly GenreRepository $genresRepository,
         private readonly PublisherRepository $publisherRepository,
-        private readonly LanguagesRepository $languagesRepository,
+        private readonly LanguageRepository $languagesRepository,
     )
     {
 
@@ -88,7 +84,7 @@ final class FrontendController extends AbstractController
     }
     #[Route('/genres', name: 'app_genres')]
     public function navGenres(
-        GenresRepository $genresRepository,
+        GenreRepository $genreRepository,
         Request $request,
     ): Response
     {
@@ -102,7 +98,7 @@ final class FrontendController extends AbstractController
             return $this->showBooks($books, $request);
         }
 
-        $genres = $genresRepository->fetchAll();
+        $genres = $genreRepository->fetchAll();
         $genres->setMaxPerPage(6);
         $genres->setCurrentPage($request->query->get('page', 1));
         $form = $this->createForm(FiltersType::class, []);
@@ -138,7 +134,7 @@ final class FrontendController extends AbstractController
     }
     #[Route('/languages', name: 'app_languages')]
     public function navLanguages(
-        LanguagesRepository $languagesRepository,
+        LanguageRepository $languageRepository,
         Request $request,
     ): Response
     {
@@ -153,7 +149,7 @@ final class FrontendController extends AbstractController
             return $this->showBooks($books, $request);
         }
 
-        $languages = $languagesRepository->fetchAll();
+        $languages = $languageRepository->fetchAll();
         $languages->setMaxPerPage(6);
         $languages->setCurrentPage($request->query->get('page', 1));
 

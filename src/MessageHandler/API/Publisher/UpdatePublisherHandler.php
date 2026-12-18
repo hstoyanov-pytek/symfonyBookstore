@@ -3,7 +3,7 @@
 namespace App\MessageHandler\API\Publisher;
 
 use App\Builder\PublisherBuilder;
-use App\EntityManager\BaseEntityManager;
+use App\EntityManager\PublisherEntityManager;
 use App\Message\API\UpdatePublisherMessage;
 use App\Repository\PublisherRepository;
 use App\Traits\ValidatorTrait;
@@ -14,7 +14,7 @@ use Symfony\Contracts\Service\Attribute\Required;
 class UpdatePublisherHandler
 {
     use ValidatorTrait;
-    private BaseEntityManager $entityManager;
+    private PublisherEntityManager $entityManager;
     private readonly PublisherRepository $repo;
     private PublisherBuilder $builder;
 
@@ -30,7 +30,7 @@ class UpdatePublisherHandler
     }
 
     #[Required]
-    public function setEntityManager(BaseEntityManager $entityManager): self
+    public function setEntityManager(PublisherEntityManager $entityManager): self
     {
         $this->entityManager = $entityManager;
 

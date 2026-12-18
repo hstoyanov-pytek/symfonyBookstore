@@ -3,18 +3,18 @@
 namespace App\Builder;
 
 use App\Dto\API\LanguageDto;
-use App\Entity\Languages;
+use App\Entity\Language;
 
 class LanguageBuilder
 {
-    public function build(LanguageDto $dto): Languages
+    public function build(LanguageDto $dto): Language
     {
-        return new Languages()
+        return new Language()
             ->setDeleted($dto->getDeleted())
             ->setName($dto->getName());
     }
 
-    public function updatePublisher(Languages $entity, LanguageDto $dto) : Languages
+    public function updateLanguage(Language $entity, LanguageDto $dto) : Language
     {
         if($dto->getDeleted())
         {

@@ -5,294 +5,177 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\GenreBuilder;
-use App\Dto\GenreAPIDto;
-use App\Entity\Genres;
-use App\Message\BulkCreateEntity;
-use App\Repository\GenresRepository;
-use App\Service\DatabaseService;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Dto\API\GenreDto;
+use App\Dto\FiltersDTO;
+use App\Entity\Genre;
+use App\EntityManager\GenreEntityManager;
+use App\Message\API\CreateGenreMessage;
+use App\Message\API\DeleteGenreMessage;
+use App\Message\API\UpdateGenreMessage;
+use App\Repository\GenreRepository;
+use App\Traits\SerializerTrait;
+use App\Traits\ValidatorTrait;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Serializer\SerializerInterface;
 
 #[Route('/v1/genre')]
 class GenreController extends AbstractController
 {
+    use ValidatorTrait, SerializerTrait;
+
     public function __construct(
-        private DatabaseService $dbService,
-        private EntityManagerInterface $entityManager
+        private readonly GenreRepository $repository,
+        private GenreEntityManager $entityManager,
+        private GenreBuilder $builder,
     ) {
     }
 
     #[Route('/create', methods: ['POST'])]
     public function create(
         Request $request,
-        SerializerInterface $serializer,
     ): JsonResponse {
-        $this->dbService->validateRequest($request);
+        $this->validateRequest($request);
 
-        $errors = [];
+        $dto = $this->deserialize($request->getContent(), GenreDto::class);
+        $this->validateDto($dto, ['create']);
 
-        $content = $serializer->deserialize($request->getContent(), GenreAPIDto::class, 'json');
+        $genre = $this->builder->build($dto);
 
-        $genres = [];
+        $this->entityManager->create($genre);
 
-        $dto = $content;
-        $this->dbService->validate($dto, $errors, ['create']);
-        if (count($errors) > 0) {
-            $message = [
-                'Created' => 'Failed to create ' . $dto->getName(),
-                'errors' => $errors
-            ];
-        } else {
-            $genre = new GenreBuilder($dto)->build();
+        $result = $this->serialize(
+            $this->createResponse(sprintf("%s was created", $genre())),
+            'json');
 
-            $this->dbService->insert($genre);
-            $genres[] = $genre;
-
-            $message = [
-                'genres' => $genres,
-                'errors' => $errors
-            ];
-        }
-
-        $jsonContent = $serializer->serialize($message, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return JsonResponse::fromJsonString($result);
     }
 
-    #[Route('/get', methods: ['GET'])]
+    #[Route('/get', methods: ['GET'])] // TODO add filters and pagination
     public function getAll(
-        SerializerInterface $serializer,
-        GenresRepository $genresRepository,
+        Request $request,
     ): JsonResponse {
-        $genres = $genresRepository->findAll();
-        $jsonContent = $serializer->serialize($genres, 'json');
+        $this->validateRequest($request);
+
+        $filters = $request->query->all()['filters'];
+        $filtersDTO = new FiltersDTO()->fromArray($filters);
+
+        $genres = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
+        $genres->setCurrentPage($request->query->get('page', 1));
+        $genres->setMaxPerPage(20);
+
+        $jsonContent = $this->serialize($genres, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);
     }
 
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
-        SerializerInterface $serializer,
-        Genres $genre,
+        Genre $genre,
     ): JsonResponse {
-        $jsonContent = $serializer->serialize($genre, "json");
+            $jsonContent = $this->serialize($genre, "json");
 
         return JsonResponse::fromJsonString($jsonContent);
     }
 
     #[Route('/update/{id}', methods: ['PUT', 'PATCH'])]
     public function update(
-        Genres $genre,
+        Genre $genre,
         Request $request,
-        SerializerInterface $serializer,
     ): JsonResponse {
-        if ('json' !== $request->getContentTypeFormat()) {
-            throw new BadRequestException('Unsupported content format');
-        }
-        $dto = $serializer->deserialize($request->getContent(), GenreAPIDto::class, 'json');
-        $errors = [];
+        $this->validateRequest($request);
         $genreName = $genre->getName();
 
-        $this->dbService->validate($dto, $errors, ['update']);
-        if (count($errors) > 0) {
-            $message = [
-                'Updated' => 'Failed to update ' . $dto->getName(),
-                'errors' => $errors
-            ];
-        } else {
-            $genre->setName($dto->getName());
-            $this->dbService->flush();
+        $dto = $this->deserialize($request->getContent(), GenreDto::class);
 
-            $message = [
-                'Updated' => 'From ' . $genreName . ' To ' . $dto->getName(),
-                'errors' => $errors
-            ];
-        }
+        $this->validateDto($dto, ['update']);
 
-        $jsonContent = $serializer->serialize($message, 'json');
+        $this->entityManager->update($this->builder->updateGenre($genre, $dto));
 
-        return JsonResponse::fromJsonString($jsonContent);
+        $result = $this->serialize(
+            $this->createResponse(sprintf("Updated from %s to %s", $genreName, $genre->getName())),
+            'json');
+
+        return JsonResponse::fromJsonString($result);
     }
 
     #[Route('/delete/{id}', methods: ['DELETE'])]
     public function delete(
-        Genres $genre,
-        SerializerInterface $serializer,
-        Request $request,
+        Genre $genre,
     ): JsonResponse {
-        $dto = new GenreBuilder()->buildDTO($genre);
+                    $this->entityManager->delete($genre, true);
 
-        $errors = [];
-        $message = [];
-        $this->dbService->validate($dto, $errors, ['delete']);
+        $result = $this->serialize(
+            $this->createResponse(sprintf("%s genre was deleted successfully", $genre->getName())),
+            'json');
 
-        if (count($errors) > 0) {
-            $message = [
-                'message' => $dto->getName() . " with id " . $dto->getId() .  " was not deleted. Error occurred",
-                'errors' => $errors
-            ];
-        } else {
-            $message = [
-                'message' => $dto->getName() . " was successfully deleted",
-                'errors' => $errors
-            ];
-
-            $this->dbService->softDelete($genre);
-            $this->dbService->flush();
-        }
-
-
-        $jsonContent = $serializer->serialize($message, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
-    }
-
-    private function handleBulkCreate(array $contents, array &$errors): array
-    {
-        $genres = [];
-        foreach ($contents as $index => $dto) {
-            $validationErrors = [];
-            $this->dbService->validate($dto, $validationErrors, ['create']);
-            if (count($validationErrors) > 0) {
-                $errors[] = [
-                    'name' => $dto->getName(),
-                    'error' => $validationErrors,
-                    'id' => $index,
-                ];
-
-                continue;
-            }
-            $genre = new GenreBuilder($dto)->build();
-            $this->dbService->insert($genre);
-            $genres[] = $genre;
-        }
-
-        return $genres;
+        return JsonResponse::fromJsonString($result);
     }
 
     #[Route('/delete', methods: ['DELETE'])]
     public function deleteBulk(
-        SerializerInterface $serializer,
         Request $request,
-        GenresRepository $repository,
+        MessageBusInterface $bus,
     ): JsonResponse {
-        $content = $serializer->deserialize($request->getContent(), GenreAPIDto::class . '[]', 'json');
-        $errors = [];
-        $genres = [];
+        $this->validateRequest($request);
 
-        foreach ($content as $index => $dto) {
-            $validationErrors = [];
+        $content = $this->deserialize($request->getContent(), GenreDto::class . '[]');
 
-            $this->dbService->validate($dto, $validationErrors, ['delete']);
-            if (count($validationErrors) > 0) {
-                $errors[] = [
-                    'id' => $dto->getId(),
-                    'error' => $validationErrors,
-                ];
-                continue;
-            }
-            $genre = $repository->findOneById($dto->getId());
-            $genres[] = $genre->getName();
-
-            $this->dbService->softDelete($genre);
+        foreach ($content as $index => $dto)
+        {
+            $bus->dispatch(new DeleteGenreMessage($dto));
         }
 
-        $this->dbService->flush();
+        $result = $this->serialize(
+            sprintf("%s entities sent to be deleted", count($content)),
+            'json');
 
-
-        $arrayToSerialize = [
-            'genresDeleted' => $genres,
-            'errors' => $errors
-        ];
-
-        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return JsonResponse::fromJsonString($result);
     }
 
 
     #[Route('/update', methods: ['PUT', 'PATCH'])]
     public function updateBulk(
         Request $request,
-        SerializerInterface $serializer,
-        GenresRepository $repository,
+        MessageBusInterface $bus,
     ): JsonResponse {
-        if ('json' !== $request->getContentTypeFormat()) {
-            throw new BadRequestException('Unsupported content format');
-        }
-        $content = $serializer->deserialize($request->getContent(), GenreAPIDto::class . '[]', 'json');
-        $errors = [];
-        $genres = [];
+        $this->validateRequest($request);
 
+        $content = $this->deserialize($request->getContent(), GenreDto::class . '[]');
         foreach ($content as $index => $dto) {
-            $validationErrors = [];
-            $this->dbService->validate($dto, $validationErrors, ['update']);
-            if (count($validationErrors) > 0) {
-                $errors[] = [
-                    'name' => $dto->getName(),
-                    'errors' => $validationErrors,
-                    'id' => $index
-                ];
-                continue;
-            }
-            $genre = $this->entityManager->getRepository(GenresRepository::class)->findOneById($dto->getId());
-            $genre->setName($dto->getName());
-            $genres[] = $genre;
+            $bus->dispatch(new UpdateGenreMessage($dto));
         }
 
-        $this->dbService->flush();
+        $result = $this->serialize(
+            $this->createResponse(sprintf("%s entities were sent for update", count($content))),
+            'json');
 
-        $arrayToSerialize = [
-            'genresUpdated' => $genres,
-            'errors' => $errors
-        ];
-
-        $jsonContent = $serializer->serialize($arrayToSerialize, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return JsonResponse::fromJsonString($result);
     }
 
     #[Route('/create_bulk', methods: ['POST'])]
     public function createBulk(
         Request $request,
         MessageBusInterface $bus,
-        SerializerInterface $serializer
     ): JsonResponse {
-        $this->dbService->validateRequest($request);
+        $this->validateRequest($request);
 
-        $contents = $serializer->deserialize($request->getContent(), GenreAPIDto::class . '[]', 'json');
-        $genres = [];
-        $errors = [];
-        foreach ($contents as $index => $dto) {
-            $validationErrors = [];
-            $this->dbService->validate($dto, $validationErrors, ['create']);
-            if (count($validationErrors) > 0) {
-                $errors[] = [
-                    'name' => $dto->getName(),
-                    'error' => $validationErrors,
-                    'id' => $index,
-                ];
-
-                continue;
-            }
-            $genres[] = new GenreBuilder($dto)->build();
+        $content = $this->deserialize($request->getContent(), GenreDto::class . '[]');
+        foreach($content as $index => $dto)
+        {
+            $bus->dispatch(new CreateGenreMessage($dto));
         }
+        $result = $this->serialize(
+            $this->createResponse(sprintf("%s entities were sent to be created", count($content))),
+            'json');
 
-        //pass on only the valid authors
-        $envelope = $bus->dispatch(new BulkCreateEntity($genres));
-        $message = [
-            'envelope' => $envelope,
-            'errors' => $errors
-        ];
+        return JsonResponse::fromJsonString($result);
+    }
 
-        $data = $serializer->serialize($message, 'json');
-
-        return JsonResponse::fromJsonString($data);
+    public function createResponse(string $responseString): array
+    {
+        return ['Response' => $responseString];
     }
 }

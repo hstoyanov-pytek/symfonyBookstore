@@ -3,7 +3,7 @@
 namespace App\MessageHandler\API\Publisher;
 
 use App\Entity\Publisher;
-use App\EntityManager\BaseEntityManager;
+use App\EntityManager\PublisherEntityManager;
 use App\Message\API\DeletePublisherMessage;
 use App\Traits\ValidatorTrait;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -13,7 +13,7 @@ use Symfony\Contracts\Service\Attribute\Required;
 class DeletePublisherHandler
 {
     use ValidatorTrait;
-    private BaseEntityManager $entityManager;
+    private PublisherEntityManager $entityManager;
 
     public function __invoke(
         DeletePublisherMessage $message,
@@ -27,7 +27,7 @@ class DeletePublisherHandler
     }
 
     #[Required]
-    public function setEntityManager(BaseEntityManager $entityManager): self
+    public function setEntityManager(PublisherEntityManager $entityManager): self
     {
         $this->entityManager = $entityManager;
 

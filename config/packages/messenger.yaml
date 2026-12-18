@@ -28,6 +28,15 @@ messenger:
         App\Message\API\CreatePublisherMessage: async
         App\Message\API\DeletePublisherMessage: async
         App\Message\API\UpdatePublisherMessage: async
+        App\Message\API\CreateLanguageMessage: async
+        App\Message\API\DeleteLanguageMessage: async
+        App\Message\API\UpdateLanguageMessage: async
+        App\Message\API\CreateGenreMessage: async
+        App\Message\API\DeleteGenreMessage: async
+        App\Message\API\UpdateGenreMessage: async
+        App\Message\API\CreateAuthorMessage: async
+        App\Message\API\DeleteAuthorMessage: async
+        App\Message\API\UpdateAuthorMessage: async
 
         # Route your messages to the transports
         # 'App\Message\YourMessage': async

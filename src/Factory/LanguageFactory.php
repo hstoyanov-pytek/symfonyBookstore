@@ -10,12 +10,9 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  */
 final class LanguageFactory extends PersistentObjectFactory
 {
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
-     *
-     * @todo inject services if required
-     */
-    public function __construct(private array $languages)
+    private array $languages;
+
+    public function __construct()
     {
         $this->languages = array_column(\App\Enum\Languages::cases(), 'value');
     }

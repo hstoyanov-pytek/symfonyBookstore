@@ -2,8 +2,8 @@
 
 namespace App\Form;
 
-use App\Entity\Genres;
-use App\Repository\GenresRepository;
+use App\Entity\Genre;
+use App\Repository\GenreRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -12,7 +12,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 class FilterGenreType extends AbstractType
 {
     public function __construct(
-        private readonly GenresRepository $repository)
+        private readonly GenreRepository $repository)
     {
     }
 
@@ -26,7 +26,7 @@ class FilterGenreType extends AbstractType
                 'label' => $genre->getName(),
                 'required' => false,
                 'value' => $genre->getName(),
-                'data' => !empty(array_find($filteredGenres, function (Genres $value) use ($genre) {
+                'data' => !empty(array_find($filteredGenres, function (Genre $value) use ($genre) {
                     return $value->getId() === $genre->getId();
                 })),
             ]);
