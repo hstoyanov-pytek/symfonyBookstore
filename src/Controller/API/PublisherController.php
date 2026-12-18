@@ -6,6 +6,7 @@ namespace App\Controller\API;
 
 use App\Builder\PublisherBuilder;
 use App\Dto\API\PublisherDto;
+use App\Dto\FiltersDTO;
 use App\Entity\Publisher;
 use App\EntityManager\PublisherEntityManager;
 use App\Interface\CommonAPIController;
@@ -25,6 +26,8 @@ use Symfony\Component\Routing\Attribute\Route;
 class PublisherController extends AbstractController implements CommonAPIController
 {
     use ValidatorTrait, SerializerTrait;
+
+    private $filtersDTO;
 
     public function __construct(
         private readonly PublisherRepository $repository,
@@ -55,8 +58,17 @@ class PublisherController extends AbstractController implements CommonAPIControl
 
     #[Route('/get', methods: ['GET'])] // TODO add filters and pagination
     public function getAll(
+        Request $request,
     ): JsonResponse {
-        $publishers = $this->repository->findAll();
+        $this->validateRequest($request);
+
+        $filters = $request->query->all()['filters'];
+        $filtersDTO = new FiltersDTO()->fromArray($filters);
+
+        $publishers = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
+        $publishers->setCurrentPage($request->query->get('page', 1));
+        $publishers->setMaxPerPage(20);
+
         $jsonContent = $this->serialize($publishers, 'json');
 
         return JsonResponse::fromJsonString($jsonContent);

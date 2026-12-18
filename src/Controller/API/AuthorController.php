@@ -48,7 +48,7 @@ class AuthorController extends AbstractController
                 'errors' => $errors
             ];
         } else {
-            $author = new AuthorBuilder($dto)->build();
+            $author = new AuthorBuilder()->build($dto);
 
             $this->dbService->insert($author);
             $authors[] = $author;
