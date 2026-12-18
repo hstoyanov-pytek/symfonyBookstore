@@ -88,7 +88,7 @@ final class BookFactory extends PersistentObjectFactory
             'author' => AuthorFactory::new(),
             'publisher' => PublisherFactory::new(),
             'genre' => GenreFactory::new(),
-            'languages' => LanguageFactory::randomRangeOrCreate(1, 10),
+            'language' => LanguageFactory::randomRangeOrCreate(1, 10),
             'coverPath' => 'default.webp',
         ];
     }

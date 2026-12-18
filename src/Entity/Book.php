@@ -6,14 +6,19 @@ use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\IdGenerator\UuidGenerator;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Uid\UuidV7;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 class Book
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\Column(type: UuidType::NAME, unique: true)]
+    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
+    #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    private ?Uuid $id;
 
     #[ORM\Column(length: 255)]
     private ?string $title = null;
@@ -26,13 +31,6 @@ class Book
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $coverPath = null;
-//
-//     /**
-//      * @var Collection<int, Languages>
-//      */
-//     #[ORM\ManyToMany(targetEntity: Languages::class, inversedBy: 'books', cascade: ['persist'])]
-//     #[ORM\JoinColumn(onDelete: 'CASCADE')]
-//     private Collection $languages;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
@@ -42,31 +40,24 @@ class Book
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?Publisher $publisher = null;
 
-    #[ORM\ManyToOne(inversedBy: 'books')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?Genre $genre = null;
 
     /**
      * @var Collection<int, Language>
      */
-    #[ORM\ManyToMany(targetEntity: Language::class, inversedBy: 'books')]
+    #[ORM\ManyToMany(targetEntity: Language::class, inversedBy: 'books', cascade: ['persist'])]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private Collection $language;
 
     public function __construct()
     {
+        $this->id = new UuidV7();
         $this->language = new ArrayCollection();
     }
-//
-//     #[ORM\ManyToOne]
-//     #[ORM\JoinColumn(onDelete: 'SET NULL')]
-//     private ?Genres $genre = null;
 
-    // public function __construct()
-    // {
-    //     $this->languages = new ArrayCollection();
-    // }
-
-    public function getId(): ?int
+    public function getId(): ?Uuid
     {
         return $this->id;
     }
@@ -118,30 +109,6 @@ class Book
 
         return $this;
     }
-//
-//     /**
-//      * @return Collection<int, Languages>
-//      */
-//     public function getLanguages(): Collection
-//     {
-//         return $this->languages;
-//     }
-//
-//     public function addLanguage(Languages $language): static
-//     {
-//         if (!$this->languages->contains($language)) {
-//             $this->languages->add($language);
-//         }
-//
-//         return $this;
-//     }
-//
-//     public function removeLanguage(Languages $language): static
-//     {
-//         $this->languages->removeElement($language);
-//
-//         return $this;
-//     }
 
     public function getAuthor(): ?Author
     {
@@ -166,18 +133,6 @@ class Book
 
         return $this;
     }
-
-//     public function getGenre(): ?Genres
-//     {
-//         return $this->genre;
-//     }
-//
-//     public function setGenre(?Genres $genre): static
-//     {
-//         $this->genre = $genre;
-//
-//         return $this;
-//     }
 
 public function getGenre(): ?Genre
 {
