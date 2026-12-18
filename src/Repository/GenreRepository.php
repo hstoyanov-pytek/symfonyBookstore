@@ -20,10 +20,16 @@ class GenreRepository extends ServiceEntityRepository implements CommonRepositor
         parent::__construct($registry, Genre::class);
     }
 
-    public function fetchAll(): Pagerfanta
+    public function fetchAll(bool $fetchAvailable = false): Pagerfanta
     {
-        $query = $this->createQueryBuilder('genres')
-            ->orderBy('genres.id', 'ASC')
+        $query = $this->createQueryBuilder('genres');
+
+        if($fetchAvailable)
+        {
+            $query->where('genres.deleted = false');
+        }
+
+            $query->orderBy('genres.id', 'ASC')
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
@@ -37,15 +43,6 @@ class GenreRepository extends ServiceEntityRepository implements CommonRepositor
             ->orderBy('genre.id', 'ASC')
             ->getQuery()
             ->getResult();
-    }
-
-    public function fetchAvailablePaginated(): Pagerfanta
-    {
-        $query = $this->createQueryBuilder('genres')
-            ->orderBy('genres.id', 'ASC')
-            ->getQuery();
-
-        return new Pagerfanta(new QueryAdapter($query));
     }
 
     public function fetchAllFiltered(FiltersDTO $dto): array

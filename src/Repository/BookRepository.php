@@ -20,21 +20,16 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         parent::__construct($registry, Book::class);
     }
 
-    public function fetchAll(): Pagerfanta
+    public function fetchAll(bool $fetchAvailable = false): Pagerfanta
     {
-        $query = $this->createQueryBuilder('b')
-            ->orderBy('b.id', 'ASC')
-            ->getQuery();
+        $query = $this->createQueryBuilder('b');
 
-        return new Pagerfanta(new QueryAdapter($query));
-    }
+        if($fetchAvailable)
+        {
+            $query->where('b.available = true');
+        }
 
-    public function fetchAvailablePaginated(): Pagerfanta
-    {
-        $query = $this->createQueryBuilder('b')
-            ->orderBy('b.id', 'ASC')
-            ->where('b.available = true')
-            ->getQuery();
+        $query->orderBy('b.id', 'ASC')->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }
@@ -83,7 +78,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
     public function fetchAllByLanguage(string $language): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
-        ->innerJoin('b.languages', 'languages')
+        ->innerJoin('b.language', 'languages')
         ->where('languages.name = :name')
         ->setParameter('name', $language)
         ->getQuery();
@@ -119,6 +114,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->innerJoin('b.author', 'a')
             ->where('a.name = :name')
             ->andWhere('b.available = true')
+            ->andWhere('a.deleted = false')
             ->setParameter('name', $author)
             ->getQuery();
 
@@ -131,6 +127,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->innerJoin('b.publisher', 'p')
             ->where('p.name = :name')
             ->andWhere('b.available = true')
+            ->andWhere('p.deleted = false')
             ->setParameter('name', $publisher)
             ->getQuery();
 
@@ -140,9 +137,10 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
     public function fetchAvailableByLanguage(string $language): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
-            ->innerJoin('b.languages', 'languages')
+            ->innerJoin('b.language', 'languages')
             ->where('languages.name = :name')
             ->andWhere('b.available = true')
+            ->andWhere('languages.deleted = false')
             ->setParameter('name', $language)
             ->getQuery();
 
@@ -155,6 +153,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->innerJoin('b.genre', 'genre')
             ->where('genre.name = :name')
             ->andWhere('b.available = true')
+            ->andWhere('genre.deleted = false')
             ->setParameter('name', $genre)
             ->getQuery();
 
@@ -181,7 +180,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
 
         if (!empty($dto->getLanguages())) {
             $query
-                ->innerJoin('b.languages', 'l')
+                ->innerJoin('b.language', 'l')
                 ->andWhere('l.name IN(:languageFilter)')
                 ->setParameter('languageFilter', $dto->getLanguages());
         }

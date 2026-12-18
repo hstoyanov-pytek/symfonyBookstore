@@ -20,10 +20,16 @@ class PublisherRepository extends ServiceEntityRepository implements CommonRepos
         parent::__construct($registry, Publisher::class);
     }
 
-    public function fetchAll(): Pagerfanta
+    public function fetchAll(bool $fetchAvailable = false): Pagerfanta
     {
-        $query = $this->createQueryBuilder('p')
-            ->orderBy('p.id', 'ASC')
+        $query = $this->createQueryBuilder('p');
+
+        if($fetchAvailable)
+        {
+            $query->where('p.deleted = false');
+        }
+
+            $query->orderBy('p.id', 'ASC')
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
@@ -38,15 +44,6 @@ class PublisherRepository extends ServiceEntityRepository implements CommonRepos
             ->orderBy('p.id', 'ASC')
             ->getQuery()
             ->getResult();
-    }
-
-    public function fetchAvailablePaginated(): Pagerfanta
-    {
-        $query = $this->createQueryBuilder('p')
-            ->orderBy('p.id', 'ASC')
-            ->getQuery();
-
-        return new Pagerfanta(new QueryAdapter($query));
     }
 
     public function fetchAllFiltered(FiltersDTO $dto): array

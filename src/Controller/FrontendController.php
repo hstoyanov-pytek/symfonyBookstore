@@ -49,8 +49,8 @@ final class FrontendController extends AbstractController
         else
         {
             $books = $this->isGranted('ROLE_EDITOR') ?
-                $this->bookRepository->fetchAll() :
-                $this->bookRepository->fetchAvailablePaginated();
+                $this->bookRepository->fetchAll():
+                $this->bookRepository->fetchAll(fetchAvailable: true);
         }
 
         return $this->showBooks($books, $request);

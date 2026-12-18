@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use App\Doctrine\Type\BookIdType;
+use App\Domain\BookId;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -15,10 +17,10 @@ use Symfony\Component\Uid\UuidV7;
 class Book
 {
     #[ORM\Id]
-    #[ORM\Column(type: UuidType::NAME, unique: true)]
-    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
-    #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
-    private ?Uuid $id;
+    #[ORM\Column(type: BookIdType::class, unique: true)]
+    // #[ORM\GeneratedValue(strategy: 'CUSTOM')]
+    // #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
+    private BookId $id;
 
     #[ORM\Column(length: 255)]
     private ?string $title = null;

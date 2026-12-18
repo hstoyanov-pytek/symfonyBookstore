@@ -19,11 +19,17 @@ class LanguageRepository extends ServiceEntityRepository implements CommonReposi
         parent::__construct($registry, Language::class);
     }
 
-    public function fetchAll(): Pagerfanta
+    public function fetchAll(bool $fetchAvailable = false): Pagerfanta
     {
-        $query = $this->createQueryBuilder('languages')
-        ->orderBy('languages.id', 'ASC')
+        $query = $this->createQueryBuilder('languages');
+        if($fetchAvailable)
+        {
+            $query->where('languages.deleted = false');
+        }
+
+        $query->orderBy('languages.id', 'ASC')
         ->getQuery();
+
 
         return new Pagerfanta(new QueryAdapter($query));
     }
@@ -36,15 +42,6 @@ class LanguageRepository extends ServiceEntityRepository implements CommonReposi
             ->orderBy('languages.id', 'ASC')
             ->getQuery()
             ->getResult();
-    }
-
-    public function fetchAvailablePaginated(): Pagerfanta
-    {
-        $query = $this->createQueryBuilder('languages')
-            ->orderBy('languages.id', 'ASC')
-            ->getQuery();
-
-        return new Pagerfanta(new QueryAdapter($query));
     }
 
     public function fetchAllFiltered(FiltersDTO $dto): array
