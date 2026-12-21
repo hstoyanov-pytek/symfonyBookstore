@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/v1/languages')]
+#[Route('/v1/languages', name:'api_language', firewall: 'api_firewall')]
 class LanguagesController extends AbstractController
 {
     use ValidatorTrait, SerializerTrait;

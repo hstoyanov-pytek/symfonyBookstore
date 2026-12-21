@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/v1/author')]
+#[Route('/v1/author', name: 'api_author')]
 class AuthorController extends AbstractController
 {
     use ValidatorTrait, SerializerTrait;
@@ -39,6 +39,7 @@ class AuthorController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
+        dump("deserializing");
         $dto = $this->deserialize($request->getContent(), AuthorDto::class);
         $this->validateDto($dto, ['create']);
 
@@ -47,7 +48,7 @@ class AuthorController extends AbstractController
         $this->entityManager->create($author);
 
         $result = $this->serialize(
-            $this->createResponse(sprintf("%s was created", $author())),
+            $this->createResponse(sprintf("%s was created", $author->getName())),
             'json');
 
         return JsonResponse::fromJsonString($result);

@@ -35,11 +35,8 @@ class ExceptionListener implements EventSubscriberInterface
 
             $event->setResponse($response);
         } elseif ($exception instanceof HttpExceptionInterface) {
-            $matchClass = [0 => 'NotFound'];
-            preg_match('/\b(?:Author|Publisher|Genres|Languages)\b/', $exception->getMessage(), $matchClass);
-            $class = 'App\Entity\\' . $matchClass[0];
             match ($exception->getStatusCode()) {
-                404 => throw new EntityNotFound($class),
+                404 => throw new EntityNotFound(),
                 default => throw $exception
             };
         }

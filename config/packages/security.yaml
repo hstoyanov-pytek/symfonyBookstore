@@ -7,16 +7,24 @@ security:
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
         # used to reload user from session & other features (e.g. switch_user)
+        api_user_provider:
+            id: App\Security\UserProvider
         app_user_provider:
             entity:
                 class: App\Entity\User
-                property: email
 
     firewalls:
+        api_firewall:
+            pattern: ^/v1/
+            custom_authenticators:
+                - App\Security\ApiAuthenticator
+            provider: api_user_provider
+
         dev:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+
         main:
             lazy: true
             provider: app_user_provider
@@ -31,11 +39,14 @@ security:
                 # where to redirect after logout
                 # target: app_any_route
             remember_me: ~
+
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
 
             # https://symfony.com/doc/current/security/impersonating_user.html
             # switch_user: true
+
+
 
     # Note: Only the *first* matching rule is applied
     access_control:

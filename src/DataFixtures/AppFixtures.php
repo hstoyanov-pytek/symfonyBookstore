@@ -19,6 +19,7 @@ class AppFixtures extends Fixture
         ]);
 
         UserFactory::createOne([
+            // 'email'=> 'vhyatt@deckow.com',
             'roles' => ['ROLE_ADMIN'],
         ]);
 

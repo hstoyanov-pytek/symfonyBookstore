@@ -8,9 +8,9 @@ use Exception;
 #[NotFound]
 class EntityNotFound extends Exception
 {
-    public function __construct(string $entityClass)
+    public function __construct()
     {
         parent::__construct(
-            message: sprintf('Entity: %s can not be found!', $entityClass));
+            message: sprintf('Entity can not be found!'));
     }
 }
