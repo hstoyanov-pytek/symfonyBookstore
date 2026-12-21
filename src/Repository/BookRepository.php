@@ -20,21 +20,16 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         parent::__construct($registry, Book::class);
     }
 
-    public function fetchAll(): Pagerfanta
+    public function fetchAll(bool $fetchAvailable = false): Pagerfanta
     {
-        $query = $this->createQueryBuilder('b')
-            ->orderBy('b.id', 'ASC')
-            ->getQuery();
+        $query = $this->createQueryBuilder('b');
 
-        return new Pagerfanta(new QueryAdapter($query));
-    }
+        if($fetchAvailable)
+        {
+            $query->where('b.available = true');
+        }
 
-    public function fetchAvailablePaginated(): Pagerfanta
-    {
-        $query = $this->createQueryBuilder('b')
-            ->orderBy('b.id', 'ASC')
-            ->where('b.available = true')
-            ->getQuery();
+        $query->orderBy('b.id', 'ASC')->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }
@@ -83,7 +78,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
     public function fetchAllByLanguage(string $language): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
-        ->innerJoin('b.languages', 'languages')
+        ->innerJoin('b.language', 'languages')
         ->where('languages.name = :name')
         ->setParameter('name', $language)
         ->getQuery();
@@ -119,6 +114,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->innerJoin('b.author', 'a')
             ->where('a.name = :name')
             ->andWhere('b.available = true')
+            ->andWhere('a.deleted = false')
             ->setParameter('name', $author)
             ->getQuery();
 
@@ -131,6 +127,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->innerJoin('b.publisher', 'p')
             ->where('p.name = :name')
             ->andWhere('b.available = true')
+            ->andWhere('p.deleted = false')
             ->setParameter('name', $publisher)
             ->getQuery();
 
@@ -140,9 +137,10 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
     public function fetchAvailableByLanguage(string $language): Pagerfanta
     {
         $query = $this->createQueryBuilder('b')
-            ->innerJoin('b.languages', 'languages')
+            ->innerJoin('b.language', 'languages')
             ->where('languages.name = :name')
             ->andWhere('b.available = true')
+            ->andWhere('languages.deleted = false')
             ->setParameter('name', $language)
             ->getQuery();
 
@@ -155,82 +153,48 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             ->innerJoin('b.genre', 'genre')
             ->where('genre.name = :name')
             ->andWhere('b.available = true')
+            ->andWhere('genre.deleted = false')
             ->setParameter('name', $genre)
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    public function fetchAvailableByFilters(FiltersDTO $dto): Pagerfanta
+    public function fetchByFilters(FiltersDTO $dto, bool $fetchAvailable = false): Pagerfanta
     {
         $query = $this->createQueryBuilder('b');
 
-        if (!empty($dto->authors)) {
+        if (!empty($dto->getAuthors())) {
             $query
                 ->innerJoin('b.author', 'a')
                 ->andWhere('a.name IN(:authorFilter)')
-                ->setParameter('authorFilter', $dto->authors);
+                ->setParameter('authorFilter', $dto->getAuthors());
         }
 
-        if (!empty($dto->genres)) {
+        if (!empty($dto->getGenres())) {
             $query
                 ->innerJoin('b.genre', 'g')
                 ->andWhere('g.name IN(:genreFilter)')
-                ->setParameter('genreFilter', $dto->genres);
+                ->setParameter('genreFilter', $dto->getGenres());
         }
 
-        if (!empty($dto->languages)) {
+        if (!empty($dto->getLanguages())) {
             $query
-                ->innerJoin('b.languages', 'l')
+                ->innerJoin('b.language', 'l')
                 ->andWhere('l.name IN(:languageFilter)')
-                ->setParameter('languageFilter', $dto->languages);
+                ->setParameter('languageFilter', $dto->getLanguages());
         }
 
-        if (!empty($dto->publishers)) {
+        if (!empty($dto->getPublishers())) {
             $query
                 ->innerJoin('b.publisher', 'p')
                 ->andWhere('p.name IN(:publisherFilter)')
-                ->setParameter('publisherFilter', $dto->publishers);
+                ->setParameter('publisherFilter', $dto->getPublishers());
         }
 
-        $query
-            ->andWhere('b.available = true')
-            ->orderBy('b.id', 'ASC')
-            ->getQuery();
-
-        return new Pagerfanta(new QueryAdapter($query));
-    }
-
-    public function fetchAllByFilters(FiltersDTO $dto): Pagerfanta
-    {
-        $query = $this->createQueryBuilder('b');
-
-        if (!empty($dto->authors)) {
-            $query
-                ->innerJoin('b.author', 'a')
-                ->andWhere('a.name IN(:authorFilter)')
-                ->setParameter('authorFilter', $dto->authors);
-        }
-
-        if (!empty($dto->genres)) {
-            $query
-                ->innerJoin('b.genre', 'g')
-                ->andWhere('g.name IN(:genreFilter)')
-                ->setParameter('genreFilter', $dto->genres);
-        }
-
-        if (!empty($dto->languages)) {
-            $query
-                ->innerJoin('b.languages', 'l')
-                ->andWhere('l.name IN(:languageFilter)')
-                ->setParameter('languageFilter', $dto->languages);
-        }
-
-        if (!empty($dto->publishers)) {
-            $query
-                ->innerJoin('b.publisher', 'p')
-                ->andWhere('p.name IN(:publisherFilter)')
-                ->setParameter('publisherFilter', $dto->publishers);
+        if($fetchAvailable)
+        {
+            $query->andWhere('b.available = true');
         }
 
         $query

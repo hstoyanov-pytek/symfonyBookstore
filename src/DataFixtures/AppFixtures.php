@@ -4,7 +4,7 @@ namespace App\DataFixtures;
 
 use App\Factory\AuthorFactory;
 use App\Factory\BookFactory;
-use App\Factory\LanguagesFactory;
+use App\Factory\LanguageFactory;
 use App\Factory\PublisherFactory;
 use App\Factory\UserFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -27,6 +27,6 @@ class AppFixtures extends Fixture
         BookFactory::createMany(5);
         PublisherFactory::createMany(100);
         AuthorFactory::createMany(100);
-        LanguagesFactory::createMany(50);
+        LanguageFactory::createMany(50);
     }
 }

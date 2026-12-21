@@ -4,10 +4,10 @@ namespace App\Dto;
 
 class FiltersDTO
 {
-    public array $authors;
-    public array $genres;
-    public array $languages;
-    public array $publishers;
+    private array $authors;
+    private array $genres;
+    private array $languages;
+    private array $publishers;
 
     public function fromArray(array $array): FiltersDTO
     {
@@ -17,5 +17,42 @@ class FiltersDTO
         $this->publishers = array_key_exists('publishers', $array) ? $array['publishers'] : [];
 
         return $this;
+    }
+
+    public function getAuthors(): array
+    {
+        return $this->authors;
+    }
+
+    public function setAuthors(array $value): void
+    {
+        $this->authors = $value;
+    }
+    public function getGenres(): array
+    {
+        return $this->genres;
+    }
+
+    public function setGenres(array $value): void
+    {
+        $this->genres = $value;
+    }
+    public function getPublishers(): array
+    {
+        return $this->publishers;
+    }
+
+    public function setPublishers(array $value): void
+    {
+        $this->publishers = $value;
+    }
+    public function getLanguages(): array
+    {
+        return $this->languages;
+    }
+
+    public function setLanguages(array $value): void
+    {
+        $this->languages = $value;
     }
 }

@@ -20,10 +20,14 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
         parent::__construct($registry, Author::class);
     }
 
-    public function fetchAll(): Pagerfanta
+    public function fetchAll(bool $fetchAvailable = false): Pagerfanta
     {
-        $query = $this->createQueryBuilder('author')
-            ->orderBy('author.id', 'ASC')
+        $query = $this->createQueryBuilder('author');
+        if($fetchAvailable)
+        {
+            $query->where('author.deleted = false');
+        }
+        $query->orderBy('author.id', 'ASC')
             ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
@@ -40,25 +44,16 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
             ->getResult();
     }
 
-    public function fetchAvailablePaginated(): Pagerfanta
-    {
-        $query = $this->createQueryBuilder('author')
-            ->orderBy('author.id', 'ASC')
-            ->getQuery();
-
-        return new Pagerfanta(new QueryAdapter($query));
-    }
-
     public function fetchAllFiltered(FiltersDTO $dto): array
     {
-        if (empty($dto->authors)) {
+        if (empty($dto->getAuthors())) {
             return [];
         }
 
         return $this->createQueryBuilder('a')
                 ->where('a.deleted != true')
                 ->andWhere('a.name IN(:filter)')
-                ->setParameter('filter', $dto->authors)
+                ->setParameter('filter', $dto->getAuthors())
                 ->orderBy('a.id', 'ASC')
                 ->getQuery()
                 ->getResult();
