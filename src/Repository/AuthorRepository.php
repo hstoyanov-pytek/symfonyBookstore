@@ -39,9 +39,33 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
     public function fetchAvailable(): array
     {
         return $this->createQueryBuilder('author')
-            ->orderBy('author.id', 'ASC')
+            ->where('author.deleted = false')
+            ->orderBy('author.name', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function fetchEntityByFilter(array $dtos): ?Pagerfanta
+    {
+        if(empty($dtos))
+        {
+            return null;
+        }
+
+        $names = [];
+        foreach($dtos as $dto)
+        {
+            $names[] = $dto->getName();
+        }
+
+        $query = $this->createQueryBuilder('a')
+                ->where('a.deleted != true')
+                ->andWhere('a.name IN(:filter)')
+                ->setParameter('filter', $names)
+                ->orderBy('a.id', 'ASC')
+                ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
     }
 
     public function fetchAllFiltered(FiltersDTO $dto): array

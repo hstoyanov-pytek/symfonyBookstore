@@ -12,6 +12,7 @@
         "doctrine/doctrine-bundle": "^3.4.2",
         "doctrine/doctrine-migrations-bundle": "^4.0.1",
         "doctrine/orm": "^3.8",
+        "nelmio/api-doc-bundle": "^5.14",
         "nesbot/carbon": "^3.15.2",
         "pagerfanta/doctrine-orm-adapter": "^4.12",
         "pagerfanta/twig": "^4.12",

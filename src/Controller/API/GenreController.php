@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/v1/genre', name: 'api_genre', firewall: 'api_firewall')]
+#[Route('/api/v1/genre', name: 'api_genre')]
 class GenreController extends AbstractController
 {
     use ValidatorTrait, SerializerTrait;

@@ -32,6 +32,11 @@ trait ValidatorTrait
     }
     public function validateRequest(Request $request): array
     {
+        if(empty($request->getContent()))
+        {
+            return [];
+        }
+
         if ('json' !== $request->getContentTypeFormat()) {
             throw new BadRequestException('Unsupported content format');
         }

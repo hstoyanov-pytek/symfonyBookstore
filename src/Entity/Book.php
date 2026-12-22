@@ -2,25 +2,19 @@
 
 namespace App\Entity;
 
-use App\Doctrine\Type\BookIdType;
-use App\Domain\BookId;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Bridge\Doctrine\IdGenerator\UuidGenerator;
-use Symfony\Bridge\Doctrine\Types\UuidType;
-use Symfony\Component\Uid\Uuid;
-use Symfony\Component\Uid\UuidV7;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 class Book
 {
     #[ORM\Id]
-    #[ORM\Column(type: BookIdType::class, unique: true)]
-    // #[ORM\GeneratedValue(strategy: 'CUSTOM')]
-    // #[ORM\CustomIdGenerator(class: UuidGenerator::class)]
-    private BookId $id;
+    #[ORM\Column]
+    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
+    #[ORM\CustomIdGenerator('doctrine.uuid_generator')]
+    private ?string $id = null;
 
     #[ORM\Column(length: 255)]
     private ?string $title = null;
@@ -55,11 +49,10 @@ class Book
 
     public function __construct()
     {
-        $this->id = new BookId();
         $this->language = new ArrayCollection();
     }
 
-    public function getId(): BookId
+    public function getId(): ?string
     {
         return $this->id;
     }

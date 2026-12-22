@@ -15,7 +15,7 @@ security:
 
     firewalls:
         api_firewall:
-            pattern: ^/v1/
+            pattern: ^/api/v
             custom_authenticators:
                 - App\Security\ApiAuthenticator
             provider: api_user_provider

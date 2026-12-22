@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/v1/publisher', name:'api_publisher', firewall: 'api_firewall')]
+#[Route('/api/v1/publisher', name:'api_publisher')]
 class PublisherController extends AbstractController implements CommonAPIController
 {
     use ValidatorTrait, SerializerTrait;

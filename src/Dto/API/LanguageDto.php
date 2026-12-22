@@ -2,15 +2,16 @@
 
 namespace App\Dto\API;
 
-use App\Entity\Languages;
+use App\Domain\LanguageId;
+use App\Entity\Language;
 use Symfony\Bridge\Doctrine\Validator\Constraints\EntityExists;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class LanguageDto
 {
     #[Assert\NotBlank(groups: ['delete'])]
-    #[EntityExists(entityClass: Languages::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
-    private int $id;
+    #[EntityExists(entityClass: Language::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
+    private LanguageId $id;
 
     #[Assert\NotBlank(groups:['create', 'update'])]
     #[Assert\Length(min: 1, max: 255, groups: ['create', 'update'])]
@@ -20,8 +21,6 @@ class LanguageDto
     #[Assert\IsFalse(groups: ['delete'])]
     #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
     private bool $deleted;
-
-    private string $entityClass = "Language";
 
     public function getName(): string
     {
@@ -45,26 +44,14 @@ class LanguageDto
 
         return $this;
     }
-    public function getId(): int
+    public function getId(): LanguageId
     {
         return $this->id;
     }
 
-    public function setId(int $value): self
+    public function setId(LanguageId $value): self
     {
         $this->id = $value;
-
-        return $this;
-    }
-
-    public function getEntityClass(): string
-    {
-        return $this->entityClass;
-    }
-
-    public function setEntityClass(string $entityClass): self
-    {
-        $this->entityClass = $entityClass;
 
         return $this;
     }
