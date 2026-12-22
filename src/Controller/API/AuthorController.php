@@ -124,6 +124,26 @@ class AuthorController extends AbstractController
         return $this->json($authors);
     }
 
+    #[OAT\Response(
+        response: 401,
+        description: "Unauthorized",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
+    #[OAT\Response(
+        response: 400,
+        description: "Bad Request",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
+    #[OAT\Response(
+        response: 404,
+        description: "Author not found",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
+    #[OAT\Response(
+        response: 200,
+        description: "Returns the author that matches the id",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
         Author $author,
@@ -133,6 +153,26 @@ class AuthorController extends AbstractController
         return JsonResponse::fromJsonString($jsonContent);
     }
 
+    // #[OAT\Response(
+    //     response: 401,
+    //     description: "Unauthorized",
+    //     headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    // )]
+    // #[OAT\Response(
+    //     response: 400,
+    //     description: "Bad Request",
+    //     headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    // )]
+    // #[OAT\Response(
+    //     response: 404,
+    //     description: "Author not found",
+    //     headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    // )]
+    // #[OAT\Response(
+    //     response: 200,
+    //     description: "Returns the author that matches the id",
+    //     headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    // )]
     #[Route('/update/{id}', methods: ['PUT', 'PATCH'])]
     public function update(
         Author $author,
