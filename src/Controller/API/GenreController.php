@@ -62,9 +62,9 @@ class GenreController extends AbstractController
 
         if(isset($request->query->all()['filters']))
         {
-            $genres = $request->query->all()['filters'];
+            $filters = $request->query->all()['filters'];
             $dtos = [];
-            foreach($genres as $index => $name)
+            foreach($filters as $index => $name)
             {
                 $dto = new GenreFilterDto()->setName($name);
                 $this->validateDto($dto, ['get']);
@@ -77,8 +77,11 @@ class GenreController extends AbstractController
         {
             $genres = $this->repository->fetchAll($request->query->get('available')? true : false);
         }
+        $currentPage = (int)$request->query->get('page', 1) > $genres->getNbPages() ?
+            $genres->getNbPages()
+            :(int)$request->query->get('page', 1);
 
-        $genres->setCurrentPage($request->query->get('page', 1));
+        $genres->setCurrentPage($currentPage);
         $genres->setMaxPerPage(20);
 
         return $this->json($genres);

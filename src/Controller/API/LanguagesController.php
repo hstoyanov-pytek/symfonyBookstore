@@ -62,9 +62,9 @@ class LanguagesController extends AbstractController
 
         if(isset($request->query->all()['filters']))
         {
-            $languages = $request->query->all()['filters'];
+            $filters = $request->query->all()['filters'];
             $dtos = [];
-            foreach($languages as $index => $name)
+            foreach($filters as $index => $name)
             {
                 $dto = new LanguageFilterDto()->setName($name);
                 $this->validateDto($dto, ['get']);
@@ -77,8 +77,11 @@ class LanguagesController extends AbstractController
         {
             $languages = $this->repository->fetchAll($request->query->get('available')? true : false);
         }
+        $currentPage = (int)$request->query->get('page', 1) > $languages->getNbPages() ?
+            $languages->getNbPages()
+            :(int)$request->query->get('page', 1);
 
-        $languages->setCurrentPage($request->query->get('page', 1));
+        $languages->setCurrentPage($currentPage);
         $languages->setMaxPerPage(20);
 
         return $this->json($languages);

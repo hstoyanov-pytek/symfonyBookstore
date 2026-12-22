@@ -63,9 +63,9 @@ class PublisherController extends AbstractController implements CommonAPIControl
 
         if(isset($request->query->all()['filters']))
         {
-            $publishers = $request->query->all()['filters'];
+            $filters = $request->query->all()['filters'];
             $dtos = [];
-            foreach($publishers as $index => $name)
+            foreach($filters as $index => $name)
             {
                 $dto = new PublisherFilterDto()->setName($name);
                 $this->validateDto($dto, ['get']);
@@ -79,7 +79,11 @@ class PublisherController extends AbstractController implements CommonAPIControl
             $publishers = $this->repository->fetchAll($request->query->get('available')? true : false);
         }
 
-        $publishers->setCurrentPage($request->query->get('page', 1));
+        $currentPage = (int)$request->query->get('page', 1) > $publishers->getNbPages() ?
+            $publishers->getNbPages()
+            :(int)$request->query->get('page', 1);
+
+        $publishers->setCurrentPage($currentPage);
         $publishers->setMaxPerPage(20);
 
         return $this->json($publishers);

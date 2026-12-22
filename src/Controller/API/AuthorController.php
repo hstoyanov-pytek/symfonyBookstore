@@ -68,6 +68,14 @@ class AuthorController extends AbstractController
     }
 
     #[Route('/get', methods: ['GET'])]
+    #[OAT\QueryParameter(
+        description: "Filters applied for the authors. Filtering only by names. If any of the names fails validation the whole request is terminated and an exception is thrown",
+        name: "filters[]"
+    )]
+    #[OAT\QueryParameter(
+        description: "Paging for the results returned from the query",
+        name: "page"
+    )]
     #[OAT\Response(
         response: 401,
         description: "Unauthorized",
@@ -78,6 +86,11 @@ class AuthorController extends AbstractController
         description: "Bad Request",
         headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
     )]
+    #[OAT\Response(
+        response: 200,
+        description: "Array of 20 authors, paginated.",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
     public function getAll(
         Request $request,
     ): JsonResponse {
@@ -85,23 +98,27 @@ class AuthorController extends AbstractController
 
         if(isset($request->query->all()['filters']))
         {
-            $authors = $request->query->all()['filters'];
+            $filters = $request->query->all()['filters'];
             $dtos = [];
-            foreach($authors as $index => $name)
+
+            foreach($filters as $index => $name)
             {
                 $dto = new AuthorFilterDto()->setName($name);
                 $this->validateDto($dto, ['get']);
                 $dtos[] = $dto;
             }
-
             $authors = $this->repository->fetchEntitiesByFilter($dtos);
         }
         else
         {
-            $authors = $this->repository->fetchAll($request->query->get('available')? true : false);
+            $authors = $this->repository->fetchAll((bool)$request->query->get('available', true));
         }
 
-        $authors->setCurrentPage($request->query->get('page', 1));
+        $currentPage = (int)$request->query->get('page', 1) > $authors->getNbPages() ?
+            $authors->getNbPages()
+            :(int)$request->query->get('page', 1);
+
+        $authors->setCurrentPage($currentPage);
         $authors->setMaxPerPage(20);
 
         return $this->json($authors);
