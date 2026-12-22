@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\PublisherBuilder;
+use App\Dto\API\Filters\PublisherFilterDto;
 use App\Dto\API\PublisherDto;
 use App\Dto\FiltersDTO;
 use App\Entity\Publisher;
@@ -54,22 +55,34 @@ class PublisherController extends AbstractController implements CommonAPIControl
         return JsonResponse::fromJsonString($result);
     }
 
-    #[Route('/get', methods: ['GET'])] // TODO add filters and pagination
+    #[Route('/get', methods: ['GET'])]
     public function getAll(
         Request $request,
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $filters = $request->query->all()['filters'];
-        $filtersDTO = new FiltersDTO()->fromArray($filters);
+        if(isset($request->query->all()['filters']))
+        {
+            $publishers = $request->query->all()['filters'];
+            $dtos = [];
+            foreach($publishers as $index => $name)
+            {
+                $dto = new PublisherFilterDto()->setName($name);
+                $this->validateDto($dto, ['get']);
+                $dtos[] = $dto;
+            }
 
-        $publishers = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
+            $publishers = $this->repository->fetchEntitiesByFilter($dtos);
+        }
+        else
+        {
+            $publishers = $this->repository->fetchAll($request->query->get('available')? true : false);
+        }
+
         $publishers->setCurrentPage($request->query->get('page', 1));
         $publishers->setMaxPerPage(20);
 
-        $jsonContent = $this->serialize($publishers, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return $this->json($publishers);
     }
 
     #[Route('/get/{id}', methods: ['GET'])]

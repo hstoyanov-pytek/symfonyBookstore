@@ -9,8 +9,7 @@ use OpenApi\Attributes as OAT;
 use OpenApi\Spec as OA;
 use App\Builder\AuthorBuilder;
 use App\Dto\API\AuthorDto;
-use App\Dto\API\AuthorFilterDto;
-use App\Dto\FiltersDTO;
+use App\Dto\API\Filters\AuthorFilterDto;
 use App\Entity\Author;
 use App\EntityManager\AuthorEntityManager;
 use App\Message\API\CreateAuthorMessage;
@@ -82,7 +81,7 @@ class AuthorController extends AbstractController
     public function getAll(
         Request $request,
     ): JsonResponse {
-        $this->validateRequest($request); //we do not need to do this since we do not pass anything to be validated
+        $this->validateRequest($request);
 
         if(isset($request->query->all()['filters']))
         {
@@ -91,11 +90,11 @@ class AuthorController extends AbstractController
             foreach($authors as $index => $name)
             {
                 $dto = new AuthorFilterDto()->setName($name);
-                $this->validateDto($dto);
+                $this->validateDto($dto, ['get']);
                 $dtos[] = $dto;
             }
 
-            $authors = $this->repository->fetchAuthorsByFilter($dtos);
+            $authors = $this->repository->fetchEntitiesByFilter($dtos);
         }
         else
         {

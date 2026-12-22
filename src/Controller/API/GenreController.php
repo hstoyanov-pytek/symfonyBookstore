@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\GenreBuilder;
+use App\Dto\API\Filters\GenreFilterDto;
 use App\Dto\API\GenreDto;
 use App\Dto\FiltersDTO;
 use App\Entity\Genre;
@@ -53,22 +54,34 @@ class GenreController extends AbstractController
         return JsonResponse::fromJsonString($result);
     }
 
-    #[Route('/get', methods: ['GET'])] // TODO add filters and pagination
+    #[Route('/get', methods: ['GET'])]
     public function getAll(
         Request $request,
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $filters = $request->query->all()['filters'];
-        $filtersDTO = new FiltersDTO()->fromArray($filters);
+        if(isset($request->query->all()['filters']))
+        {
+            $genres = $request->query->all()['filters'];
+            $dtos = [];
+            foreach($genres as $index => $name)
+            {
+                $dto = new GenreFilterDto()->setName($name);
+                $this->validateDto($dto, ['get']);
+                $dtos[] = $dto;
+            }
 
-        $genres = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
+            $genres = $this->repository->fetchEntitiesByFilter($dtos);
+        }
+        else
+        {
+            $genres = $this->repository->fetchAll($request->query->get('available')? true : false);
+        }
+
         $genres->setCurrentPage($request->query->get('page', 1));
         $genres->setMaxPerPage(20);
 
-        $jsonContent = $this->serialize($genres, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return $this->json($genres);
     }
 
     #[Route('/get/{id}', methods: ['GET'])]

@@ -13,4 +13,7 @@ interface CommonRepository
 
     /// For the forms
     public function fetchAllFiltered(FiltersDTO $dto): array;
+
+    // For entities
+    public function fetchEntitiesByFilter(array $dtos): ?Pagerfanta;
 }

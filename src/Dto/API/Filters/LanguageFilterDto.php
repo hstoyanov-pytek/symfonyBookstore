@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Dto\API;
+namespace App\Dto\API\Filters;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-class AuthorFilterDto
+class LanguageFilterDto
 {
     #[Assert\NotBlank(groups: ['get'])]
     #[Assert\Length(min: 1, max: 255, groups: ['get'])]

@@ -78,4 +78,27 @@ class PublisherRepository extends ServiceEntityRepository implements CommonRepos
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    public function fetchEntitiesByFilter(array $dtos): ?Pagerfanta
+    {
+        if(empty($dtos))
+        {
+            return null;
+        }
+
+        $names = [];
+        foreach($dtos as $dto)
+        {
+            $names[] = $dto->getName();
+        }
+
+        $query = $this->createQueryBuilder('p')
+                ->where('p.deleted != true')
+                ->andWhere('p.name IN(:filter)')
+                ->setParameter('filter', $names)
+                ->orderBy('p.id', 'ASC')
+                ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
 }

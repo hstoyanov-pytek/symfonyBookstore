@@ -45,7 +45,7 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
             ->getResult();
     }
 
-    public function fetchEntityByFilter(array $dtos): ?Pagerfanta
+    public function fetchEntitiesByFilter(array $dtos): ?Pagerfanta
     {
         if(empty($dtos))
         {
