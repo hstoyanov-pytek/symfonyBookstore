@@ -32,7 +32,6 @@ trait ValidatorTrait
     }
     public function validateRequest(Request $request): array
     {
-        dump("Validate request");
         if ('json' !== $request->getContentTypeFormat()) {
             throw new BadRequestException('Unsupported content format');
         }
@@ -53,7 +52,6 @@ trait ValidatorTrait
 
         $error = $this->validator->validate(value: $obj, constraints: null, groups: $groups);
         if (count($error) > 0) {
-            // dd($groups);
             throw new ValidationError($obj, (string)$error);
         }
     }

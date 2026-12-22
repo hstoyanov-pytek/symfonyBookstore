@@ -22,7 +22,6 @@
         <a href="{{ path('app_book_edit', {'id': book.id}) }}">edit</a>
     {% else %}
         {% set filter = get() %}
-{#        {{ dump(filter) }}#}
         <a href="{{ path('app_homepage') }}">back to list</a>
     {% endif %}
 

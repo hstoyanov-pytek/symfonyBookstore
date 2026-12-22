@@ -27,7 +27,6 @@ class UserProvider implements UserProviderInterface, PasswordUpgraderInterface
      */
     public function loadUserByIdentifier(string $identifier): UserInterface
     {
-        // dd($identifier);
         throw new Exception('Use authenticator instead');
     }
 

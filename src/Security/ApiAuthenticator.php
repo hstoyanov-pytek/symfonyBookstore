@@ -35,22 +35,22 @@ class ApiAuthenticator extends AbstractAuthenticator
      */
     public function supports(Request $request): ?bool
     {
-        // dd("supports called");
-        dd($request->headers->has('x-authToken'));
-        return $request->headers->has('x-authToken');
+        if(!$request->headers->has('x-authToken'))
+        {
+            throw new CustomUserMessageAuthenticationException("Token missing");
+        }
+
+        return true;
     }
 
     public function authenticate(Request $request): Passport
     {
-        dump("attempting to authenticate");
-        // dd($request);
         $apiToken = $request->headers->get('x-authToken');
         if (null === $apiToken) {
         // The token header was empty, authentication fails with HTTP Status
         // Code 401 "Unauthorized"
             throw new CustomUserMessageAuthenticationException('No API token provided.');
         }
-        dump($apiToken);
         $response = $this->client->request(
             'POST',
             'http://127.0.0.1:8002/auth/token',
@@ -59,31 +59,24 @@ class ApiAuthenticator extends AbstractAuthenticator
             ]]
         );
 
-        dump($response);
-        if($response->getStatusCode() === 200)
+        if($response->getStatusCode() !== 200)
         {
-            // throw new UnauthorizedHttpException("Unauthorized");
-            $user = $this->deserialize($response->getContent(), ApiUser::class);
+            throw new CustomUserMessageAuthenticationException("Unauthenticated");
         }
 
-        dd();
+        $user = $this->deserialize($response->getContent(), ApiUser::class);
         return new SelfValidatingPassport(new UserBadge($user->getUserIdentifier(), fn () => $user),
                     [new PreAuthenticatedUserBadge()],);
-
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        dd("authenticate Success");
         // on success, let the request continue
         return null;
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
-
-        dd($exception);
-
         $data = [
             // you may want to customize or obfuscate the message first
             'message' => strtr($exception->getMessageKey(), $exception->getMessageData()),

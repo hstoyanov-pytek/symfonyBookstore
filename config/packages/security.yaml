@@ -19,6 +19,7 @@ security:
             custom_authenticators:
                 - App\Security\ApiAuthenticator
             provider: api_user_provider
+            security: true
 
         dev:
             # Ensure dev tools and static assets are always allowed

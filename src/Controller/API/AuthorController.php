@@ -39,7 +39,6 @@ class AuthorController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        dump("deserializing");
         $dto = $this->deserialize($request->getContent(), AuthorDto::class);
         $this->validateDto($dto, ['create']);
 
