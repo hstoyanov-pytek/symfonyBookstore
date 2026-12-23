@@ -7,6 +7,7 @@ use App\Entity\Author;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 
@@ -45,19 +46,8 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
             ->getResult();
     }
 
-    public function fetchEntitiesByFilter(array $dtos): ?Pagerfanta
+    public function fetchEntitiesByFilter(array $names): ?Pagerfanta
     {
-        if(empty($dtos))
-        {
-            return null;
-        }
-
-        $names = [];
-        foreach($dtos as $dto)
-        {
-            $names[] = $dto->getName();
-        }
-
         $query = $this->createQueryBuilder('a')
                 ->where('a.deleted != true')
                 ->andWhere('a.name IN(:filter)')
@@ -101,5 +91,10 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
             ->setParameter('id', $id)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    public function getEmptyArray(): Pagerfanta
+    {
+        return new Pagerfanta(new ArrayAdapter([]));
     }
 }

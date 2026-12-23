@@ -10,6 +10,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Gedmo\Exception\FeatureNotImplementedException;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
+use Pagerfanta\Adapter\ArrayAdapter;
+
 
 /**
  * @extends ServiceEntityRepository<Book>
@@ -225,5 +227,11 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
     {
         throw new FeatureNotImplementedException();
         return null;
+    }
+
+
+    public function getEmptyArray(): Pagerfanta
+    {
+        return new Pagerfanta(new ArrayAdapter([]));
     }
 }

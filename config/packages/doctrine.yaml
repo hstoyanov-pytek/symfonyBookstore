@@ -2,13 +2,6 @@
 doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
-
-        types:
-            App\Doctrine\Type\BookIdType: App\Doctrine\Type\BookIdType
-            App\Doctrine\Type\GenreIdType: App\Doctrine\Type\GenreIdType
-            App\Doctrine\Type\AuthorIdType: App\Doctrine\Type\AuthorIdType
-            App\Doctrine\Type\LanguageIdType: App\Doctrine\Type\LanguageIdType
-            App\Doctrine\Type\PublisherIdType: App\Doctrine\Type\PublisherIdType
         # IMPORTANT: You MUST configure your server version,
         # either here or in the DATABASE_URL env var (see .env file)
         #server_version: '16'

@@ -16,4 +16,6 @@ interface CommonRepository
 
     // For entities
     public function fetchEntitiesByFilter(array $dtos): ?Pagerfanta;
+
+    public function getEmptyArray(): Pagerfanta;
 }

@@ -34,12 +34,9 @@ class ExceptionListener implements EventSubscriberInterface
             $response->headers->set('Content-Type', 'text/plain; charset=utf-8');
 
             $event->setResponse($response);
-        } elseif ($exception instanceof HttpExceptionInterface) {
-            match ($exception->getStatusCode()) {
-                404 => throw new EntityNotFound(),
-                default => throw $exception
-            };
         }
+
+        throw $exception;
     }
 
     private function getAttribute(Throwable $exception): ?object
