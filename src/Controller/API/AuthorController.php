@@ -8,8 +8,8 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OAT;
 use OpenApi\Spec as OA;
 use App\Builder\AuthorBuilder;
-use App\Dto\API\AuthorDto;
-use App\Dto\API\Filters\AuthorFilterDto;
+use App\Dto\API\EntityDto;
+use App\Dto\API\Filters\EntityFilterDto;
 use App\Entity\Author;
 use App\EntityManager\AuthorEntityManager;
 use App\Message\API\CreateAuthorMessage;
@@ -36,7 +36,7 @@ class AuthorController extends AbstractController
     ) {
     }
 
-    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: AuthorDto::class), examples: [new OAT\Examples(example:'name', value: "{'name' : 'Author Name'}", summary: 'The name of the author to be inserted')]))]
+    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class), examples: [new OAT\Examples(example:'name', value: "{'name' : 'Author Name'}", summary: 'The name of the author to be inserted')]))]
     #[OAT\Response(
         response: 200,
         description: "Successfully created Author Entity",
@@ -53,7 +53,7 @@ class AuthorController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $dto = $this->deserialize($request->getContent(), AuthorDto::class);
+        $dto = $this->deserialize($request->getContent(), EntityDto::class);
         $this->validateDto($dto, ['create']);
 
         $author = $this->builder->build($dto);
@@ -103,7 +103,7 @@ class AuthorController extends AbstractController
 
             foreach($filters as $index => $name)
             {
-                $dto = new AuthorFilterDto()->setName($name);
+                $dto = new EntityFilterDto()->setName($name);
                 $this->validateDto($dto, ['get']);
                 $dtos[] = $dto;
             }
@@ -181,7 +181,7 @@ class AuthorController extends AbstractController
         $this->validateRequest($request);
         $authorName = $author->getName();
 
-        $dto = $this->deserialize($request->getContent(), AuthorDto::class);
+        $dto = $this->deserialize($request->getContent(), EntityDto::class);
 
         $this->validateDto($dto, ['update']);
 
@@ -214,7 +214,7 @@ class AuthorController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), AuthorDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
 
         foreach ($content as $index => $dto)
         {
@@ -236,7 +236,7 @@ class AuthorController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), AuthorDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
         foreach ($content as $index => $dto) {
             $bus->dispatch(new UpdateAuthorMessage($dto));
         }
@@ -255,7 +255,7 @@ class AuthorController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), AuthorDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
         foreach($content as $index => $dto)
         {
             $bus->dispatch(new CreateAuthorMessage($dto));

@@ -2,19 +2,19 @@
 
 namespace App\Builder;
 
-use App\Dto\API\AuthorDto;
+use App\Dto\API\EntityDto;
 use App\Entity\Author;
 
 class AuthorBuilder
 {
-    public function build(AuthorDto $dto): Author
+    public function build(EntityDto $dto): Author
     {
         return new Author()
             ->setDeleted($dto->getDeleted())
             ->setName($dto->getName());
     }
 
-    public function updateAuthor(Author $entity, AuthorDto $dto) : Author
+    public function updateAuthor(Author $entity, EntityDto $dto) : Author
     {
         if($dto->getDeleted())
         {

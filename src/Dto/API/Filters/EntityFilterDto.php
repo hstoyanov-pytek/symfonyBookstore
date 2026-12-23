@@ -4,7 +4,7 @@ namespace App\Dto\API\Filters;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-class LanguageFilterDto
+class EntityFilterDto
 {
     #[Assert\NotBlank(groups: ['get'])]
     #[Assert\Length(min: 1, max: 255, groups: ['get'])]

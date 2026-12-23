@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\GenreBuilder;
-use App\Dto\API\Filters\GenreFilterDto;
-use App\Dto\API\GenreDto;
-use App\Dto\FiltersDTO;
+use App\Dto\API\Filters\EntityFilterDto;
+use App\Dto\API\EntityDto;
 use App\Entity\Genre;
 use App\EntityManager\GenreEntityManager;
 use App\Message\API\CreateGenreMessage;
@@ -40,7 +39,7 @@ class GenreController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $dto = $this->deserialize($request->getContent(), GenreDto::class);
+        $dto = $this->deserialize($request->getContent(), EntityDto::class);
         $this->validateDto($dto, ['create']);
 
         $genre = $this->builder->build($dto);
@@ -66,7 +65,7 @@ class GenreController extends AbstractController
             $dtos = [];
             foreach($filters as $index => $name)
             {
-                $dto = new GenreFilterDto()->setName($name);
+                $dto = new EntityFilterDto()->setName($name);
                 $this->validateDto($dto, ['get']);
                 $dtos[] = $dto;
             }
@@ -104,7 +103,7 @@ class GenreController extends AbstractController
         $this->validateRequest($request);
         $genreName = $genre->getName();
 
-        $dto = $this->deserialize($request->getContent(), GenreDto::class);
+        $dto = $this->deserialize($request->getContent(), EntityDto::class);
 
         $this->validateDto($dto, ['update']);
 
@@ -137,7 +136,7 @@ class GenreController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), GenreDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
 
         foreach ($content as $index => $dto)
         {
@@ -159,7 +158,7 @@ class GenreController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), GenreDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
         foreach ($content as $index => $dto) {
             $bus->dispatch(new UpdateGenreMessage($dto));
         }
@@ -178,7 +177,7 @@ class GenreController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), GenreDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
         foreach($content as $index => $dto)
         {
             $bus->dispatch(new CreateGenreMessage($dto));

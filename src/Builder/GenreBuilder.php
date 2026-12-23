@@ -2,19 +2,19 @@
 
 namespace App\Builder;
 
-use App\Dto\API\GenreDto;
+use App\Dto\API\EntityDto;
 use App\Entity\Genre;
 
 class GenreBuilder
 {
-    public function build(GenreDto $dto): Genre
+    public function build(EntityDto $dto): Genre
     {
         return new Genre()
             ->setDeleted($dto->getDeleted())
             ->setName($dto->getName());
     }
 
-    public function updateGenre(Genre $entity, GenreDto $dto) : Genre
+    public function updateGenre(Genre $entity, EntityDto $dto) : Genre
     {
         if($dto->getDeleted())
         {

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\LanguageBuilder;
-use App\Dto\API\Filters\LanguageFilterDto;
-use App\Dto\API\LanguageDto;
-use App\Dto\FiltersDTO;
+use App\Dto\API\Filters\EntityFilterDto;
+use App\Dto\API\EntityDto;
 use App\Entity\Language;
 use App\EntityManager\LanguageEntityManager;
 use App\Message\API\CreateLanguageMessage;
@@ -40,7 +39,7 @@ class LanguagesController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $dto = $this->deserialize($request->getContent(), LanguageDto::class);
+        $dto = $this->deserialize($request->getContent(), EntityDto::class);
         $this->validateDto($dto, ['create']);
 
         $language = $this->builder->build($dto);
@@ -66,7 +65,7 @@ class LanguagesController extends AbstractController
             $dtos = [];
             foreach($filters as $index => $name)
             {
-                $dto = new LanguageFilterDto()->setName($name);
+                $dto = new EntityFilterDto()->setName($name);
                 $this->validateDto($dto, ['get']);
                 $dtos[] = $dto;
             }
@@ -104,7 +103,7 @@ class LanguagesController extends AbstractController
         $this->validateRequest($request);
         $languageName = $language->getName();
 
-        $dto = $this->deserialize($request->getContent(), LanguageDto::class);
+        $dto = $this->deserialize($request->getContent(), EntityDto::class);
 
         $this->validateDto($dto, ['update']);
 
@@ -137,7 +136,7 @@ class LanguagesController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), LanguageDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
 
         foreach ($content as $index => $dto)
         {
@@ -159,7 +158,7 @@ class LanguagesController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), LanguageDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
         foreach ($content as $index => $dto) {
             $bus->dispatch(new UpdateLanguageMessage($dto));
         }
@@ -178,7 +177,7 @@ class LanguagesController extends AbstractController
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), LanguageDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
         foreach($content as $index => $dto)
         {
             $bus->dispatch(new CreateLanguageMessage($dto));

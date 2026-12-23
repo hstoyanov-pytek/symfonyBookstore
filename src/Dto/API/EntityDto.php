@@ -2,16 +2,12 @@
 
 namespace App\Dto\API;
 
-use App\Domain\LanguageId;
-use App\Entity\Language;
-use Symfony\Bridge\Doctrine\Validator\Constraints\EntityExists;
 use Symfony\Component\Validator\Constraints as Assert;
 
-class LanguageDto
+class EntityDto
 {
     #[Assert\NotBlank(groups: ['delete'])]
-    #[EntityExists(entityClass: Language::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
-    private LanguageId $id;
+    private string $id;
 
     #[Assert\NotBlank(groups:['create', 'update'])]
     #[Assert\Length(min: 1, max: 255, groups: ['create', 'update'])]
@@ -21,7 +17,6 @@ class LanguageDto
     #[Assert\IsFalse(groups: ['delete'])]
     #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
     private bool $deleted;
-
     public function getName(): string
     {
         return $this->name;
@@ -44,12 +39,12 @@ class LanguageDto
 
         return $this;
     }
-    public function getId(): LanguageId
+    public function getId(): string
     {
         return $this->id;
     }
 
-    public function setId(LanguageId $value): self
+    public function setId(string $value): self
     {
         $this->id = $value;
 

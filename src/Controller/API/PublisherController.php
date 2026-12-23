@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\PublisherBuilder;
-use App\Dto\API\Filters\PublisherFilterDto;
-use App\Dto\API\PublisherDto;
-use App\Dto\FiltersDTO;
+use App\Dto\API\Filters\EntityFilterDto;
+use App\Dto\API\EntityDto;
 use App\Entity\Publisher;
 use App\EntityManager\PublisherEntityManager;
 use App\Interface\CommonAPIController;
@@ -41,7 +40,7 @@ class PublisherController extends AbstractController implements CommonAPIControl
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $dto = $this->deserialize($request->getContent(), PublisherDto::class);
+        $dto = $this->deserialize($request->getContent(), EntityDto::class);
         $this->validateDto($dto, ['create']);
 
         $publisher = $this->builder->build($dto);
@@ -67,7 +66,7 @@ class PublisherController extends AbstractController implements CommonAPIControl
             $dtos = [];
             foreach($filters as $index => $name)
             {
-                $dto = new PublisherFilterDto()->setName($name);
+                $dto = new EntityFilterDto()->setName($name);
                 $this->validateDto($dto, ['get']);
                 $dtos[] = $dto;
             }
@@ -106,7 +105,7 @@ class PublisherController extends AbstractController implements CommonAPIControl
         $this->validateRequest($request);
         $publisherName = $publisher->getName();
 
-        $dto = $this->deserialize($request->getContent(), PublisherDto::class);
+        $dto = $this->deserialize($request->getContent(), EntityDto::class);
 
         $this->validateDto($dto, ['update']);
 
@@ -139,7 +138,7 @@ class PublisherController extends AbstractController implements CommonAPIControl
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), PublisherDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
 
         foreach ($content as $index => $dto)
         {
@@ -161,7 +160,7 @@ class PublisherController extends AbstractController implements CommonAPIControl
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), PublisherDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
         foreach ($content as $index => $dto) {
             $bus->dispatch(new UpdatePublisherMessage($dto));
         }
@@ -180,7 +179,7 @@ class PublisherController extends AbstractController implements CommonAPIControl
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $content = $this->deserialize($request->getContent(), PublisherDto::class . '[]');
+        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
         foreach($content as $index => $dto)
         {
             $bus->dispatch(new CreatePublisherMessage($dto));
