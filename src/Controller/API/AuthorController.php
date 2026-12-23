@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/api/v1/author', name: 'api_author')]
+#[Route('/api/v1/authors', name: 'api_author')]
 class AuthorController extends AbstractController
 {
     use ValidatorTrait, SerializerTrait;
