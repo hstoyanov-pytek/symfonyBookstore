@@ -377,6 +377,30 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         extensions?: list<scalar|Param|null>,
  *     },
  * }
+ * @psalm-type RateLimiterConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     builder?: array{ // Configuration for the RateLimiterBuilder service.
+ *         lock_factory?: scalar|Param|null, // The service ID of the lock factory to use with the RateLimiterBuilder. // Resolved at compile time // Default: "auto"
+ *         cache_pool?: scalar|Param|null, // The cache pool to use with RateLimiterBuilder. // Resolved at compile time // Default: "cache.rate_limiter"
+ *         storage_service?: scalar|Param|null, // The service ID of a custom storage implementation, this precedes any configured "cache_pool". // Resolved at compile time // Default: null
+ *     },
+ *     limiters?: array<array{ // Default: []
+ *         lock_factory?: scalar|Param|null, // The service ID of the lock factory used by this limiter (or null to disable locking). // Resolved at compile time // Default: "auto"
+ *         cache_pool?: scalar|Param|null, // The cache pool to use for storing the current limiter state. // Resolved at compile time // Default: "cache.rate_limiter"
+ *         storage_service?: scalar|Param|null, // The service ID of a custom storage implementation, this precedes any configured "cache_pool". // Resolved at compile time // Default: null
+ *         policy?: "fixed_window"|"token_bucket"|"sliding_window"|"compound"|"no_limit"|Param, // The algorithm to be used by this limiter. // Resolved at compile time
+ *         limiters?: Param|string|array<array{ // Default: []
+ *             key?: scalar|Param|null, // The key to pass to this limiter, instead of the one passed to the compound limiter's create() method. // Default: null
+ *         }>,
+ *         limit?: int|Param, // The maximum allowed hits in a fixed interval or burst.
+ *         interval?: scalar|Param|null, // Configures the fixed interval if "policy" is set to "fixed_window" or "sliding_window". The value must be a number followed by "second", "minute", "hour", "day", "week" or "month" (or their plural equivalent).
+ *         rate?: array{ // Configures the fill rate if "policy" is set to "token_bucket".
+ *             interval?: scalar|Param|null, // Configures the rate interval. The value must be a number followed by "second", "minute", "hour", "day", "week" or "month" (or their plural equivalent).
+ *             amount?: int|Param, // Amount of tokens to add each interval. // Default: 1
+ *         },
+ *         anchor_at?: scalar|Param|null, // Aligns the "fixed_window" policy to a calendar (e.g. "2024-01-05 00:00:00 UTC" combined with `interval: 1 month` resets the counter on the 5th of each month). UTC if not specified. // Default: null
+ *     }>,
+ * }
  * @psalm-type HttpClientConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     max_host_connections?: int|Param, // The maximum number of connections to a single host.
@@ -659,7 +683,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     http_client?: HttpClientConfig,
  *     mailer?: MailerConfig,
  *     notifier?: NotifierConfig,
- *     rate_limiter?: mixed,
+ *     rate_limiter?: RateLimiterConfig,
  *     uid?: UidConfig,
  *     html_sanitizer?: mixed,
  *     webhook?: mixed,
@@ -2294,6 +2318,56 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enable_logger?: scalar|Param|null, // Default: false
  *     }>,
  * }
+ * @psalm-type NelmioApiDocConfig = array{
+ *     type_info?: bool|Param, // Use the symfony/type-info component for determining types. // Default: true
+ *     use_validation_groups?: bool|Param, // If true, `groups` passed to #[Model] attributes will be used to limit validation constraints // Default: false
+ *     operation_id_generation?: \Nelmio\ApiDocBundle\Describer\OperationIdGeneration::ALWAYS_PREPEND|\Nelmio\ApiDocBundle\Describer\OperationIdGeneration::CONDITIONALLY_PREPEND|\Nelmio\ApiDocBundle\Describer\OperationIdGeneration::NO_PREPEND|"always_prepend"|"conditionally_prepend"|"no_prepend"|Param, // How to generate operation ids // Default: "always_prepend"
+ *     cache?: array{
+ *         pool?: scalar|Param|null, // define cache pool to use // Default: null
+ *         item_id?: scalar|Param|null, // define cache item id // Default: null
+ *     },
+ *     documentation?: array<mixed>,
+ *     media_types?: list<scalar|Param|null>,
+ *     html_config?: array{ // UI configuration options
+ *         assets_mode?: scalar|Param|null, // Default: "cdn"
+ *         swagger_ui_config?: array<mixed>,
+ *         redocly_config?: array<mixed>,
+ *         scalar_config?: array<mixed>,
+ *         stoplight_config?: array<mixed>,
+ *     },
+ *     areas?: array<array{ // Default: {"default":{"path_patterns":[],"host_patterns":[],"with_attribute":false,"documentation":[],"name_patterns":[],"disable_default_routes":false,"cache":[],"security":[]}}
+ *         path_patterns?: list<scalar|Param|null>,
+ *         host_patterns?: list<scalar|Param|null>,
+ *         name_patterns?: list<scalar|Param|null>,
+ *         security?: array<array{ // Default: []
+ *             type?: scalar|Param|null,
+ *             scheme?: scalar|Param|null,
+ *             in?: scalar|Param|null,
+ *             name?: scalar|Param|null,
+ *             description?: scalar|Param|null,
+ *             openIdConnectUrl?: scalar|Param|null,
+ *             ...<string, mixed>
+ *         }>,
+ *         with_attribute?: bool|Param, // whether to filter by attributes // Default: false
+ *         disable_default_routes?: bool|Param, // if set disables default routes without attributes // Default: false
+ *         documentation?: array<mixed>,
+ *         cache?: array{
+ *             pool?: scalar|Param|null, // define cache pool to use // Default: null
+ *             item_id?: scalar|Param|null, // define cache item id // Default: null
+ *         },
+ *     }>,
+ *     models?: array{
+ *         use_jms?: bool|Param, // Default: false
+ *         names?: list<array{ // Default: []
+ *             alias?: scalar|Param|null,
+ *             type?: scalar|Param|null,
+ *             groups?: mixed, // Default: null
+ *             options?: mixed, // Default: null
+ *             serializationContext?: list<mixed>,
+ *             areas?: list<scalar|Param|null>,
+ *         }>,
+ *     },
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -2311,6 +2385,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     property_info?: PropertyInfoConfig,
  *     uid?: UidConfig,
  *     asset_mapper?: AssetMapperConfig,
+ *     rate_limiter?: RateLimiterConfig,
  *     http_client?: HttpClientConfig,
  *     mailer?: MailerConfig,
  *     notifier?: NotifierConfig,
@@ -2328,6 +2403,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     ux_pagination?: UxPaginationConfig,
  *     vich_uploader?: VichUploaderConfig,
  *     old_sound_rabbit_mq?: OldSoundRabbitMqConfig,
+ *     nelmio_api_doc?: NelmioApiDocConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -2345,6 +2421,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         property_info?: PropertyInfoConfig,
  *         uid?: UidConfig,
  *         asset_mapper?: AssetMapperConfig,
+ *         rate_limiter?: RateLimiterConfig,
  *         http_client?: HttpClientConfig,
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
@@ -2366,6 +2443,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         ux_pagination?: UxPaginationConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         old_sound_rabbit_mq?: OldSoundRabbitMqConfig,
+ *         nelmio_api_doc?: NelmioApiDocConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -2384,6 +2462,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         property_info?: PropertyInfoConfig,
  *         uid?: UidConfig,
  *         asset_mapper?: AssetMapperConfig,
+ *         rate_limiter?: RateLimiterConfig,
  *         http_client?: HttpClientConfig,
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
@@ -2401,6 +2480,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         ux_pagination?: UxPaginationConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         old_sound_rabbit_mq?: OldSoundRabbitMqConfig,
+ *         nelmio_api_doc?: NelmioApiDocConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -2419,6 +2499,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         property_info?: PropertyInfoConfig,
  *         uid?: UidConfig,
  *         asset_mapper?: AssetMapperConfig,
+ *         rate_limiter?: RateLimiterConfig,
  *         http_client?: HttpClientConfig,
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
@@ -2438,6 +2519,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         ux_pagination?: UxPaginationConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         old_sound_rabbit_mq?: OldSoundRabbitMqConfig,
+ *         nelmio_api_doc?: NelmioApiDocConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

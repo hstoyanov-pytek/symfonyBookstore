@@ -3481,7 +3481,7 @@
                         "$ref": "#/$defs/nodes/notifier"
                     },
                     "rate_limiter": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/rate_limiter"
                     },
                     "uid": {
                         "$ref": "#/$defs/nodes/uid"
@@ -7003,6 +7003,276 @@
                 },
                 "additionalProperties": false
             },
+            "nelmio_api_doc": {
+                "$ref": "#/$defs/types/object_null_or_true",
+                "properties": {
+                    "type_info": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": true,
+                        "description": "Use the symfony/type-info component for determining types."
+                    },
+                    "use_validation_groups": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "If true, `groups` passed to #[Model] attributes will be used to limit validation constraints"
+                    },
+                    "operation_id_generation": {
+                        "anyOf": [
+                            {
+                                "enum": [
+                                    "!php/enum Nelmio\\ApiDocBundle\\Describer\\OperationIdGeneration::ALWAYS_PREPEND",
+                                    "always_prepend",
+                                    "!php/enum Nelmio\\ApiDocBundle\\Describer\\OperationIdGeneration::CONDITIONALLY_PREPEND",
+                                    "conditionally_prepend",
+                                    "!php/enum Nelmio\\ApiDocBundle\\Describer\\OperationIdGeneration::NO_PREPEND",
+                                    "no_prepend",
+                                    "always_prepend",
+                                    "conditionally_prepend",
+                                    "no_prepend"
+                                ]
+                            },
+                            {
+                                "$ref": "#/$defs/types/param"
+                            }
+                        ],
+                        "default": "always_prepend",
+                        "description": "How to generate operation ids"
+                    },
+                    "cache": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "pool": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "define cache pool to use"
+                            },
+                            "item_id": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "define cache item id"
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "documentation": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/variable"
+                        },
+                        "description": "The documentation used as base",
+                        "examples": [
+                            {
+                                "info": {
+                                    "title": "My App"
+                                }
+                            }
+                        ]
+                    },
+                    "media_types": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/array_null_or_true",
+                                "items": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            },
+                            {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/scalar"
+                                }
+                            }
+                        ],
+                        "default": [
+                            "json"
+                        ],
+                        "description": "List of enabled Media Types"
+                    },
+                    "html_config": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "assets_mode": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "cdn"
+                            },
+                            "swagger_ui_config": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "description": "https://swagger.io/docs/open-source-tools/swagger-ui/usage/configuration/"
+                            },
+                            "redocly_config": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "description": "https://redocly.com/docs/redoc/config/"
+                            },
+                            "scalar_config": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "description": "https://scalar.com/products/api-references/configuration"
+                            },
+                            "stoplight_config": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "description": "https://docs.stoplight.io/docs/elements/b074dc47b2826-elements-configuration-options"
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "assets_mode": "cdn",
+                            "swagger_ui_config": [],
+                            "redocly_config": [],
+                            "scalar_config": [],
+                            "stoplight_config": []
+                        },
+                        "description": "UI configuration options"
+                    },
+                    "areas": {
+                        "$ref": "#/$defs/types/variable",
+                        "default": {
+                            "default": {
+                                "path_patterns": [],
+                                "host_patterns": [],
+                                "with_attribute": false,
+                                "documentation": [],
+                                "name_patterns": [],
+                                "disable_default_routes": false,
+                                "cache": [],
+                                "security": []
+                            }
+                        },
+                        "description": "Filter the routes that are documented"
+                    },
+                    "models": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "use_jms": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false
+                            },
+                            "names": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null_or_true",
+                                        "items": {
+                                            "$ref": "#/$defs/types/object_null",
+                                            "properties": {
+                                                "alias": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "type": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "groups": {
+                                                    "$ref": "#/$defs/types/variable",
+                                                    "default": null
+                                                },
+                                                "options": {
+                                                    "$ref": "#/$defs/types/variable",
+                                                    "default": null
+                                                },
+                                                "serializationContext": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/$defs/types/array_null_or_true",
+                                                            "items": {
+                                                                "$ref": "#/$defs/types/variable"
+                                                            }
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/object_null_or_true",
+                                                            "additionalProperties": {
+                                                                "$ref": "#/$defs/types/variable"
+                                                            }
+                                                        }
+                                                    ]
+                                                },
+                                                "areas": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/$defs/types/array_null_or_true",
+                                                            "items": {
+                                                                "$ref": "#/$defs/types/scalar"
+                                                            }
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/object_null_or_true",
+                                                            "additionalProperties": {
+                                                                "$ref": "#/$defs/types/scalar"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "alias",
+                                                "type"
+                                            ],
+                                            "additionalProperties": false
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/object_null_or_true",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "alias": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "type": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "groups": {
+                                                    "$ref": "#/$defs/types/variable",
+                                                    "default": null
+                                                },
+                                                "options": {
+                                                    "$ref": "#/$defs/types/variable",
+                                                    "default": null
+                                                },
+                                                "serializationContext": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/$defs/types/array_null_or_true",
+                                                            "items": {
+                                                                "$ref": "#/$defs/types/variable"
+                                                            }
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/object_null_or_true",
+                                                            "additionalProperties": {
+                                                                "$ref": "#/$defs/types/variable"
+                                                            }
+                                                        }
+                                                    ]
+                                                },
+                                                "areas": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/$defs/types/array_null_or_true",
+                                                            "items": {
+                                                                "$ref": "#/$defs/types/scalar"
+                                                            }
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/types/object_null_or_true",
+                                                            "additionalProperties": {
+                                                                "$ref": "#/$defs/types/scalar"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "use_jms": false,
+                            "names": []
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
             "notifier": {
                 "anyOf": [
                     {
@@ -8806,6 +9076,321 @@
                     "with_constructor_extractor": true
                 },
                 "description": "Property info configuration"
+            },
+            "rate_limiter": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "builder": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "lock_factory": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "auto",
+                                        "description": "The service ID of the lock factory to use with the RateLimiterBuilder."
+                                    },
+                                    "cache_pool": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "cache.rate_limiter",
+                                        "description": "The cache pool to use with RateLimiterBuilder."
+                                    },
+                                    "storage_service": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"."
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "lock_factory": "auto",
+                                    "cache_pool": "cache.rate_limiter",
+                                    "storage_service": null
+                                },
+                                "description": "Configuration for the RateLimiterBuilder service."
+                            },
+                            "limiters": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "lock_factory": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "auto",
+                                            "description": "The service ID of the lock factory used by this limiter (or null to disable locking)."
+                                        },
+                                        "cache_pool": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "cache.rate_limiter",
+                                            "description": "The cache pool to use for storing the current limiter state."
+                                        },
+                                        "storage_service": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"."
+                                        },
+                                        "policy": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "fixed_window",
+                                                        "token_bucket",
+                                                        "sliding_window",
+                                                        "compound",
+                                                        "no_limit"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "description": "The algorithm to be used by this limiter."
+                                        },
+                                        "limiters": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/object_null_or_true",
+                                                    "additionalProperties": {
+                                                        "$ref": "#/$defs/types/object_null_or_true",
+                                                        "properties": {
+                                                            "key": {
+                                                                "$ref": "#/$defs/types/scalar",
+                                                                "default": null,
+                                                                "description": "The key to pass to this limiter, instead of the one passed to the compound limiter's create() method."
+                                                            }
+                                                        },
+                                                        "additionalProperties": false
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/array_null_or_true",
+                                                    "items": {
+                                                        "type": [
+                                                            "string"
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "type": [
+                                                        "string"
+                                                    ]
+                                                }
+                                            ],
+                                            "description": "The limiters to use when using the \"compound\" policy."
+                                        },
+                                        "limit": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "description": "The maximum allowed hits in a fixed interval or burst."
+                                        },
+                                        "interval": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "description": "Configures the fixed interval if \"policy\" is set to \"fixed_window\" or \"sliding_window\". The value must be a number followed by \"second\", \"minute\", \"hour\", \"day\", \"week\" or \"month\" (or their plural equivalent)."
+                                        },
+                                        "rate": {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "properties": {
+                                                "interval": {
+                                                    "$ref": "#/$defs/types/scalar",
+                                                    "description": "Configures the rate interval. The value must be a number followed by \"second\", \"minute\", \"hour\", \"day\", \"week\" or \"month\" (or their plural equivalent)."
+                                                },
+                                                "amount": {
+                                                    "$ref": "#/$defs/types/integer",
+                                                    "default": 1,
+                                                    "description": "Amount of tokens to add each interval."
+                                                }
+                                            },
+                                            "additionalProperties": false,
+                                            "description": "Configures the fill rate if \"policy\" is set to \"token_bucket\"."
+                                        },
+                                        "anchor_at": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Aligns the \"fixed_window\" policy to a calendar (e.g. \"2024-01-05 00:00:00 UTC\" combined with `interval: 1 month` resets the counter on the 5th of each month). UTC if not specified."
+                                        }
+                                    },
+                                    "patternProperties": {
+                                        "^limiter$": {
+                                            "$ref": "#/$defs/types/variable"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "patternProperties": {
+                            "^limiter$": {
+                                "$ref": "#/$defs/types/variable"
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null_or_true",
+                            "properties": {
+                                "lock_factory": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "auto",
+                                    "description": "The service ID of the lock factory used by this limiter (or null to disable locking)."
+                                },
+                                "cache_pool": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "cache.rate_limiter",
+                                    "description": "The cache pool to use for storing the current limiter state."
+                                },
+                                "storage_service": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null,
+                                    "description": "The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"."
+                                },
+                                "policy": {
+                                    "anyOf": [
+                                        {
+                                            "enum": [
+                                                "fixed_window",
+                                                "token_bucket",
+                                                "sliding_window",
+                                                "compound",
+                                                "no_limit"
+                                            ]
+                                        },
+                                        {
+                                            "$ref": "#/$defs/types/param"
+                                        }
+                                    ],
+                                    "description": "The algorithm to be used by this limiter."
+                                },
+                                "limiters": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/types/object_null_or_true",
+                                            "additionalProperties": {
+                                                "$ref": "#/$defs/types/object_null_or_true",
+                                                "properties": {
+                                                    "key": {
+                                                        "$ref": "#/$defs/types/scalar",
+                                                        "default": null,
+                                                        "description": "The key to pass to this limiter, instead of the one passed to the compound limiter's create() method."
+                                                    }
+                                                },
+                                                "additionalProperties": false
+                                            }
+                                        },
+                                        {
+                                            "$ref": "#/$defs/types/array_null_or_true",
+                                            "items": {
+                                                "type": [
+                                                    "string"
+                                                ]
+                                            }
+                                        },
+                                        {
+                                            "type": [
+                                                "string"
+                                            ]
+                                        }
+                                    ],
+                                    "description": "The limiters to use when using the \"compound\" policy."
+                                },
+                                "limit": {
+                                    "$ref": "#/$defs/types/integer",
+                                    "description": "The maximum allowed hits in a fixed interval or burst."
+                                },
+                                "interval": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "description": "Configures the fixed interval if \"policy\" is set to \"fixed_window\" or \"sliding_window\". The value must be a number followed by \"second\", \"minute\", \"hour\", \"day\", \"week\" or \"month\" (or their plural equivalent)."
+                                },
+                                "rate": {
+                                    "$ref": "#/$defs/types/object_null_or_true",
+                                    "properties": {
+                                        "interval": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "description": "Configures the rate interval. The value must be a number followed by \"second\", \"minute\", \"hour\", \"day\", \"week\" or \"month\" (or their plural equivalent)."
+                                        },
+                                        "amount": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1,
+                                            "description": "Amount of tokens to add each interval."
+                                        }
+                                    },
+                                    "additionalProperties": false,
+                                    "description": "Configures the fill rate if \"policy\" is set to \"token_bucket\"."
+                                },
+                                "anchor_at": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null,
+                                    "description": "Aligns the \"fixed_window\" policy to a calendar (e.g. \"2024-01-05 00:00:00 UTC\" combined with `interval: 1 month` resets the counter on the 5th of each month). UTC if not specified."
+                                }
+                            },
+                            "patternProperties": {
+                                "^limiter$": {
+                                    "$ref": "#/$defs/types/variable"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "builder": {
+                                "$ref": "#/$defs/types/object_null_or_true",
+                                "properties": {
+                                    "lock_factory": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "auto",
+                                        "description": "The service ID of the lock factory to use with the RateLimiterBuilder."
+                                    },
+                                    "cache_pool": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "cache.rate_limiter",
+                                        "description": "The cache pool to use with RateLimiterBuilder."
+                                    },
+                                    "storage_service": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"."
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "lock_factory": "auto",
+                                    "cache_pool": "cache.rate_limiter",
+                                    "storage_service": null
+                                },
+                                "description": "Configuration for the RateLimiterBuilder service."
+                            }
+                        },
+                        "propertyNames": {
+                            "not": {
+                                "enum": [
+                                    "limiters",
+                                    "limiter"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true,
+                    "builder": {
+                        "lock_factory": "auto",
+                        "cache_pool": "cache.rate_limiter",
+                        "storage_service": null
+                    },
+                    "limiters": []
+                }
             },
             "router": {
                 "anyOf": [
@@ -15195,6 +15780,9 @@
         "monolog": {
             "$ref": "#/$defs/nodes/monolog"
         },
+        "nelmio_api_doc": {
+            "$ref": "#/$defs/nodes/nelmio_api_doc"
+        },
         "notifier": {
             "$ref": "#/$defs/nodes/notifier"
         },
@@ -15206,6 +15794,9 @@
         },
         "property_info": {
             "$ref": "#/$defs/nodes/property_info"
+        },
+        "rate_limiter": {
+            "$ref": "#/$defs/nodes/rate_limiter"
         },
         "router": {
             "$ref": "#/$defs/nodes/router"
@@ -15295,6 +15886,9 @@
                 "monolog": {
                     "$ref": "#/$defs/nodes/monolog"
                 },
+                "nelmio_api_doc": {
+                    "$ref": "#/$defs/nodes/nelmio_api_doc"
+                },
                 "notifier": {
                     "$ref": "#/$defs/nodes/notifier"
                 },
@@ -15307,6 +15901,9 @@
                 },
                 "property_info": {
                     "$ref": "#/$defs/nodes/property_info"
+                },
+                "rate_limiter": {
+                    "$ref": "#/$defs/nodes/rate_limiter"
                 },
                 "router": {
                     "$ref": "#/$defs/nodes/router"
@@ -15400,6 +15997,9 @@
                 "monolog": {
                     "$ref": "#/$defs/nodes/monolog"
                 },
+                "nelmio_api_doc": {
+                    "$ref": "#/$defs/nodes/nelmio_api_doc"
+                },
                 "notifier": {
                     "$ref": "#/$defs/nodes/notifier"
                 },
@@ -15412,6 +16012,9 @@
                 },
                 "property_info": {
                     "$ref": "#/$defs/nodes/property_info"
+                },
+                "rate_limiter": {
+                    "$ref": "#/$defs/nodes/rate_limiter"
                 },
                 "router": {
                     "$ref": "#/$defs/nodes/router"
@@ -15506,6 +16109,9 @@
                 "monolog": {
                     "$ref": "#/$defs/nodes/monolog"
                 },
+                "nelmio_api_doc": {
+                    "$ref": "#/$defs/nodes/nelmio_api_doc"
+                },
                 "notifier": {
                     "$ref": "#/$defs/nodes/notifier"
                 },
@@ -15517,6 +16123,9 @@
                 },
                 "property_info": {
                     "$ref": "#/$defs/nodes/property_info"
+                },
+                "rate_limiter": {
+                    "$ref": "#/$defs/nodes/rate_limiter"
                 },
                 "router": {
                     "$ref": "#/$defs/nodes/router"

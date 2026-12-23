@@ -4,7 +4,7 @@ namespace App\Form;
 
 use App\Entity\Author;
 use App\Entity\Book;
-use App\Entity\Languages;
+use App\Entity\Language;
 use App\Entity\Publisher;
 use App\Enum\Genres;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -33,7 +33,7 @@ class BookType extends AbstractType
                 'priority' => 9,
             ])
             ->add('languages', EntityType::class, [
-                'class' => Languages::class,
+                'class' => Language::class,
                 'choice_label' => 'name',
                 'multiple' => true,
                 'priority' => 8,

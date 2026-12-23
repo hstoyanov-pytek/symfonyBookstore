@@ -75,7 +75,7 @@ final class FrontendController extends AbstractController
 
         $authors = $authorRepository->fetchAll();
         $authors->setMaxPerPage(6);
-        $authors->setCurrentPage($request->query->get('page', 1));
+        $authors->setCurrentPage((int)$request->query->get('page', 1));
         $form = $this->createForm(FiltersType::class, []);
         return $this->render('frontend/authors.html.twig', [
             'authors' => $authors,
@@ -100,7 +100,7 @@ final class FrontendController extends AbstractController
 
         $genres = $genreRepository->fetchAll();
         $genres->setMaxPerPage(6);
-        $genres->setCurrentPage($request->query->get('page', 1));
+        $genres->setCurrentPage((int)$request->query->get('page', 1));
         $form = $this->createForm(FiltersType::class, []);
         return $this->render('frontend/genres.html.twig', [
             'genres' => $genres,
@@ -125,7 +125,7 @@ final class FrontendController extends AbstractController
         }
         $publishers = $publisherRepository->fetchAll();
         $publishers->setMaxPerPage(6);
-        $publishers->setCurrentPage($request->query->get('page', 1));
+        $publishers->setCurrentPage((int)$request->query->get('page', 1));
         $form = $this->createForm(FiltersType::class, []);
         return $this->render('frontend/publishers.html.twig', [
             'publishers' => $publishers,
@@ -151,7 +151,7 @@ final class FrontendController extends AbstractController
 
         $languages = $languageRepository->fetchAll();
         $languages->setMaxPerPage(6);
-        $languages->setCurrentPage($request->query->get('page', 1));
+        $languages->setCurrentPage((int)$request->query->get('page', 1));
 
         return $this->render('frontend/languages.html.twig', [
             'languages' => $languages,
@@ -165,7 +165,7 @@ final class FrontendController extends AbstractController
     ) : Response
     {
         $pagerfanta->setMaxPerPage(6);
-        $pagerfanta->setCurrentPage($request->query->get('page', 1));
+        $pagerfanta->setCurrentPage((int)$request->query->get('page', 1));
 
         return $this->render('frontend/index.html.twig', [
             'books' => $pagerfanta,

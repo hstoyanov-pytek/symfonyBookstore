@@ -7,6 +7,7 @@ use App\Entity\Book;
 use App\Interface\CommonRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Gedmo\Exception\FeatureNotImplementedException;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 
@@ -218,5 +219,11 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
     public function fetchAllFiltered(FiltersDTO $dto): array
     {
         return [];
+    }
+
+    public function fetchEntitiesByFilter(array $dtos): ?Pagerfanta
+    {
+        throw new FeatureNotImplementedException();
+        return null;
     }
 }

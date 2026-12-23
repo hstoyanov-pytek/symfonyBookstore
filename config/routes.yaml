@@ -9,3 +9,8 @@
 
 controllers:
     resource: routing.controllers
+
+api_authors:
+    path: /v1/authors
+    controller: App\Controller\API\AuthorController::create
+    firewall: api_firewall

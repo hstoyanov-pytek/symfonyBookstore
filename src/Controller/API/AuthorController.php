@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller\API;
 
+use Nelmio\ApiDocBundle\Attribute\Model;
+use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use App\Builder\AuthorBuilder;
 use App\Dto\API\AuthorDto;
-use App\Dto\FiltersDTO;
+use App\Dto\API\Filters\AuthorFilterDto;
 use App\Entity\Author;
 use App\EntityManager\AuthorEntityManager;
 use App\Message\API\CreateAuthorMessage;
@@ -21,7 +24,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/v1/author')]
+#[Route('/api/v1/author', name: 'api_author')]
 class AuthorController extends AbstractController
 {
     use ValidatorTrait, SerializerTrait;
@@ -33,6 +36,17 @@ class AuthorController extends AbstractController
     ) {
     }
 
+    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: AuthorDto::class), examples: [new OAT\Examples(example:'name', value: "{'name' : 'Author Name'}", summary: 'The name of the author to be inserted')]))]
+    #[OAT\Response(
+        response: 200,
+        description: "Successfully created Author Entity",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+        )]
+    #[OAT\Response(
+        response: 401,
+        description: "Unauthorized/Unauthenticated",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+        )]
     #[Route('/create', methods: ['POST'])]
     public function create(
         Request $request,
@@ -47,30 +61,89 @@ class AuthorController extends AbstractController
         $this->entityManager->create($author);
 
         $result = $this->serialize(
-            $this->createResponse(sprintf("%s was created", $author())),
+            $this->createResponse(sprintf("%s was created", $author->getName())),
             'json');
 
         return JsonResponse::fromJsonString($result);
     }
 
-    #[Route('/get', methods: ['GET'])] // TODO add filters and pagination
+    #[Route('/get', methods: ['GET'])]
+    #[OAT\QueryParameter(
+        description: "Filters applied for the authors. Filtering only by names. If any of the names fails validation the whole request is terminated and an exception is thrown",
+        name: "filters[]"
+    )]
+    #[OAT\QueryParameter(
+        description: "Paging for the results returned from the query",
+        name: "page"
+    )]
+    #[OAT\Response(
+        response: 401,
+        description: "Unauthorized",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
+    #[OAT\Response(
+        response: 400,
+        description: "Bad Request",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
+    #[OAT\Response(
+        response: 200,
+        description: "Array of 20 authors, paginated.",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
     public function getAll(
         Request $request,
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $filters = $request->query->all()['filters'];
-        $filtersDTO = new FiltersDTO()->fromArray($filters);
+        if(isset($request->query->all()['filters']))
+        {
+            $filters = $request->query->all()['filters'];
+            $dtos = [];
 
-        $authors = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
-        $authors->setCurrentPage($request->query->get('page', 1));
+            foreach($filters as $index => $name)
+            {
+                $dto = new AuthorFilterDto()->setName($name);
+                $this->validateDto($dto, ['get']);
+                $dtos[] = $dto;
+            }
+            $authors = $this->repository->fetchEntitiesByFilter($dtos);
+        }
+        else
+        {
+            $authors = $this->repository->fetchAll((bool)$request->query->get('available', true));
+        }
+
+        $currentPage = (int)$request->query->get('page', 1) > $authors->getNbPages() ?
+            $authors->getNbPages()
+            :(int)$request->query->get('page', 1);
+
+        $authors->setCurrentPage($currentPage);
         $authors->setMaxPerPage(20);
 
-        $jsonContent = $this->serialize($authors, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return $this->json($authors);
     }
 
+    #[OAT\Response(
+        response: 401,
+        description: "Unauthorized",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
+    #[OAT\Response(
+        response: 400,
+        description: "Bad Request",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
+    #[OAT\Response(
+        response: 404,
+        description: "Author not found",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
+    #[OAT\Response(
+        response: 200,
+        description: "Returns the author that matches the id",
+        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    )]
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
         Author $author,
@@ -80,6 +153,26 @@ class AuthorController extends AbstractController
         return JsonResponse::fromJsonString($jsonContent);
     }
 
+    // #[OAT\Response(
+    //     response: 401,
+    //     description: "Unauthorized",
+    //     headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    // )]
+    // #[OAT\Response(
+    //     response: 400,
+    //     description: "Bad Request",
+    //     headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    // )]
+    // #[OAT\Response(
+    //     response: 404,
+    //     description: "Author not found",
+    //     headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    // )]
+    // #[OAT\Response(
+    //     response: 200,
+    //     description: "Returns the author that matches the id",
+    //     headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+    // )]
     #[Route('/update/{id}', methods: ['PUT', 'PATCH'])]
     public function update(
         Author $author,

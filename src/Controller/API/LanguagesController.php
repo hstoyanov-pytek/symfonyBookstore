@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\LanguageBuilder;
+use App\Dto\API\Filters\LanguageFilterDto;
 use App\Dto\API\LanguageDto;
 use App\Dto\FiltersDTO;
 use App\Entity\Language;
@@ -21,7 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/v1/languages')]
+#[Route('/api/v1/languages', name:'api_language')]
 class LanguagesController extends AbstractController
 {
     use ValidatorTrait, SerializerTrait;
@@ -53,22 +54,37 @@ class LanguagesController extends AbstractController
         return JsonResponse::fromJsonString($result);
     }
 
-    #[Route('/get', methods: ['GET'])] // TODO add filters and pagination
+    #[Route('/get', methods: ['GET'])]
     public function getAll(
         Request $request,
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $filters = $request->query->all()['filters'];
-        $filtersDTO = new FiltersDTO()->fromArray($filters);
+        if(isset($request->query->all()['filters']))
+        {
+            $filters = $request->query->all()['filters'];
+            $dtos = [];
+            foreach($filters as $index => $name)
+            {
+                $dto = new LanguageFilterDto()->setName($name);
+                $this->validateDto($dto, ['get']);
+                $dtos[] = $dto;
+            }
 
-        $languages = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
-        $languages->setCurrentPage($request->query->get('page', 1));
+            $languages = $this->repository->fetchEntitiesByFilter($dtos);
+        }
+        else
+        {
+            $languages = $this->repository->fetchAll($request->query->get('available')? true : false);
+        }
+        $currentPage = (int)$request->query->get('page', 1) > $languages->getNbPages() ?
+            $languages->getNbPages()
+            :(int)$request->query->get('page', 1);
+
+        $languages->setCurrentPage($currentPage);
         $languages->setMaxPerPage(20);
 
-        $jsonContent = $this->serialize($languages, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return $this->json($languages);
     }
 
     #[Route('/get/{id}', methods: ['GET'])]

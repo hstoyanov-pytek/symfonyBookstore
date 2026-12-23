@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\API;
 
 use App\Builder\GenreBuilder;
+use App\Dto\API\Filters\GenreFilterDto;
 use App\Dto\API\GenreDto;
 use App\Dto\FiltersDTO;
 use App\Entity\Genre;
@@ -21,7 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/v1/genre')]
+#[Route('/api/v1/genre', name: 'api_genre')]
 class GenreController extends AbstractController
 {
     use ValidatorTrait, SerializerTrait;
@@ -53,22 +54,37 @@ class GenreController extends AbstractController
         return JsonResponse::fromJsonString($result);
     }
 
-    #[Route('/get', methods: ['GET'])] // TODO add filters and pagination
+    #[Route('/get', methods: ['GET'])]
     public function getAll(
         Request $request,
     ): JsonResponse {
         $this->validateRequest($request);
 
-        $filters = $request->query->all()['filters'];
-        $filtersDTO = new FiltersDTO()->fromArray($filters);
+        if(isset($request->query->all()['filters']))
+        {
+            $filters = $request->query->all()['filters'];
+            $dtos = [];
+            foreach($filters as $index => $name)
+            {
+                $dto = new GenreFilterDto()->setName($name);
+                $this->validateDto($dto, ['get']);
+                $dtos[] = $dto;
+            }
 
-        $genres = $this->repository->fetchByFilter($filtersDTO, $request->query->get('available', true));
-        $genres->setCurrentPage($request->query->get('page', 1));
+            $genres = $this->repository->fetchEntitiesByFilter($dtos);
+        }
+        else
+        {
+            $genres = $this->repository->fetchAll($request->query->get('available')? true : false);
+        }
+        $currentPage = (int)$request->query->get('page', 1) > $genres->getNbPages() ?
+            $genres->getNbPages()
+            :(int)$request->query->get('page', 1);
+
+        $genres->setCurrentPage($currentPage);
         $genres->setMaxPerPage(20);
 
-        $jsonContent = $this->serialize($genres, 'json');
-
-        return JsonResponse::fromJsonString($jsonContent);
+        return $this->json($genres);
     }
 
     #[Route('/get/{id}', methods: ['GET'])]

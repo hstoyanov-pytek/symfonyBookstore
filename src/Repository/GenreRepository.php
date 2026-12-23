@@ -79,4 +79,27 @@ class GenreRepository extends ServiceEntityRepository implements CommonRepositor
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    public function fetchEntitiesByFilter(array $dtos): ?Pagerfanta
+    {
+        if(empty($dtos))
+        {
+            return null;
+        }
+
+        $names = [];
+        foreach($dtos as $dto)
+        {
+            $names[] = $dto->getName();
+        }
+
+        $query = $this->createQueryBuilder('g')
+                ->where('g.deleted != true')
+                ->andWhere('g.name IN(:filter)')
+                ->setParameter('filter', $names)
+                ->orderBy('g.id', 'ASC')
+                ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
 }

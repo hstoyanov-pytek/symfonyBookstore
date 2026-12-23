@@ -2,15 +2,16 @@
 
 namespace App\Dto\API;
 
-use App\Entity\Genres;
+use App\Domain\GenreId;
+use App\Entity\Genre;
 use Symfony\Bridge\Doctrine\Validator\Constraints\EntityExists;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class GenreDto
 {
     #[Assert\NotBlank(groups: ['delete'])]
-    #[EntityExists(entityClass: Genres::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
-    private int $id;
+    #[EntityExists(entityClass: Genre::class, repositoryMethod: 'existsById', groups: ['update', 'delete', 'create'])]
+    private GenreId $id;
 
     #[Assert\NotBlank(groups:['create', 'update'])]
     #[Assert\Length(min: 1, max: 255, groups: ['create', 'update'])]
@@ -21,7 +22,6 @@ class GenreDto
     #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
     private bool $deleted;
 
-    private string $entityClass = "Genre";
     public function getName(): string
     {
         return $this->name;
@@ -44,26 +44,14 @@ class GenreDto
 
         return $this;
     }
-    public function getId(): int
+    public function getId(): GenreId
     {
         return $this->id;
     }
 
-    public function setId(int $value): self
+    public function setId(GenreId $value): self
     {
         $this->id = $value;
-
-        return $this;
-    }
-
-    public function getEntityClass(): string
-    {
-        return $this->entityClass;
-    }
-
-    public function setEntityClass(string $entityClass): self
-    {
-        $this->entityClass = $entityClass;
 
         return $this;
     }

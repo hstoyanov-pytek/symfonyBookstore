@@ -75,4 +75,27 @@ class LanguageRepository extends ServiceEntityRepository implements CommonReposi
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    public function fetchEntitiesByFilter(array $dtos): ?Pagerfanta
+    {
+        if(empty($dtos))
+        {
+            return null;
+        }
+
+        $names = [];
+        foreach($dtos as $dto)
+        {
+            $names[] = $dto->getName();
+        }
+
+        $query = $this->createQueryBuilder('l')
+                ->where('l.deleted != true')
+                ->andWhere('l.name IN(:filter)')
+                ->setParameter('filter', $names)
+                ->orderBy('l.id', 'ASC')
+                ->getQuery();
+
+        return new Pagerfanta(new QueryAdapter($query));
+    }
 }
