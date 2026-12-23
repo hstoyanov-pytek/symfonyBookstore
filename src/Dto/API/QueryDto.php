@@ -2,7 +2,7 @@
 
 namespace App\Dto\API;
 
-class PaginationFilterDto
+class QueryDto
 {
 
 }
