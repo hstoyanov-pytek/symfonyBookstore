@@ -9,6 +9,8 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
+use Pagerfanta\Adapter\ArrayAdapter;
+
 
 /**
  * @extends ServiceEntityRepository<Genre>
@@ -101,5 +103,11 @@ class GenreRepository extends ServiceEntityRepository implements CommonRepositor
                 ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
+    }
+
+
+    public function getEmptyArray(): Pagerfanta
+    {
+        return new Pagerfanta(new ArrayAdapter([]));
     }
 }

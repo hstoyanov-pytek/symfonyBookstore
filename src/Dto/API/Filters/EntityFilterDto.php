@@ -2,21 +2,24 @@
 
 namespace App\Dto\API\Filters;
 
+use App\Dto\API\QueryDto;
 use Symfony\Component\Validator\Constraints as Assert;
 
-class EntityFilterDto
+class EntityFilterDto extends QueryDto
 {
-    #[Assert\NotBlank(groups: ['get'])]
-    #[Assert\Length(min: 1, max: 255, groups: ['get'])]
-    #[Assert\NoSuspiciousCharacters(groups: ['get'])]
-    private string $name;
+    #[Assert\All([
+        new Assert\NotBlank,
+        new Assert\Length(min: 1, max: 255),
+        new Assert\NoSuspiciousCharacters,
+    ], groups: ['get'])]
+    private ?array $name = null;
 
-    public function getName(): string
+    public function getName(): ?array
     {
         return $this->name;
     }
 
-    public function setName(string $name): self
+    public function setName(array $name): self
     {
         $this->name = $name;
 

@@ -9,6 +9,8 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
+use Pagerfanta\Adapter\ArrayAdapter;
+
 /**
  * @extends ServiceEntityRepository<Language>
  */
@@ -97,5 +99,11 @@ class LanguageRepository extends ServiceEntityRepository implements CommonReposi
                 ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
+    }
+
+
+    public function getEmptyArray(): Pagerfanta
+    {
+        return new Pagerfanta(new ArrayAdapter([]));
     }
 }

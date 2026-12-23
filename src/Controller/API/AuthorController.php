@@ -7,10 +7,10 @@ namespace App\Controller\API;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OAT;
 use OpenApi\Spec as OA;
+use App\Entity\Author;
 use App\Builder\AuthorBuilder;
 use App\Dto\API\EntityDto;
 use App\Dto\API\Filters\EntityFilterDto;
-use App\Entity\Author;
 use App\EntityManager\AuthorEntityManager;
 use App\Message\API\CreateAuthorMessage;
 use App\Message\API\DeleteAuthorMessage;
@@ -21,6 +21,7 @@ use App\Traits\ValidatorTrait;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -70,56 +71,45 @@ class AuthorController extends AbstractController
     #[Route('/get', methods: ['GET'])]
     #[OAT\QueryParameter(
         description: "Filters applied for the authors. Filtering only by names. If any of the names fails validation the whole request is terminated and an exception is thrown",
-        name: "filters[]"
+        name: "name[]"
     )]
     #[OAT\QueryParameter(
         description: "Paging for the results returned from the query",
         name: "page"
     )]
+    #[OAT\QueryParameter(
+        description: "Amount of results per query",
+        name: "limit"
+    )]
     #[OAT\Response(
         response: 401,
         description: "Unauthorized",
-        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
     )]
     #[OAT\Response(
         response: 400,
         description: "Bad Request",
-        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
     )]
     #[OAT\Response(
         response: 200,
-        description: "Array of 20 authors, paginated.",
-        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
+        description: "Array of 20 authors by default unless limit is set, paginated or would return an empty array if the page doesn't exist",
     )]
     public function getAll(
-        Request $request,
+        #[MapQueryString(
+            validationGroups: ['get']
+        )] EntityFilterDto $queryDto,
     ): JsonResponse {
-        $this->validateRequest($request);
 
-        if(isset($request->query->all()['filters']))
-        {
-            $filters = $request->query->all()['filters'];
-            $dtos = [];
+        $authors = empty($queryDto->getName()) ?
+            $this->repository->fetchAll($queryDto->isAvailable()) :
+            $this->repository->fetchEntitiesByFilter($queryDto->getName());
 
-            foreach($filters as $index => $name)
-            {
-                $dto = new EntityFilterDto()->setName($name);
-                $this->validateDto($dto, ['get']);
-                $dtos[] = $dto;
-            }
-            $authors = $this->repository->fetchEntitiesByFilter($dtos);
-        }
-        else
+        if($queryDto->getPage() > $authors->getNbPages())
         {
-            $authors = $this->repository->fetchAll((bool)$request->query->get('available', true));
+            return $this->json($this->repository->getEmptyArray());
         }
 
-        $currentPage = (int)$request->query->get('page', 1) > $authors->getNbPages() ?
-            $authors->getNbPages()
-            :(int)$request->query->get('page', 1);
-
-        $authors->setCurrentPage($currentPage);
-        $authors->setMaxPerPage(20);
+        $authors->setCurrentPage($queryDto->getPage());
+        $authors->setMaxPerPage($queryDto->getLimit());
 
         return $this->json($authors);
     }
@@ -127,22 +117,18 @@ class AuthorController extends AbstractController
     #[OAT\Response(
         response: 401,
         description: "Unauthorized",
-        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
     )]
     #[OAT\Response(
         response: 400,
         description: "Bad Request",
-        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
     )]
     #[OAT\Response(
         response: 404,
         description: "Author not found",
-        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
     )]
     #[OAT\Response(
         response: 200,
         description: "Returns the author that matches the id",
-        headers: [new OAT\Header(header: 'x-authToken', description: "Identity token", schema: new OAT\Schema(type: OA\Type::String->value))],
     )]
     #[Route('/get/{id}', methods: ['GET'])]
     public function getById(
@@ -187,11 +173,7 @@ class AuthorController extends AbstractController
 
         $this->entityManager->update($this->builder->updateAuthor($author, $dto));
 
-        $result = $this->serialize(
-            $this->createResponse(sprintf("Updated from %s to %s", $authorName, $author->getName())),
-            'json');
-
-        return JsonResponse::fromJsonString($result);
+        return $this->json($this->createResponse(sprintf("Updated from %s to %s", $authorName, $author->getName())));
     }
 
     #[Route('/delete/{id}', methods: ['DELETE'])]
@@ -200,11 +182,7 @@ class AuthorController extends AbstractController
     ): JsonResponse {
         $this->entityManager->delete($author, true);
 
-        $result = $this->serialize(
-            $this->createResponse(sprintf("%s author was deleted successfully", $author->getName())),
-            'json');
-
-        return JsonResponse::fromJsonString($result);
+        return $this->json($this->createResponse(sprintf("%s author was deleted successfully", $author->getName())));
     }
 
     #[Route('/delete', methods: ['DELETE'])]
