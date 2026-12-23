@@ -24,6 +24,13 @@ use Symfony\Component\Routing\Attribute\Route;
 use OpenApi\Attributes as OAT;
 use Nelmio\ApiDocBundle\Attribute\Model;
 
+
+#[OAT\HeaderParameter(
+    required: true,
+    name: "x-authToken",
+    parameter: "x-authToken",
+    description: "The token to verify the identity of the user"
+)]
 #[Route('/api/v1/genres', name: 'api_genre')]
 class GenreController extends AbstractController
 {
@@ -55,7 +62,7 @@ class GenreController extends AbstractController
 
     #[Route('/get', methods: ['GET'])]
     #[OAT\QueryParameter(name: "name[]",
-        description: "Filters applied for the authors. Filtering only by names. If any of the names fails validation the whole request is terminated and an exception is thrown",
+        description: "Filters applied for the genres. Filtering only by names. If any of the names fails validation the whole request is terminated and an exception is thrown",
     )]
     #[OAT\QueryParameter(name: "page",
         description: "Paging for the results returned from the query",
@@ -70,23 +77,23 @@ class GenreController extends AbstractController
         description: "Bad Request",
     )]
     #[OAT\Response(response: 200,
-        description: "Array of 20 authors by default unless limit is set, paginated or would return an empty array if the page doesn't exist",
+        description: "Array of 20 genres by default unless limit is set, paginated or would return an empty array if the page doesn't exist",
     )]
     public function getAll(#[MapQueryString(validationGroups: ['get'])] EntityFilterDto $queryDto,): JsonResponse
     {
-        $authors = empty($queryDto->getName()) ?
+        $genres = empty($queryDto->getName()) ?
             $this->repository->fetchAll($queryDto->isAvailable()) :
             $this->repository->fetchEntitiesByFilter($queryDto->getName());
 
-        if($queryDto->getPage() > $authors->getNbPages())
+        if($queryDto->getPage() > $genres->getNbPages())
         {
             return $this->json($this->repository->getEmptyArray());
         }
 
-        $authors->setCurrentPage($queryDto->getPage());
-        $authors->setMaxPerPage($queryDto->getLimit());
+        $genres->setCurrentPage($queryDto->getPage());
+        $genres->setMaxPerPage($queryDto->getLimit());
 
-        return $this->json($authors);
+        return $this->json($genres);
     }
 
     #[OAT\Response(response: 401,
@@ -129,9 +136,9 @@ class GenreController extends AbstractController
         #[MapRequestPayload(validationGroups:['update'])] EntityDto $dto,
         Genre $genre): JsonResponse
     {
-        $authorName = $genre->getName();
+        $genreName = $genre->getName();
         $this->entityManager->update($this->builder->updateGenre($genre, $dto));
-        return $this->json($this->createResponse(sprintf("Updated from %s to %s", $authorName, $genre->getName())));
+        return $this->json($this->createResponse(sprintf("Updated from %s to %s", $genreName, $genre->getName())));
     }
 
     #[OAT\Response(response: 401,
@@ -148,10 +155,10 @@ class GenreController extends AbstractController
     {
         $this->entityManager->delete($genre, true);
 
-        return $this->json($this->createResponse(sprintf("%s genre was deleted successfully", $genre->getName())));
+        return $this->json($this->createResponse(sprintf("%s genre was deleted successfully", $genre->getId())));
     }
 
-    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class), examples: [new OAT\Examples(example:'name', value: "{'id' : 'genre id'}", summary: 'The id of the authors we want to delete')]))]
+    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class), examples: [new OAT\Examples(example:'name', value: "{'id' : 'genre id'}", summary: 'The id of the genres we want to delete')]))]
     #[OAT\Response(response: 401,
         description: "Unauthorized, when the x-authToken header is missing",
     )]

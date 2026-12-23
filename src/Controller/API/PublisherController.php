@@ -18,10 +18,19 @@ use App\Traits\SerializerTrait;
 use App\Traits\ValidatorTrait;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use OpenApi\Attributes as OAT;
+use Nelmio\ApiDocBundle\Attribute\Model;
 
+#[OAT\HeaderParameter(
+    required: true,
+    name: "x-authToken",
+    parameter: "x-authToken",
+    description: "The token to verify the identity of the user"
+)]
 #[Route('/api/v1/publishers', name:'api_publisher')]
 class PublisherController extends AbstractController implements CommonAPIController
 {
@@ -34,161 +43,193 @@ class PublisherController extends AbstractController implements CommonAPIControl
     ) {
     }
 
+    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class), examples: [new OAT\Examples(example:'name', value: "{'name' : 'publisher Name'}", summary: 'The name of the publisher to be inserted')]))]
+    #[OAT\Response(response: 200,
+        description: "Successfully created publisher Entity",
+        )]
+    #[OAT\Response(response: 401,
+        description: "Unauthorized/Unauthenticated",
+        )]
     #[Route('/create', methods: ['POST'])]
-    public function create(
-        Request $request,
-    ): JsonResponse {
-        $this->validateRequest($request);
-
-        $dto = $this->deserialize($request->getContent(), EntityDto::class);
-        $this->validateDto($dto, ['create']);
-
+    public function create(#[MapRequestPayload(validationGroups:['create'])] EntityDto $dto): JsonResponse
+    {
         $publisher = $this->builder->build($dto);
-
         $this->entityManager->create($publisher);
 
-        $result = $this->serialize(
-            $this->createResponse(sprintf("%s was created", $publisher())),
-            'json');
-
-        return JsonResponse::fromJsonString($result);
+        return $this->json($this->createResponse(sprintf("%s was created", $publisher->getName())));
     }
 
     #[Route('/get', methods: ['GET'])]
-    public function getAll(
-        Request $request,
-    ): JsonResponse {
-        $this->validateRequest($request);
+    #[OAT\QueryParameter(name: "name[]",
+        description: "Filters applied for the publishers. Filtering only by names. If any of the names fails validation the whole request is terminated and an exception is thrown",
+    )]
+    #[OAT\QueryParameter(name: "page",
+        description: "Paging for the results returned from the query",
+    )]
+    #[OAT\QueryParameter(name: "limit",
+        description: "Amount of results per query",
+    )]
+    #[OAT\Response(response: 401,
+        description: "Unauthorized",
+    )]
+    #[OAT\Response(response: 400,
+        description: "Bad Request",
+    )]
+    #[OAT\Response(response: 200,
+        description: "Array of 20 publishers by default unless limit is set, paginated or would return an empty array if the page doesn't exist",
+    )]
+    public function getAll(#[MapQueryString(validationGroups: ['get'])] EntityFilterDto $queryDto,): JsonResponse
+    {
+        $publishers = empty($queryDto->getName()) ?
+            $this->repository->fetchAll($queryDto->isAvailable()) :
+            $this->repository->fetchEntitiesByFilter($queryDto->getName());
 
-        if(isset($request->query->all()['filters']))
+        if($queryDto->getPage() > $publishers->getNbPages())
         {
-            $filters = $request->query->all()['filters'];
-            $dtos = [];
-            foreach($filters as $index => $name)
-            {
-                $dto = new EntityFilterDto()->setName($name);
-                $this->validateDto($dto, ['get']);
-                $dtos[] = $dto;
-            }
-
-            $publishers = $this->repository->fetchEntitiesByFilter($dtos);
-        }
-        else
-        {
-            $publishers = $this->repository->fetchAll($request->query->get('available')? true : false);
+            return $this->json($this->repository->getEmptyArray());
         }
 
-        $currentPage = (int)$request->query->get('page', 1) > $publishers->getNbPages() ?
-            $publishers->getNbPages()
-            :(int)$request->query->get('page', 1);
-
-        $publishers->setCurrentPage($currentPage);
-        $publishers->setMaxPerPage(20);
+        $publishers->setCurrentPage($queryDto->getPage());
+        $publishers->setMaxPerPage($queryDto->getLimit());
 
         return $this->json($publishers);
     }
 
+    #[OAT\Response(response: 401,
+        description: "Unauthorized, when the x-authToken header is missing",
+    )]
+    #[OAT\Response(response: 400,
+        description: "Bad Request, something went wrong",
+    )]
+    #[OAT\Response(response: 404,
+        description: "publisher not found",
+    )]
+    #[OAT\Response(response: 415, description: "Unsupported/invalid format of the data")]
+    #[OAT\Response(response: 422,
+        description: "Validation failed"
+    )]
+    #[OAT\Response(response: 200,
+        description: "Returns the publisher that matches the id",
+    )]
     #[Route('/get/{id}', methods: ['GET'])]
-    public function getById(
-        Publisher $publisher,
-    ): JsonResponse {
-            $jsonContent = $this->serialize($publisher, "json");
-
-        return JsonResponse::fromJsonString($jsonContent);
+    public function getById(Publisher $publisher): JsonResponse {
+        return $this->json($publisher);
     }
 
+    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class), examples: [new OAT\Examples(example:'name', value: "{'name' : 'publisher Name'}", summary: 'The new publisher name')]))]
+    #[OAT\Response(response: 401,
+        description: "Unauthorized, when the x-authToken header is missing",
+    )]
+    #[OAT\Response(response: 404,
+        description: "publisher not found",
+    )]
+    #[OAT\Response(response: 415, description: "Unsupported/invalid format of the data")]
+    #[OAT\Response(response: 422,
+        description: "Validation failed"
+    )]
+    #[OAT\Response(response: 200,
+        description: "Returns the publisher that matches the id",
+    )]
     #[Route('/update/{id}', methods: ['PUT', 'PATCH'])]
     public function update(
-        Publisher $publisher,
-        Request $request,
-    ): JsonResponse {
-        $this->validateRequest($request);
+        #[MapRequestPayload(validationGroups:['update'])] EntityDto $dto,
+        Publisher $publisher): JsonResponse
+    {
         $publisherName = $publisher->getName();
-
-        $dto = $this->deserialize($request->getContent(), EntityDto::class);
-
-        $this->validateDto($dto, ['update']);
-
         $this->entityManager->update($this->builder->updatePublisher($publisher, $dto));
-
-        $result = $this->serialize(
-            $this->createResponse(sprintf("Updated from %s to %s", $publisherName, $publisher->getName())),
-            'json');
-
-        return JsonResponse::fromJsonString($result);
+        return $this->json($this->createResponse(sprintf("Updated from %s to %s", $publisherName, $publisher->getName())));
     }
 
+    #[OAT\Response(response: 401,
+        description: "Unauthorized, when the x-authToken header is missing",
+    )]
+    #[OAT\Response(response: 404,
+        description: "publisher not found",
+    )]
+    #[OAT\Response(response: 200,
+        description: "A message with the name of the publisher that was successfully deleted",
+    )]
     #[Route('/delete/{id}', methods: ['DELETE'])]
-    public function delete(
-        Publisher $publisher,
-    ): JsonResponse {
+    public function delete(Publisher $publisher): JsonResponse
+    {
         $this->entityManager->delete($publisher, true);
 
-        $result = $this->serialize(
-            $this->createResponse(sprintf("%s publisher was deleted successfully", $publisher->getName())),
-            'json');
-
-        return JsonResponse::fromJsonString($result);
+        return $this->json($this->createResponse(sprintf("%s publisher was deleted successfully", $publisher->getId())));
     }
 
+    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class), examples: [new OAT\Examples(example:'name', value: "{'id' : 'publisher id'}", summary: 'The id of the publishers we want to delete')]))]
+    #[OAT\Response(response: 401,
+        description: "Unauthorized, when the x-authToken header is missing",
+    )]
+    #[OAT\Response(response: 415, description: "Unsupported/invalid format of the data")]
+    #[OAT\Response(response: 422,
+        description: "Validation failed"
+    )]
+    #[OAT\Response(response: 200,
+        description: "Returns the amount of publisher entities were sent for deletion",
+    )]
     #[Route('/delete', methods: ['DELETE'])]
     public function deleteBulk(
-        Request $request,
-        MessageBusInterface $bus,
-    ): JsonResponse {
-        $this->validateRequest($request);
-
-        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
-
-        foreach ($content as $index => $dto)
+        #[MapRequestPayload(validationGroups:['delete'], type: EntityDto::class)] array $dtos,
+        MessageBusInterface $bus): JsonResponse
+    {
+        foreach ($dtos as $index => $dto)
         {
             $bus->dispatch(new DeletePublisherMessage($dto));
         }
 
-        $result = $this->serialize(
-            sprintf("%s entities sent to be deleted", count($content)),
-            'json');
-
-        return JsonResponse::fromJsonString($result);
+        return $this->json(sprintf("%s entities sent to be deleted", count($dtos)));
     }
 
-
+    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class),
+        examples: [new OAT\Examples(example:'name', value: "{
+            'id' : 'publisher Id',
+            'name' : 'publisher Name'
+            }", summary: 'The id and the name of the publisher that we want to update')]))]
+    #[OAT\Response(response: 401,
+        description: "Unauthorized, when the x-authToken header is missing",
+    )]
+    #[OAT\Response(response: 415, description: "Unsupported/invalid format of the data")]
+    #[OAT\Response(response: 422,
+        description: "Validation failed"
+    )]
+    #[OAT\Response(response: 200,
+        description: "Amount of entities that were sent for update",
+    )]
     #[Route('/update', methods: ['PUT', 'PATCH'])]
     public function updateBulk(
-        Request $request,
-        MessageBusInterface $bus,
-    ): JsonResponse {
-        $this->validateRequest($request);
-
-        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
-        foreach ($content as $index => $dto) {
+        #[MapRequestPayload(type: EntityDto::class, validationGroups: ['update'])] array $dtos,
+        MessageBusInterface $bus): JsonResponse
+    {
+        foreach ($dtos as $index => $dto) {
             $bus->dispatch(new UpdatePublisherMessage($dto));
         }
 
-        $result = $this->serialize(
-            $this->createResponse(sprintf("%s entities were sent for update", count($content))),
-            'json');
-
-        return JsonResponse::fromJsonString($result);
+        return $this->json($this->createResponse(sprintf("%s entities were sent for update", count($dtos))));
     }
 
+    #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class), examples: [new OAT\Examples(example:'name', value: "{'name' : 'publisher Name'}", summary: 'The name of the publisher to be inserted')]))]
+    #[OAT\Response(response: 401,
+        description: "Unauthorized, when the x-authToken header is missing",
+    )]
+    #[OAT\Response(response: 415, description: "Unsupported/invalid format of the data")]
+    #[OAT\Response(response: 422,
+        description: "Validation failed"
+    )]
+    #[OAT\Response(response: 200,
+        description: "Returns the amount of publisher entities were sent for creation",
+    )]
     #[Route('/create_bulk', methods: ['POST'])]
     public function createBulk(
-        Request $request,
-        MessageBusInterface $bus,
-    ): JsonResponse {
-        $this->validateRequest($request);
-
-        $content = $this->deserialize($request->getContent(), EntityDto::class . '[]');
-        foreach($content as $index => $dto)
+        #[MapRequestPayload(type: EntityDto::class, validationGroups: ['create'])] array $dtos,
+        MessageBusInterface $bus): JsonResponse
+    {
+        foreach($dtos as $index => $dto)
         {
             $bus->dispatch(new CreatePublisherMessage($dto));
         }
-        $result = $this->serialize(
-            $this->createResponse(sprintf("%s entities were sent to be created", count($content))),
-            'json');
 
-        return JsonResponse::fromJsonString($result);
+        return $this->json($this->createResponse(sprintf("%s entities were sent to be created", count($dtos))));
     }
 
     public function createResponse(string $responseString): array

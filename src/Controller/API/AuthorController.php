@@ -154,7 +154,7 @@ class AuthorController extends AbstractController
     {
         $this->entityManager->delete($author, true);
 
-        return $this->json($this->createResponse(sprintf("%s author was deleted successfully", $author->getName())));
+        return $this->json($this->createResponse(sprintf("%s author was deleted successfully", $author->getId())));
     }
 
     #[OAT\RequestBody(required: true, content: new OAT\JsonContent(ref: new Model(type: EntityDto::class), examples: [new OAT\Examples(example:'name', value: "{'id' : 'Author id'}", summary: 'The id of the authors we want to delete')]))]
