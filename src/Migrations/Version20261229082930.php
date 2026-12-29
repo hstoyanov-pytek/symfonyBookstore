@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20261223080927 extends AbstractMigration
+final class Version20261229082930 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -21,7 +21,7 @@ final class Version20261223080927 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE TABLE author (id VARCHAR(255) NOT NULL, name VARCHAR(255) NOT NULL, deleted BOOLEAN NOT NULL, PRIMARY KEY (id))');
-        $this->addSql('CREATE TABLE book (id VARCHAR(255) NOT NULL, title VARCHAR(255) NOT NULL, date_published TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, available BOOLEAN NOT NULL, cover_path VARCHAR(255) DEFAULT NULL, author_id VARCHAR DEFAULT NULL, publisher_id VARCHAR DEFAULT NULL, genre_id VARCHAR DEFAULT NULL, PRIMARY KEY (id))');
+        $this->addSql('CREATE TABLE book (id VARCHAR(255) NOT NULL, title VARCHAR(255) NOT NULL, date_published TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, available BOOLEAN NOT NULL, cover_path VARCHAR(255) DEFAULT NULL, deleted BOOLEAN NOT NULL, author_id VARCHAR DEFAULT NULL, publisher_id VARCHAR DEFAULT NULL, genre_id VARCHAR DEFAULT NULL, PRIMARY KEY (id))');
         $this->addSql('CREATE INDEX IDX_CBE5A331F675F31B ON book (author_id)');
         $this->addSql('CREATE INDEX IDX_CBE5A33140C86FCE ON book (publisher_id)');
         $this->addSql('CREATE INDEX IDX_CBE5A3314296D31F ON book (genre_id)');

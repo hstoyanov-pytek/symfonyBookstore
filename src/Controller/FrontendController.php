@@ -42,6 +42,7 @@ final class FrontendController extends AbstractController
             $filters = $request->query->all()['filters'];
             $filtersDTO = new FiltersDTO()->fromArray($filters);
 
+            dd($filtersDTO);
             $books = $this->isGranted('ROLE_EDITOR') ?
                 $this->bookRepository->fetchByFilters(dto: $filtersDTO, fetchAvailable: true) :
                 $this->bookRepository->fetchByFilters(dto: $filtersDTO);
@@ -181,19 +182,27 @@ final class FrontendController extends AbstractController
         if(!empty($queryArray))
         {
             $dto = $dto->fromArray($queryArray['filters']);
+
+            $filteredAuthors = $this->authorRepository->fetchAllFiltered($dto);
+            $filteredGenres = $this->genresRepository->fetchAllFiltered($dto);
+            $filteredLanguages = $this->languagesRepository->fetchAllFiltered($dto);
+            $filteredPublishers = $this->publisherRepository->fetchAllFiltered($dto);
+
+            return $this->createForm(FiltersType::class, null, [
+                'data' => [
+                    'filteredAuthors' => $filteredAuthors,
+                    'filteredPublishers' => $filteredPublishers,
+                    'filteredLanguages' => $filteredLanguages,
+                    'filteredGenres' => $filteredGenres,
+                ]
+            ]);
         }
-
-        $filteredAuthors = $this->authorRepository->fetchAllFiltered($dto);
-        $filteredGenres = $this->genresRepository->fetchAllFiltered($dto);
-        $filteredLanguages = $this->languagesRepository->fetchAllFiltered($dto);
-        $filteredPublishers = $this->publisherRepository->fetchAllFiltered($dto);
-
         return $this->createForm(FiltersType::class, null, [
             'data' => [
-                'filteredAuthors' => $filteredAuthors,
-                'filteredPublishers' => $filteredPublishers,
-                'filteredLanguages' => $filteredLanguages,
-                'filteredGenres' => $filteredGenres,
+                'filteredAuthors' => [],
+                'filteredPublishers' => [],
+                'filteredLanguages' => [],
+                'filteredGenres' => []
             ]
         ]);
     }

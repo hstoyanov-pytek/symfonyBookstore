@@ -21,7 +21,7 @@ final class ApiLoginController extends AbstractController
     {
         $response = $client->request(
             'POST',
-            'http://127.0.0.1:8002/auth/token',
+            'http://127.0.0.1:8003/auth/token',
             ['headers'=> [
                 'authToken' => $request->headers->get('authToken'),
             ]]

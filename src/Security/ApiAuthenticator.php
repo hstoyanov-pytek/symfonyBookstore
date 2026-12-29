@@ -53,7 +53,7 @@ class ApiAuthenticator extends AbstractAuthenticator
         }
         $response = $this->client->request(
             'POST',
-            'http://127.0.0.1:8002/auth/token',
+            'http://127.0.0.1:8003/auth/token',
             ['headers'=> [
                 'x-authToken' => $apiToken,
             ]]
