@@ -59,7 +59,16 @@ class BookController extends AbstractController
 
         $this->entityManager->create($book);
 
-        return $this->json($this->createResponse(sprintf("%f book was created", $book->getTitle())));
+        return $this->json($this->createResponse(sprintf("Book was created")));
+    }
+
+    #[Route('/update/{id}', methods:['PUT', 'PATCH'])]
+    public function update(
+    #[MapRequestPayload(type: BookDto::class, validationGroups:['update'])] array $dto,
+    Book $book) :JsonResponse
+    {
+        $this->entityManager->update($this->builder->updateBook($book, $dto));
+        return $this->json($this->createResponse(sprintf("Updated Book %s", $book->getId())));
     }
 
 

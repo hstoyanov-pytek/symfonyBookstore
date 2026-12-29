@@ -76,8 +76,10 @@ class BookBuilder
         return $book;
     }
 
-    public function updateBook(Book $entity, BookDto $dto) : Book
+    public function updateBook(Book $entity, array $dtoArray) : Book
     {
+        $dto = $this->denormalizer->denormalize($dtoArray, BookDto::class);
+
         if($dto->getDeleted())
         {
             $entity->setDeleted($dto->getDeleted());
@@ -102,26 +104,30 @@ class BookBuilder
         {
             $entity->setAvailable($dto->isAvailable());
         }
-//
-//         if($dto->getAuthor())
-//         {
-//             $entity->setAuthor(new AuthorBuilder()->build($dto->getAuthor()));
-//         }
-//
-//         if($dto->getPublisher())
-//         {
-//             $entity->setPublisher(new PublisherBuilder()->build($dto->getPublisher()));
-//         }
-//
-//         if($dto->getGenre())
-//         {
-//             $entity->setGenre(new GenreBuilder()->build($dto->getGenre()));
-//         }
-//
-//         if($dto->getLanguage())
-//         {
-//             $entity->addLanguage(new LanguageBuilder()->build($dto->getLanguage()));
-//         }
+
+        if(null !== $dto->getAuthor())
+        {
+            $author = $this->authorRepository->findOneById($dto->getAuthor());
+            $entity->setAuthor($author);
+        }
+        if(null !== $dto->getGenre())
+        {
+            $genre = $this->genreRepository->findOneById($dto->getGenre());
+            $entity->setGenre($genre);
+        }
+        if(null !== $dto->getLanguage())
+        {
+            foreach($dto->getLanguage() as $lang)
+            {
+                $language = $this->languageRepository->findOneById($lang);
+                $entity->addLanguage($language);
+            }
+        }
+        if(null !== $dto->getPublisher())
+        {
+            $publisher = $this->publisherRepository->findOneById($dto->getPublisher());
+            $entity->setPublisher($publisher);
+        }
 
         return $entity;
     }
