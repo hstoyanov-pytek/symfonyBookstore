@@ -7,6 +7,9 @@ use App\Dto\API\BookDto;
 use App\Dto\API\Filters\BookFilterDto;
 use App\Entity\Book;
 use App\EntityManager\BookEntityManager;
+use App\Message\API\CreateBookMessage;
+use App\Message\API\DeleteBookMessage;
+use App\Message\API\UpdateBookMessage;
 use App\Repository\BookRepository;
 use App\Traits\SerializerTrait;
 use App\Traits\ValidatorTrait;
@@ -91,6 +94,43 @@ class BookController extends AbstractController
        $books->setMaxPerPage($dto->getLimit());
 
        return $this->json($books);
+    }
+
+    #[Route('/create_bulk', methods: ['POST'])]
+    public function createBulk(
+        #[MapRequestPayload(type: BookDto::class, validationGroups: ['create'])] array $dtos,
+        MessageBusInterface $bus): JsonResponse
+    {
+        foreach($dtos as $index => $dto)
+        {
+            $bus->dispatch(new CreateBookMessage($dto));
+        }
+
+        return $this->json($this->createResponse(sprintf("%s books were sent to be created", count($dtos))));
+    }
+
+    #[Route('/update', methods: ['PUT', 'PATCH'])]
+    public function updateBulk(
+        #[MapRequestPayload(type: BookDto::class, validationGroups: ['update'])] array $dtos,
+        MessageBusInterface $bus): JsonResponse
+    {
+        foreach ($dtos as $index => $dto) {
+            $bus->dispatch(new UpdateBookMessage($dto));
+        }
+
+        return $this->json($this->createResponse(sprintf("%s books were sent for update", count($dtos))));
+    }
+
+    public function deleteBulk(
+        #[MapRequestPayload(type: BookDto::class, validationGroups:['delete'])] array $dtos,
+        MessageBusInterface $bus): JsonResponse
+    {
+        foreach ($dtos as $index => $dto)
+        {
+            $bus->dispatch(new DeleteBookMessage($dto));
+        }
+
+        return $this->json(sprintf("%s books sent to be deleted", count($dtos)));
     }
 
 
