@@ -85,16 +85,6 @@ class BookBuilder
             $entity->setDeleted($dto->getDeleted());
         }
 
-        if($dto->getTitle())
-        {
-            $entity->setTitle($dto->getTitle());
-        }
-
-        if($dto->getDatePublished())
-        {
-            $entity->setDatePublished($dto->getDatePublished());
-        }
-
         if($dto->getCoverPath())
         {
             $entity->setCoverPath($dto->getCoverPath());
@@ -105,29 +95,23 @@ class BookBuilder
             $entity->setAvailable($dto->isAvailable());
         }
 
-        if(null !== $dto->getAuthor())
+        $entity->setTitle($dto->getTitle());
+        $entity->setDatePublished($dto->getDatePublished());
+
+        $author = $this->authorRepository->findOneById($dto->getAuthor());
+        $entity->setAuthor($author);
+
+        $genre = $this->genreRepository->findOneById($dto->getGenre());
+        $entity->setGenre($genre);
+
+        foreach($dto->getLanguage() as $lang)
         {
-            $author = $this->authorRepository->findOneById($dto->getAuthor());
-            $entity->setAuthor($author);
+            $language = $this->languageRepository->findOneById($lang);
+            $entity->addLanguage($language);
         }
-        if(null !== $dto->getGenre())
-        {
-            $genre = $this->genreRepository->findOneById($dto->getGenre());
-            $entity->setGenre($genre);
-        }
-        if(null !== $dto->getLanguage())
-        {
-            foreach($dto->getLanguage() as $lang)
-            {
-                $language = $this->languageRepository->findOneById($lang);
-                $entity->addLanguage($language);
-            }
-        }
-        if(null !== $dto->getPublisher())
-        {
-            $publisher = $this->publisherRepository->findOneById($dto->getPublisher());
-            $entity->setPublisher($publisher);
-        }
+
+        $publisher = $this->publisherRepository->findOneById($dto->getPublisher());
+        $entity->setPublisher($publisher);
 
         return $entity;
     }
