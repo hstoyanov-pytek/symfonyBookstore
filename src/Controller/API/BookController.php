@@ -4,6 +4,7 @@ namespace App\Controller\API;
 
 use App\Builder\BookBuilder;
 use App\Dto\API\BookDto;
+use App\Dto\API\Filters\BookFilterDto;
 use App\Entity\Book;
 use App\EntityManager\BookEntityManager;
 use App\Repository\BookRepository;
@@ -71,11 +72,23 @@ class BookController extends AbstractController
         return $this->json($this->createResponse(sprintf("Updated Book %s", $book->getId())));
     }
 
-    // #[Route('/get', methods:['GET'])]
-    // public function getAll(#[MapQueryString(validationGroups: ['get'])] BookDto $dto) : JsonResponse
-    // {
-    //    // $books =
-    // }
+    #[Route('/get', methods:['GET'])]
+    public function getAll(#[MapQueryString(validationGroups: ['get'])] BookFilterDto $dto) : JsonResponse
+    {
+       $books = $dto->areFiltersEmpty() ?
+                $this->repository->fetchAll() :
+                $this->repository->fetchByFilters($dto);
+
+       if($dto->getPage() > $books->getNbPages())
+       {
+           return $this->json($this->repository->getEmptyArray());
+       }
+
+       $books->setCurrentPage($dto->getPage());
+       $books->setMaxPerPage($dto->getLimit());
+
+       return $this->json($books);
+    }
 
 
     public function createResponse(string $responseString): array

@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\API\Filters\BookFilterDto;
 use App\Dto\FiltersDTO;
 use App\Entity\Book;
 use App\Interface\CommonRepository;
@@ -32,7 +33,9 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
             $query->where('b.available = true');
         }
 
-        $query->orderBy('b.id', 'ASC')->getQuery();
+        $query->andWhere('b.deleted != true')
+              ->orderBy('b.id', 'ASC')
+              ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }
@@ -163,35 +166,35 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    public function fetchByFilters(FiltersDTO $dto, bool $fetchAvailable = false): Pagerfanta
+    public function fetchByFilters(BookFilterDto $dto, bool $fetchAvailable = false): Pagerfanta
     {
         $query = $this->createQueryBuilder('b');
 
         if (!empty($dto->getAuthors())) {
             $query
                 ->innerJoin('b.author', 'a')
-                ->andWhere('a.name IN(:authorFilter)')
+                ->orWhere('a.name IN(:authorFilter)')
                 ->setParameter('authorFilter', $dto->getAuthors());
         }
 
         if (!empty($dto->getGenres())) {
             $query
                 ->innerJoin('b.genre', 'g')
-                ->andWhere('g.name IN(:genreFilter)')
+                ->orWhere('g.name IN(:genreFilter)')
                 ->setParameter('genreFilter', $dto->getGenres());
         }
 
         if (!empty($dto->getLanguages())) {
             $query
                 ->innerJoin('b.language', 'l')
-                ->andWhere('l.name IN(:languageFilter)')
+                ->orWhere('l.name IN(:languageFilter)')
                 ->setParameter('languageFilter', $dto->getLanguages());
         }
 
         if (!empty($dto->getPublishers())) {
             $query
                 ->innerJoin('b.publisher', 'p')
-                ->andWhere('p.name IN(:publisherFilter)')
+                ->orWhere('p.name IN(:publisherFilter)')
                 ->setParameter('publisherFilter', $dto->getPublishers());
         }
 
@@ -201,6 +204,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         }
 
         $query
+            ->andWhere('b.deleted != true')
             ->orderBy('b.id', 'ASC')
             ->getQuery();
 
