@@ -2,10 +2,11 @@
 
 namespace App\MessageHandler\API\Book;
 
-use App\Builder\GenreBuilder;
-use App\EntityManager\GenreEntityManager;
-use App\Message\API\UpdateGenreMessage;
-use App\Repository\GenreRepository;
+use App\Builder\BookBuilder;
+use App\Entity\Book;
+use App\EntityManager\BookEntityManager;
+use App\Message\API\UpdateBookMessage;
+use App\Repository\BookRepository;
 use App\Traits\ValidatorTrait;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -14,23 +15,23 @@ use Symfony\Contracts\Service\Attribute\Required;
 class UpdateBookHandler
 {
     use ValidatorTrait;
-    private GenreEntityManager $entityManager;
-    private readonly GenreRepository $repo;
-    private GenreBuilder $builder;
+    private BookEntityManager $entityManager;
+    private readonly BookRepository $repo;
+    private BookBuilder $builder;
 
     public function __invoke(
-        UpdateGenreMessage $message,
+        UpdateBookMessage $message,
     ): void {
         $this->validateDto($message->getDto(), ['update']);
 
         $entity = $this->repo->findOneById($message->getDto()->getId());
-        $entity = $this->builder->updateGenre($entity, $message->getDto());
+        $entity = $this->builder->updateBook($entity, $message->getDto());
 
         $this->entityManager->update($entity);
     }
 
     #[Required]
-    public function setEntityManager(GenreEntityManager $entityManager): self
+    public function setEntityManager(BookEntityManager $entityManager): self
     {
         $this->entityManager = $entityManager;
 
@@ -38,7 +39,7 @@ class UpdateBookHandler
     }
 
     #[Required]
-    public function setRepo(GenreRepository $repo): self
+    public function setRepo(BookRepository $repo): self
     {
         $this->repo = $repo;
 
@@ -46,7 +47,7 @@ class UpdateBookHandler
     }
 
     #[Required]
-    public function setBuilder(GenreBuilder $builder): self
+    public function setBuilder(BookBuilder $builder): self
     {
         $this->builder = $builder;
 

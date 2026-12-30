@@ -2,9 +2,9 @@
 
 namespace App\MessageHandler\API\Book;
 
-use App\Builder\GenreBuilder;
-use App\EntityManager\GenreEntityManager;
-use App\Message\API\CreateGenreMessage;
+use App\Builder\BookBuilder;
+use App\EntityManager\BookEntityManager;
+use App\Message\API\CreateBookMessage;
 use App\Traits\ValidatorTrait;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -13,11 +13,11 @@ use Symfony\Contracts\Service\Attribute\Required;
 class CreateBookHandler
 {
     use ValidatorTrait;
-    private GenreEntityManager $entityManager;
-    private GenreBuilder $builder;
+    private BookEntityManager $entityManager;
+    private BookBuilder $builder;
 
     public function __invoke(
-        CreateGenreMessage $message,
+        CreateBookMessage $message,
     ): void {
         $this->validateDto($message->getDto(), ['create']);
         $entity = $this->builder->build($message->getDto());
@@ -26,7 +26,7 @@ class CreateBookHandler
     }
 
     #[Required]
-    public function setEntityManager(GenreEntityManager $entityManager): self
+    public function setEntityManager(BookEntityManager $entityManager): self
     {
         $this->entityManager = $entityManager;
 
@@ -34,7 +34,7 @@ class CreateBookHandler
     }
 
     #[Required]
-    public function setBuilder(GenreBuilder $builder): self
+    public function setBuilder(BookBuilder $builder): self
     {
         $this->builder = $builder;
 
