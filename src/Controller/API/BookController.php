@@ -53,7 +53,7 @@ class BookController extends AbstractController
     }
 
     #[Route('/create', methods:['POST'])]
-    public function create(#[MapRequestPayload(type: BookDto::class, validationGroups: ['create'])] array $dto): JsonResponse
+    public function create(#[MapRequestPayload(validationGroups: ['create'])] BookDto $dto): JsonResponse
     {
         $book = $this->builder->build($dto);
 
@@ -64,12 +64,18 @@ class BookController extends AbstractController
 
     #[Route('/update/{id}', methods:['PUT', 'PATCH'])]
     public function update(
-    #[MapRequestPayload(type: BookDto::class, validationGroups:['update'])] array $dto,
+    #[MapRequestPayload(validationGroups:['update'])] BookDto $dto,
     Book $book) :JsonResponse
     {
         $this->entityManager->update($this->builder->updateBook($book, $dto));
         return $this->json($this->createResponse(sprintf("Updated Book %s", $book->getId())));
     }
+
+    // #[Route('/get', methods:['GET'])]
+    // public function getAll(#[MapQueryString(validationGroups: ['get'])] BookDto $dto) : JsonResponse
+    // {
+    //    // $books =
+    // }
 
 
     public function createResponse(string $responseString): array
