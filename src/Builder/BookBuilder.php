@@ -8,13 +8,10 @@ use App\Repository\AuthorRepository;
 use App\Repository\GenreRepository;
 use App\Repository\LanguageRepository;
 use App\Repository\PublisherRepository;
-use App\Serializer\BookDenormalizer;
-use App\Traits\SerializerTrait;
 
 class BookBuilder
 {
     public function __construct(
-        private readonly BookDenormalizer $denormalizer,
         private AuthorRepository $authorRepository,
         private LanguageRepository $languageRepository,
         private GenreRepository $genreRepository,
@@ -23,78 +20,45 @@ class BookBuilder
     {
 
     }
-    public function build(array $dtoArray): Book
-    {
-        $dto = $this->denormalizer->denormalize($dtoArray, BookDto::class);
 
+    public function build(BookDto $dto): Book
+    {
         $book = new Book();
 
-        if(null !== $dto->getAuthor())
-        {
-            $author = $this->authorRepository->findOneById($dto->getAuthor());
-            $book->setAuthor($author);
-        }
-        if(null !== $dto->getGenre())
-        {
-            $genre = $this->genreRepository->findOneById($dto->getGenre());
-            $book->setGenre($genre);
-        }
-        if(null !== $dto->getLanguage())
-        {
-            foreach($dto->getLanguage() as $lang)
-            {
-                $language = $this->languageRepository->findOneById($lang);
-                $book->addLanguage($language);
-            }
-        }
-        if(null !== $dto->getPublisher())
-        {
-            $publisher = $this->publisherRepository->findOneById($dto->getPublisher());
-            $book->setPublisher($publisher);
-        }
-        if(null !== $dto->getDeleted())
-        {
-            $book->setDeleted($dto->getDeleted());
-        }
-        if(null !== $dto->getTitle())
-        {
-            $book->setTitle($dto->getTitle());
-        }
-        if(null !== $dto->getDatePublished())
-        {
-            $book->setDatePublished($dto->getDatePublished());
-        }
-        if(null !== $dto->isAvailable())
-        {
-            $book->setAvailable($dto->isAvailable());
-        }
-        if(null !== $dto->getCoverPath())
+        if($dto->getCoverPath())
         {
             $book->setCoverPath($dto->getCoverPath());
         }
 
-        return $book;
-    }
+        $book->setStatus($dto->getStatus());
+        $book->setTitle($dto->getTitle());
+        $book->setDatePublished($dto->getDatePublished());
 
-    public function updateBook(Book $entity, array $dtoArray) : Book
-    {
-        $dto = $this->denormalizer->denormalize($dtoArray, BookDto::class);
+        $author = $this->authorRepository->findOneById($dto->getAuthor());
+        $book->setAuthor($author);
 
-        if($dto->getDeleted())
+        $genre = $this->genreRepository->findOneById($dto->getGenre());
+        $book->setGenre($genre);
+
+        foreach($dto->getLanguage() as $lang)
         {
-            $entity->setDeleted($dto->getDeleted());
+            $language = $this->languageRepository->findOneById($lang);
+            $book->addLanguage($language);
         }
 
+        $publisher = $this->publisherRepository->findOneById($dto->getPublisher());
+        $book->setPublisher($publisher);
+
+        return $book;
+    }
+    public function updateBook(Book $entity, BookDto $dto) : Book
+    {
         if($dto->getCoverPath())
         {
             $entity->setCoverPath($dto->getCoverPath());
         }
 
-        if($dto->isAvailable())
-        {
-            $entity->setAvailable($dto->isAvailable());
-        }
-
+        $entity->setStatus($dto->getStatus());
         $entity->setTitle($dto->getTitle());
         $entity->setDatePublished($dto->getDatePublished());
 

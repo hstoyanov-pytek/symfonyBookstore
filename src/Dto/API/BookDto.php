@@ -2,6 +2,7 @@
 
 namespace App\Dto\API;
 
+use App\Enum\BookStatus;
 use DateTimeImmutable;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -16,14 +17,14 @@ class BookDto
     #[Assert\NoSuspiciousCharacters(groups: ['create', 'update'])]
     private string $title;
 
-    #[Assert\IsFalse(groups: ['delete'])]
-    #[Assert\IsNull(groups: ['create', 'update'], message: 'Use delete instead!')]
-    private bool $deleted;
+    #[Assert\Length(min: 1, max: 255, groups: ['create', 'update'])]
+    #[Assert\NoSuspiciousCharacters(groups: ['create', 'update'])]
+    #[Assert\NotBlank]
+    #[Assert\Choice(callback: [BookStatus::class, 'getValues'])]
+    private string $status = "";
 
     #[Assert\DateTime]
     private DateTimeImmutable $datePublished;
-
-    private bool $available = false;
 
     #[Assert\NoSuspiciousCharacters(groups: ['create', 'update'])]
     private string $coverPath = "";
@@ -46,17 +47,7 @@ class BookDto
     #[Assert\NotBlank(groups:['create', 'update'])]
     private string $publisher;
 
-    public function getDeleted(): bool
-    {
-        return $this->deleted ?? false;
-    }
 
-    public function setDeleted(bool $value): self
-    {
-        $this->deleted = $value;
-
-        return $this;
-    }
     public function getId(): string
     {
         return $this->id;
@@ -89,18 +80,6 @@ class BookDto
     public function setDatePublished(DateTimeImmutable $datePublished): self
     {
         $this->datePublished = $datePublished;
-
-        return $this;
-    }
-
-    public function isAvailable(): bool
-    {
-        return $this->available;
-    }
-
-    public function setAvailable(bool $available): self
-    {
-        $this->available = $available;
 
         return $this;
     }
@@ -160,6 +139,18 @@ class BookDto
     public function setPublisher(string $publisher): self
     {
         $this->publisher = $publisher;
+
+        return $this;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(BookStatus $status): self
+    {
+        $this->status = $status->value;
 
         return $this;
     }

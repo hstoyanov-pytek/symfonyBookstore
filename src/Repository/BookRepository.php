@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Dto\API\Filters\BookFilterDto;
 use App\Dto\FiltersDTO;
 use App\Entity\Book;
 use App\Interface\CommonRepository;
@@ -11,7 +12,7 @@ use Gedmo\Exception\FeatureNotImplementedException;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 use Pagerfanta\Adapter\ArrayAdapter;
-
+use App\Enum\BookStatus;
 
 /**
  * @extends ServiceEntityRepository<Book>
@@ -29,10 +30,14 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
 
         if($fetchAvailable)
         {
-            $query->where('b.available = true');
+            $query->andWhere('b.status = :status_available')
+            ->setParameter('status_available', BookStatus::Available->value);
         }
 
-        $query->orderBy('b.id', 'ASC')->getQuery();
+        $query->andWhere('b.status != :status_deleted')
+              ->setParameter('status_deleted', BookStatus::Deleted->value)
+              ->orderBy('b.id', 'ASC')
+              ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }
@@ -116,7 +121,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.author', 'a')
             ->where('a.name = :name')
-            ->andWhere('b.available = true')
+            ->andWhere('b.status = ' . BookStatus::Available->value)
             ->andWhere('a.deleted = false')
             ->setParameter('name', $author)
             ->getQuery();
@@ -129,7 +134,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.publisher', 'p')
             ->where('p.name = :name')
-            ->andWhere('b.available = true')
+            ->andWhere('b.status = ' . BookStatus::Available->value)
             ->andWhere('p.deleted = false')
             ->setParameter('name', $publisher)
             ->getQuery();
@@ -142,7 +147,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.language', 'languages')
             ->where('languages.name = :name')
-            ->andWhere('b.available = true')
+            ->andWhere('b.status = ' . BookStatus::Available->value)
             ->andWhere('languages.deleted = false')
             ->setParameter('name', $language)
             ->getQuery();
@@ -155,7 +160,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.genre', 'genre')
             ->where('genre.name = :name')
-            ->andWhere('b.available = true')
+            ->andWhere('b.status = ' . BookStatus::Available->value)
             ->andWhere('genre.deleted = false')
             ->setParameter('name', $genre)
             ->getQuery();
@@ -163,46 +168,48 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         return new Pagerfanta(new QueryAdapter($query));
     }
 
-    public function fetchByFilters(FiltersDTO $dto, bool $fetchAvailable = false): Pagerfanta
+    public function fetchByFilters(BookFilterDto $dto, bool $fetchAvailable = false): Pagerfanta
     {
         $query = $this->createQueryBuilder('b');
 
         if (!empty($dto->getAuthors())) {
             $query
                 ->innerJoin('b.author', 'a')
-                ->andWhere('a.name IN(:authorFilter)')
+                ->orWhere('a.name IN(:authorFilter)')
                 ->setParameter('authorFilter', $dto->getAuthors());
         }
 
         if (!empty($dto->getGenres())) {
             $query
                 ->innerJoin('b.genre', 'g')
-                ->andWhere('g.name IN(:genreFilter)')
+                ->orWhere('g.name IN(:genreFilter)')
                 ->setParameter('genreFilter', $dto->getGenres());
         }
 
         if (!empty($dto->getLanguages())) {
             $query
                 ->innerJoin('b.language', 'l')
-                ->andWhere('l.name IN(:languageFilter)')
+                ->orWhere('l.name IN(:languageFilter)')
                 ->setParameter('languageFilter', $dto->getLanguages());
         }
 
         if (!empty($dto->getPublishers())) {
             $query
                 ->innerJoin('b.publisher', 'p')
-                ->andWhere('p.name IN(:publisherFilter)')
+                ->orWhere('p.name IN(:publisherFilter)')
                 ->setParameter('publisherFilter', $dto->getPublishers());
         }
 
         if($fetchAvailable)
         {
-            $query->andWhere('b.available = true');
+            $query->andWhere('b.status = :status_available')
+            ->setParameter('status_available', BookStatus::Available->value);
         }
 
-        $query
-            ->orderBy('b.id', 'ASC')
-            ->getQuery();
+        $query->andWhere('b.status != :status_deleted')
+              ->setParameter('status_deleted', BookStatus::Deleted->value)
+              ->orderBy('b.id', 'ASC')
+              ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }

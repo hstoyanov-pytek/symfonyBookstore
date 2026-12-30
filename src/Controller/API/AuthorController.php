@@ -170,7 +170,7 @@ class AuthorController extends AbstractController
     )]
     #[Route('/delete', methods: ['DELETE'])]
     public function deleteBulk(
-        #[MapRequestPayload(validationGroups:['delete'], type: EntityDto::class)] array $dtos,
+        #[MapRequestPayload(type: EntityDto::class)] array $dtos,
         MessageBusInterface $bus): JsonResponse
     {
         foreach ($dtos as $index => $dto)

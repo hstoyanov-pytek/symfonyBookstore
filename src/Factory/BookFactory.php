@@ -62,9 +62,11 @@ final class BookFactory extends PersistentObjectFactory
             "The Stranger's Tale",
             'The Moonlit Voyage',
             'The Chronicles of Ashwood'];
+    private array $status;
 
     public function __construct()
     {
+        $this->status = array_column(\App\Enum\BookStatus::cases(), 'value');
     }
 
     #[\Override]
@@ -82,7 +84,6 @@ final class BookFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
-            'available' => self::faker()->boolean(),
             'datePublished' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
             'title' => self::faker()->randomElement($this->bookTitles),
             'author' => AuthorFactory::new(),
@@ -90,6 +91,7 @@ final class BookFactory extends PersistentObjectFactory
             'genre' => GenreFactory::new(),
             'language' => LanguageFactory::randomRangeOrCreate(1, 10),
             'coverPath' => 'default.webp',
+            'status' => self::faker()->randomElement($this->status)
         ];
     }
 
