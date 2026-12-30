@@ -12,7 +12,7 @@ use Gedmo\Exception\FeatureNotImplementedException;
 use Pagerfanta\Doctrine\ORM\QueryAdapter;
 use Pagerfanta\Pagerfanta;
 use Pagerfanta\Adapter\ArrayAdapter;
-
+use App\Enum\BookStatus;
 
 /**
  * @extends ServiceEntityRepository<Book>
@@ -30,10 +30,12 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
 
         if($fetchAvailable)
         {
-            $query->where('b.available = true');
+            $query->andWhere('b.status = :status_available')
+            ->setParameter('status_available', BookStatus::Available->value);
         }
 
-        $query->andWhere('b.deleted != true')
+        $query->andWhere('b.status != :status_deleted')
+              ->setParameter('status_deleted', BookStatus::Deleted->value)
               ->orderBy('b.id', 'ASC')
               ->getQuery();
 
@@ -119,7 +121,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.author', 'a')
             ->where('a.name = :name')
-            ->andWhere('b.available = true')
+            ->andWhere('b.status = ' . BookStatus::Available->value)
             ->andWhere('a.deleted = false')
             ->setParameter('name', $author)
             ->getQuery();
@@ -132,7 +134,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.publisher', 'p')
             ->where('p.name = :name')
-            ->andWhere('b.available = true')
+            ->andWhere('b.status = ' . BookStatus::Available->value)
             ->andWhere('p.deleted = false')
             ->setParameter('name', $publisher)
             ->getQuery();
@@ -145,7 +147,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.language', 'languages')
             ->where('languages.name = :name')
-            ->andWhere('b.available = true')
+            ->andWhere('b.status = ' . BookStatus::Available->value)
             ->andWhere('languages.deleted = false')
             ->setParameter('name', $language)
             ->getQuery();
@@ -158,7 +160,7 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
         $query = $this->createQueryBuilder('b')
             ->innerJoin('b.genre', 'genre')
             ->where('genre.name = :name')
-            ->andWhere('b.available = true')
+            ->andWhere('b.status = ' . BookStatus::Available->value)
             ->andWhere('genre.deleted = false')
             ->setParameter('name', $genre)
             ->getQuery();
@@ -200,13 +202,14 @@ class BookRepository extends ServiceEntityRepository implements CommonRepository
 
         if($fetchAvailable)
         {
-            $query->andWhere('b.available = true');
+            $query->andWhere('b.status = :status_available')
+            ->setParameter('status_available', BookStatus::Available->value);
         }
 
-        $query
-            ->andWhere('b.deleted != true')
-            ->orderBy('b.id', 'ASC')
-            ->getQuery();
+        $query->andWhere('b.status != :status_deleted')
+              ->setParameter('status_deleted', BookStatus::Deleted->value)
+              ->orderBy('b.id', 'ASC')
+              ->getQuery();
 
         return new Pagerfanta(new QueryAdapter($query));
     }

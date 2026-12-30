@@ -53,6 +53,9 @@ class BookController extends AbstractController
         return $this->json($this->createResponse(sprintf("%s was disabled successfully", $book->getTitle())));
     }
 
+    #[OAT\Response(response: 422,
+        description: "status: This value was of an unexpected type. Valid options are: Available, Unavailable, Deleted",
+    )]
     #[Route('/create', methods:['POST'])]
     public function create(#[MapRequestPayload(validationGroups: ['create'])] BookDto $dto): JsonResponse
     {

@@ -25,21 +25,12 @@ class BookBuilder
     {
         $book = new Book();
 
-        if($dto->getDeleted())
-        {
-            $book->setDeleted($dto->getDeleted());
-        }
-
         if($dto->getCoverPath())
         {
             $book->setCoverPath($dto->getCoverPath());
         }
 
-        if($dto->isAvailable())
-        {
-            $book->setAvailable($dto->isAvailable());
-        }
-
+        $book->setStatus($dto->getStatus());
         $book->setTitle($dto->getTitle());
         $book->setDatePublished($dto->getDatePublished());
 
@@ -62,21 +53,12 @@ class BookBuilder
     }
     public function updateBook(Book $entity, BookDto $dto) : Book
     {
-        if($dto->getDeleted())
-        {
-            $entity->setDeleted($dto->getDeleted());
-        }
-
         if($dto->getCoverPath())
         {
             $entity->setCoverPath($dto->getCoverPath());
         }
 
-        if($dto->isAvailable())
-        {
-            $entity->setAvailable($dto->isAvailable());
-        }
-
+        $entity->setStatus($dto->getStatus());
         $entity->setTitle($dto->getTitle());
         $entity->setDatePublished($dto->getDatePublished());
 

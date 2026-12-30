@@ -22,9 +22,6 @@ class Book
     #[ORM\Column]
     private ?\DateTimeImmutable $datePublished = null;
 
-    #[ORM\Column]
-    private ?bool $available = null;
-
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $coverPath = null;
 
@@ -47,8 +44,8 @@ class Book
     #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private Collection $language;
 
-    #[ORM\Column]
-    private ?bool $deleted = false;
+    #[ORM\Column(length: 255)]
+    private ?string $status = null;
 
     public function __construct()
     {
@@ -80,18 +77,6 @@ class Book
     public function setDatePublished(\DateTimeImmutable $datePublished): static
     {
         $this->datePublished = $datePublished;
-
-        return $this;
-    }
-
-    public function isAvailable(): ?bool
-    {
-        return $this->available;
-    }
-
-    public function setAvailable(bool $available): static
-    {
-        $this->available = $available;
 
         return $this;
     }
@@ -168,14 +153,14 @@ public function removeLanguage(Language $language): static
     return $this;
 }
 
-public function isDeleted(): ?bool
+public function getStatus(): ?string
 {
-    return $this->deleted;
+    return $this->status;
 }
 
-public function setDeleted(bool $deleted): static
+public function setStatus(string $status): static
 {
-    $this->deleted = $deleted;
+    $this->status = $status;
 
     return $this;
 }
