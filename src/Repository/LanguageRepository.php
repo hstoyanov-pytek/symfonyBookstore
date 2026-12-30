@@ -59,7 +59,7 @@ class LanguageRepository extends ServiceEntityRepository implements CommonReposi
             ->getQuery()
             ->getResult();
     }
-    public function findOneById(int $id): ?Language
+    public function findOneById(string $id): ?Language
     {
         return $this->createQueryBuilder('l')
             ->andWhere('l.id = :id')
@@ -68,7 +68,7 @@ class LanguageRepository extends ServiceEntityRepository implements CommonReposi
             ->getOneOrNullResult()
         ;
     }
-    public function existsById(int $id): bool
+    public function existsById(string $id): bool
     {
         return 0 < $this->createQueryBuilder('l')
             ->select('COUNT(l.id)')

@@ -62,7 +62,7 @@ class GenreRepository extends ServiceEntityRepository implements CommonRepositor
             ->getResult();
     }
 
-    public function findOneById(int $id): ?Genre
+    public function findOneById(string $id): ?Genre
     {
         return $this->createQueryBuilder('g')
             ->andWhere('g.id = :id')
@@ -72,7 +72,7 @@ class GenreRepository extends ServiceEntityRepository implements CommonRepositor
         ;
     }
 
-    public function existsById(int $id): bool
+    public function existsById(string $id): bool
     {
         return 0 < $this->createQueryBuilder('g')
             ->select('COUNT(g.id)')

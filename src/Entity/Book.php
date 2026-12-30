@@ -47,6 +47,9 @@ class Book
     #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private Collection $language;
 
+    #[ORM\Column]
+    private ?bool $deleted = false;
+
     public function __construct()
     {
         $this->language = new ArrayCollection();
@@ -161,6 +164,18 @@ public function addLanguage(Language $language): static
 public function removeLanguage(Language $language): static
 {
     $this->language->removeElement($language);
+
+    return $this;
+}
+
+public function isDeleted(): ?bool
+{
+    return $this->deleted;
+}
+
+public function setDeleted(bool $deleted): static
+{
+    $this->deleted = $deleted;
 
     return $this;
 }

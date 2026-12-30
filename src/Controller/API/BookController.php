@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Controller\API;
+
+use App\Builder\BookBuilder;
+use App\Dto\API\BookDto;
+use App\Entity\Book;
+use App\EntityManager\BookEntityManager;
+use App\Repository\BookRepository;
+use App\Traits\SerializerTrait;
+use App\Traits\ValidatorTrait;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Routing\Attribute\Route;
+use OpenApi\Attributes as OAT;
+use Nelmio\ApiDocBundle\Attribute\Model;
+
+#[Route('/api/v1/books', name: 'api_book')]
+class BookController extends AbstractController
+{
+    use ValidatorTrait, SerializerTrait;
+
+    public function __construct(
+        private BookRepository $repository,
+        private BookEntityManager $entityManager,
+        private BookBuilder $builder,
+    )
+    {}
+
+    #[Route('/get/{id}', methods: ['GET'])]
+    public function getById(Book $book): JsonResponse
+    {
+        return $this->json($book);
+    }
+
+    #[Route('/delete/{id}', methods: ['DELETE'])]
+    public function delete(Book $book): JsonResponse
+    {
+        $this->entityManager->delete($book);
+
+        return $this->json($this->createResponse("Deleted successfully"));
+    }
+
+    #[Route('/disable/{id}', methods: ['UPDATE', 'PUT'])]
+    public function disable(Book $book): JsonResponse
+    {
+        $this->entityManager->disable($book);
+
+        return $this->json($this->createResponse(sprintf("%s was disabled successfully", $book->getTitle())));
+    }
+
+    #[Route('/create', methods:['POST'])]
+    public function create(#[MapRequestPayload(type: BookDto::class, validationGroups: ['create'])] array $dto): JsonResponse
+    {
+        $book = $this->builder->build($dto);
+
+        $this->entityManager->create($book);
+
+        return $this->json($this->createResponse(sprintf("Book was created")));
+    }
+
+    #[Route('/update/{id}', methods:['PUT', 'PATCH'])]
+    public function update(
+    #[MapRequestPayload(type: BookDto::class, validationGroups:['update'])] array $dto,
+    Book $book) :JsonResponse
+    {
+        $this->entityManager->update($this->builder->updateBook($book, $dto));
+        return $this->json($this->createResponse(sprintf("Updated Book %s", $book->getId())));
+    }
+
+
+    public function createResponse(string $responseString): array
+    {
+        return ['Response' => $responseString];
+    }
+}

@@ -73,7 +73,7 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
                 ->getResult();
     }
 
-    public function findOneById(int $id): ?Author
+    public function findOneById(string $id): ?Author
     {
         return $this->createQueryBuilder('a')
             ->andWhere('a.id = :id')
@@ -83,7 +83,7 @@ class AuthorRepository extends ServiceEntityRepository implements CommonReposito
         ;
     }
 
-    public function existsById(int $id): bool
+    public function existsById(string $id): bool
     {
         return 0 < $this->createQueryBuilder('a')
             ->select('COUNT(a.id)')
