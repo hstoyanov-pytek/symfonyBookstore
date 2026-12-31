@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20261230144417 extends AbstractMigration
+final class Version20261231094905 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -30,6 +30,12 @@ final class Version20261230144417 extends AbstractMigration
         $this->addSql('CREATE INDEX IDX_CD2467EC82F1BAF4 ON book_language (language_id)');
         $this->addSql('CREATE TABLE genre (id VARCHAR(255) NOT NULL, name VARCHAR(255) NOT NULL, deleted BOOLEAN NOT NULL, PRIMARY KEY (id))');
         $this->addSql('CREATE TABLE language (id VARCHAR(255) NOT NULL, name VARCHAR(255) NOT NULL, deleted BOOLEAN NOT NULL, PRIMARY KEY (id))');
+        $this->addSql('CREATE TABLE "order" (id VARCHAR(255) NOT NULL, PRIMARY KEY (id))');
+        $this->addSql('CREATE TABLE order_order_item (order_id VARCHAR NOT NULL, order_item_id VARCHAR NOT NULL, PRIMARY KEY (order_id, order_item_id))');
+        $this->addSql('CREATE INDEX IDX_E130E25C8D9F6D38 ON order_order_item (order_id)');
+        $this->addSql('CREATE INDEX IDX_E130E25CE415FB15 ON order_order_item (order_item_id)');
+        $this->addSql('CREATE TABLE order_item (id VARCHAR(255) NOT NULL, quantity INT NOT NULL, book_id VARCHAR DEFAULT NULL, PRIMARY KEY (id))');
+        $this->addSql('CREATE INDEX IDX_52EA1F0916A2B381 ON order_item (book_id)');
         $this->addSql('CREATE TABLE publisher (id VARCHAR(255) NOT NULL, name VARCHAR(255) NOT NULL, deleted BOOLEAN NOT NULL, PRIMARY KEY (id))');
         $this->addSql('CREATE TABLE "user" (id VARCHAR(255) NOT NULL, email VARCHAR(180) NOT NULL, roles JSON NOT NULL, password VARCHAR(255) NOT NULL, name VARCHAR(255) NOT NULL, PRIMARY KEY (id))');
         $this->addSql('CREATE UNIQUE INDEX UNIQ_IDENTIFIER_EMAIL ON "user" (email)');
@@ -40,6 +46,9 @@ final class Version20261230144417 extends AbstractMigration
         $this->addSql('ALTER TABLE book ADD CONSTRAINT FK_CBE5A3314296D31F FOREIGN KEY (genre_id) REFERENCES genre (id) ON DELETE SET NULL NOT DEFERRABLE');
         $this->addSql('ALTER TABLE book_language ADD CONSTRAINT FK_CD2467EC16A2B381 FOREIGN KEY (book_id) REFERENCES book (id) ON DELETE CASCADE NOT DEFERRABLE');
         $this->addSql('ALTER TABLE book_language ADD CONSTRAINT FK_CD2467EC82F1BAF4 FOREIGN KEY (language_id) REFERENCES language (id) ON DELETE CASCADE');
+        $this->addSql('ALTER TABLE order_order_item ADD CONSTRAINT FK_E130E25C8D9F6D38 FOREIGN KEY (order_id) REFERENCES "order" (id) ON DELETE CASCADE');
+        $this->addSql('ALTER TABLE order_order_item ADD CONSTRAINT FK_E130E25CE415FB15 FOREIGN KEY (order_item_id) REFERENCES order_item (id) ON DELETE CASCADE');
+        $this->addSql('ALTER TABLE order_item ADD CONSTRAINT FK_52EA1F0916A2B381 FOREIGN KEY (book_id) REFERENCES book (id)');
     }
 
     public function down(Schema $schema): void
@@ -50,11 +59,17 @@ final class Version20261230144417 extends AbstractMigration
         $this->addSql('ALTER TABLE book DROP CONSTRAINT FK_CBE5A3314296D31F');
         $this->addSql('ALTER TABLE book_language DROP CONSTRAINT FK_CD2467EC16A2B381');
         $this->addSql('ALTER TABLE book_language DROP CONSTRAINT FK_CD2467EC82F1BAF4');
+        $this->addSql('ALTER TABLE order_order_item DROP CONSTRAINT FK_E130E25C8D9F6D38');
+        $this->addSql('ALTER TABLE order_order_item DROP CONSTRAINT FK_E130E25CE415FB15');
+        $this->addSql('ALTER TABLE order_item DROP CONSTRAINT FK_52EA1F0916A2B381');
         $this->addSql('DROP TABLE author');
         $this->addSql('DROP TABLE book');
         $this->addSql('DROP TABLE book_language');
         $this->addSql('DROP TABLE genre');
         $this->addSql('DROP TABLE language');
+        $this->addSql('DROP TABLE "order"');
+        $this->addSql('DROP TABLE order_order_item');
+        $this->addSql('DROP TABLE order_item');
         $this->addSql('DROP TABLE publisher');
         $this->addSql('DROP TABLE "user"');
         $this->addSql('DROP TABLE messenger_messages');

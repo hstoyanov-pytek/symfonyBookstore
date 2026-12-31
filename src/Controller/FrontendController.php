@@ -2,13 +2,17 @@
 
 namespace App\Controller;
 
+use App\Builder\BasketItemBuilder;
+use App\Builder\OrderItemBuilder;
 use App\Dto\FiltersDTO;
+use App\Entity\Order;
 use App\Form\FiltersType;
 use App\Repository\AuthorRepository;
 use App\Repository\BookRepository;
 use App\Repository\GenreRepository;
 use App\Repository\LanguageRepository;
 use App\Repository\PublisherRepository;
+use App\Service\Basket;
 use Pagerfanta\Pagerfanta;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -40,7 +44,7 @@ final class FrontendController extends AbstractController
             $filters = $request->query->all()['filters'];
             $filtersDTO = new FiltersDTO()->fromArray($filters);
 
-            dd($filtersDTO);
+            // dd($filtersDTO);
             $books = $this->isGranted('ROLE_EDITOR') ?
                 $this->bookRepository->fetchByFilters(dto: $filtersDTO, fetchAvailable: true) :
                 $this->bookRepository->fetchByFilters(dto: $filtersDTO);
@@ -202,6 +206,27 @@ final class FrontendController extends AbstractController
                 'filteredLanguages' => [],
                 'filteredGenres' => []
             ]
+        ]);
+    }
+
+    #[Route('/basket', name:'app_basket')]
+    public function basket(
+        BookRepository $bookRepository,
+        Basket $basket
+    ): Response
+    {
+        $basketItems = [];
+        if(!empty($basket->getBasket()))
+        {
+            foreach($basket->getBasket() as $index=> $dto)
+            {
+                $book = $bookRepository->findOneById($dto->getBookId());
+                $basketItems[] = new BasketItemBuilder()->setBook($book)->build($dto);
+            }
+        }
+
+        return $this->render('frontend/basket.html.twig', [
+            'items' => $basketItems
         ]);
     }
 }

@@ -11,9 +11,10 @@ use Doctrine\ORM\Mapping as ORM;
 class OrderItem
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
+    #[ORM\CustomIdGenerator('doctrine.uuid_generator')]
+    private ?string $id = null;
 
     #[ORM\ManyToOne]
     private ?Book $book = null;
@@ -21,7 +22,7 @@ class OrderItem
     #[ORM\Column()]
     private ?int $quantity = null;
 
-    public function getId(): ?int
+    public function getId(): ?string
     {
         return $this->id;
     }

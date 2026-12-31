@@ -12,47 +12,49 @@ use Doctrine\ORM\Mapping as ORM;
 class Order
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
+    #[ORM\CustomIdGenerator('doctrine.uuid_generator')]
+    private ?string $id = null;
 
     /**
-     * @var Collection<int, Book>
+     * @var Collection<int, OrderItem>
      */
-    #[ORM\ManyToMany(targetEntity: Book::class)]
-    private Collection $books;
+    #[ORM\ManyToMany(targetEntity: OrderItem::class)]
+    private Collection $orderItems;
 
     public function __construct()
     {
-        $this->books = new ArrayCollection();
+        $this->orderItems = new ArrayCollection();
     }
 
-    public function getId(): ?int
+      public function getId(): ?string
     {
         return $this->id;
     }
 
-    /**
-     * @return Collection<int, Book>
-     */
-    public function getBooks(): Collection
-    {
-        return $this->books;
-    }
+      /**
+       * @return Collection<int, OrderItem>
+       */
+      public function getOrderItems(): Collection
+      {
+          return $this->orderItems;
+      }
 
-    public function addBook(Book $book): static
-    {
-        if (!$this->books->contains($book)) {
-            $this->books->add($book);
-        }
+      public function addOrderItem(OrderItem $orderItem): static
+      {
+          if (!$this->orderItems->contains($orderItem))
+          {
+              $this->orderItems->add($orderItem);
+          }
 
-        return $this;
-    }
+          return $this;
+      }
 
-    public function removeBook(Book $book): static
-    {
-        $this->books->removeElement($book);
+      public function removeOrderItem(OrderItem $orderItem): static
+      {
+          $this->orderItems->removeElement($orderItem);
 
-        return $this;
-    }
+          return $this;
+      }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use App\Dto\BasketItemDto;
+use App\Entity\OrderItem;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 class Basket
@@ -10,18 +12,34 @@ class Basket
         private RequestStack $requestStack,
     )
     {
-        $this->requestStack->getSession()->set('basket', []);
+    }
+
+    public function addToBasket(BasketItemDto $item)
+    {
+        $basket = $this->getBasket();
+        $existingItemKey = array_find_key($basket, function(BasketItemDto $currentItem) use($item){
+            return $currentItem->getBookId() === $item->getBookId();
+        });
+
+        if(null !== $existingItemKey)
+        {
+            $existingItem = $basket[$existingItemKey];
+            $existingItem->increaseQuantity($item->getQuantity());
+        }
+        else
+        {
+            $basket[] = $item;
+        }
+        $this->requestStack->getSession()->set('basket', $basket);
+    }
+
+    public function removeFromBasket(BasketItemDto $item)
+    {
 
     }
 
-    public function addToBasket(object $book)
+    public function getBasket(): array
     {
-        // Something along these lines, perhaps?
-        // $this->requestStack->getSession()->get('basket')->add($book);
-    }
-
-    public function removeFromBasket(object $book)
-    {
-
+        return $this->requestStack->getSession()->get('basket', []);
     }
 }
