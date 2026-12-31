@@ -2,9 +2,13 @@
 
 namespace App\Controller;
 
+use App\Dto\BasketItemDto;
 use App\Entity\Book;
+use App\Entity\OrderItem;
 use App\Form\BookType;
+use App\Form\QuantityType;
 use App\Repository\BookRepository;
+use App\Service\Basket;
 use App\Service\FileUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -54,11 +58,27 @@ final class BookController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_book_show', methods: ['GET'])]
-    public function show(Book $book): Response
+    #[Route('/{id}', name: 'app_book_show', methods: ['GET', 'POST'])]
+    public function show(
+        Book $book,
+        Request $request,
+        Basket $basket,
+    ): Response
     {
+        $item = new BasketItemDto();
+        $item->setBookId($book->getId());
+
+        $form = $this->createForm(QuantityType::class, $item);
+        $form->handleRequest($request);
+
+        if($form->isSubmitted() && $form->isValid())
+        {
+            $basket->addToBasket($item);
+        }
+
         return $this->render('book/show.html.twig', [
             'book' => $book,
+            'form' => $form,
         ]);
     }
 

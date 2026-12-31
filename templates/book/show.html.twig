@@ -10,12 +10,13 @@
     <p> Published: {{ book.datePublished|date('Y-m-d') }}</p>
     <p> Genres: {{ book.genre.name }}</p>
     <p> Supported languages:
-        {% for language in book.languages %}
-            {{ language.name }}
+        {% for lang in book.language %}
+            {{ lang.name }}
         {% endfor %}
     </p>
-    <p> Available: {{ book.available ? 'Yes' : 'No' }}</p>
+    <p> Available: {{ book.status === "Available" ? 'Yes' : 'No' }}</p>
 
+    {{form(form)}}
 
     {% if is_granted('ROLE_EDITOR') %}
         <a href="{{ path('app_book_index') }}">back to list</a>

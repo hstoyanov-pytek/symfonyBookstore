@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block filters %}
+{% endblock %}
+
+{% block body %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Cover</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+            <tr>
+                <td><img src="{{ asset('uploads/covers/' ~ item.item.book.coverPath) }}" alt="cover"/></td>
+                <td>{{item.item.book.Title}}</td>
+                <td>{{item.item.book.Author.name}}</td>
+                <td>{{item.item.book.price|format_currency('EUR')}}</td>
+                <td>{{form(item.formView)}}</td>
+                <td>{{item.item.totalPrice|format_currency('EUR')}}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+{% endblock %}

@@ -25,7 +25,7 @@ class AppFixtures extends Fixture
 
         UserFactory::createOne();
 
-        BookFactory::createMany(5);
+        BookFactory::createMany(150);
         PublisherFactory::createMany(100);
         AuthorFactory::createMany(100);
         LanguageFactory::createMany(50);
