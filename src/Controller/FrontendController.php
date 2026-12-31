@@ -4,9 +4,11 @@ namespace App\Controller;
 
 use App\Builder\BasketItemBuilder;
 use App\Builder\OrderItemBuilder;
+use App\Dto\BasketItemDto;
 use App\Dto\FiltersDTO;
 use App\Entity\Order;
 use App\Form\FiltersType;
+use App\Form\ItemQuantityType;
 use App\Repository\AuthorRepository;
 use App\Repository\BookRepository;
 use App\Repository\GenreRepository;
@@ -15,6 +17,8 @@ use App\Repository\PublisherRepository;
 use App\Service\Basket;
 use Pagerfanta\Pagerfanta;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\NumberType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -212,21 +216,50 @@ final class FrontendController extends AbstractController
     #[Route('/basket', name:'app_basket')]
     public function basket(
         BookRepository $bookRepository,
-        Basket $basket
+        Basket $basket,
+        Request $request,
     ): Response
     {
         $basketItems = [];
+
         if(!empty($basket->getBasket()))
         {
             foreach($basket->getBasket() as $index=> $dto)
             {
                 $book = $bookRepository->findOneById($dto->getBookId());
-                $basketItems[] = new BasketItemBuilder()->setBook($book)->build($dto);
+                $basketItem = new BasketItemBuilder()->setBook($book)->build($dto);
+                $form = $this->createForm(type: ItemQuantityType::class, data: $basketItem, options: ['fieldId' => $book->getId()]);
+
+                $basketItems[] = [
+                    'item' => $basketItem,
+                    'form' => $form,
+                    'formView' => $form->createView()
+                ];
+            }
+
+            if($request->request->count() > 0)
+            {
+                $item = array_find($basketItems, function($basketItems) use($request){
+                    return $basketItems['form']->get('id')->getData() === $request->request->all('item_quantity')['id'];
+                });
+
+                $form = $item['form'];
+                $form->handleRequest($request);
+
+                if($form->isSubmitted() && $form->isValid())
+                {
+                    $dto = new BasketItemDto();
+                    $dto->setBookId($item['item']->getBook()->getId());
+                    $dto->setQuantity($form->getData()->getQuantity());
+                    $basket->updateBasket($dto);
+
+                    return $this->redirectToRoute('app_basket', [], Response::HTTP_SEE_OTHER);
+                }
             }
         }
 
         return $this->render('frontend/basket.html.twig', [
-            'items' => $basketItems
+            'items' => $basketItems,
         ]);
     }
 }

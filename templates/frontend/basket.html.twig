@@ -18,12 +18,12 @@
     <tbody>
         {% for item in items %}
             <tr>
-                <td><img src="{{ asset('uploads/covers/' ~ item.book.coverPath) }}" alt="cover"/></td>
-                <td>{{item.book.Title}}</td>
-                <td>{{item.book.Author.name}}</td>
-                <td>{{item.book.price|format_currency('EUR')}}</td>
-                <td>{{item.quantity}}</td>
-                <td>{{item.totalPrice|format_currency('EUR')}}</td>
+                <td><img src="{{ asset('uploads/covers/' ~ item.item.book.coverPath) }}" alt="cover"/></td>
+                <td>{{item.item.book.Title}}</td>
+                <td>{{item.item.book.Author.name}}</td>
+                <td>{{item.item.book.price|format_currency('EUR')}}</td>
+                <td>{{form(item.formView)}}</td>
+                <td>{{item.item.totalPrice|format_currency('EUR')}}</td>
             </tr>
         {% endfor %}
     </tbody>
